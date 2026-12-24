@@ -28,7 +28,11 @@ Official setup reference: [Supabase Google sign-in](https://supabase.com/docs/gu
 
 Run `npm ci`, `npm test`, `npm run test:java`, `npm run build`, then browser checks. Create a Cloudflare Pages Direct Upload project named `recall-code` and upload only `dist/` (or a ZIP of its contents). Alternatively, authenticate Wrangler and run `npm run deploy`; that command refuses to deploy an unconfigured login build.
 
-For deployment through GitHub Actions, configure the repository's manually dispatched Pages workflow with `CLOUDFLARE_API_TOKEN` (Pages edit for the deployment account) as a secret and `CLOUDFLARE_ACCOUNT_ID`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `REMINDERS_URL` as variables. Merging a PR does not automatically deploy. Tokens are not required in the shipped app. Direct Upload projects are deployed through upload/CLI rather than Git integration. The reminder Worker and D1 schema are deployed separately.
+In GitHub Settings → Secrets and variables → Actions, add `CLOUDFLARE_API_TOKEN` as a repository secret with Cloudflare Pages edit access for the deployment account. Set `CLOUDFLARE_ACCOUNT_ID`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `REMINDERS_URL` as repository variables.
+
+Every push to `main`, including a merged PR, starts **Deploy Cloudflare Pages**. It runs the shared Node, Java, build and browser checks, then builds with production settings and publishes only if the commit is still at the tip of `main`. Only the publish step receives the Cloudflare token. Pull requests and other branches run checks only.
+
+To retry after configuring a secret, choose **Actions → Deploy Cloudflare Pages → Run workflow** on `main`. This repeats the checks. The reminder Worker, D1 schema and Supabase migrations are deployed separately.
 
 ## Verify production
 
