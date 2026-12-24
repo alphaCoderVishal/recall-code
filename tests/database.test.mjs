@@ -2,6 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
+test("support form can submit but neither visitor role can read requests", async () => {
+  const db = new PGlite();
+  try {
+    await db.exec("create role anon; create role authenticated;");
+    await db.exec(await readFile("supabase/migrations/202612240002_support.sql","utf8"));
+    await db.exec("set role anon");
+    const {rows} = await db.query("select public.contact_recallcode('Feedback','test@example.invalid','Test message for inbox') as ticket");
+    assert.ok(rows[0].ticket);
+    await assert.rejects(db.query("select public.contact_recallcode('Help','invalid','Test invalid address')"));
+    for (const role of ["anon","authenticated"]) {
+      await db.exec("reset role; set role " + role);
+      await assert.rejects(db.query("select * from recallcode_support.inbox"), /permission denied/);
+    }
+    await db.exec("reset role");
+    assert.equal((await db.query("select * from recallcode_support.inbox")).rows.length,1);
+  } finally {await db.close();}
+});
 test('actual Postgres RLS denies anonymous and cross-account access; revision conflicts preserve data',async()=>{
   const db=new PGlite();
   try {

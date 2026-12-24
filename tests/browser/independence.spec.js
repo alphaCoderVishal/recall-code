@@ -22,7 +22,8 @@ test("policy links, contact and independence statement are accessible on small s
     );
     expect(errors).toEqual([]);
     await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-    await expect(page.locator('a[href^="mailto:"]')).toHaveCount(1);
+    await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+    await expect(page.getByRole("link", {name:"Contact RecallCode"})).toHaveAttribute("href", /^\/contact\?topic=(Privacy|Copyright)$/);
     if (route === "/terms")
       await expect(page.getByText(/no affiliation/)).toBeVisible();
     expect(

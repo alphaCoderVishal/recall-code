@@ -9,6 +9,26 @@ import {
 } from "../src/feedback.js";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
+import { forwardReminder } from "../worker/forward.js";
+test("reminders only forward known operations and device credentials", async () => {
+  const base = "https://recall-code.pages.dev";
+  const upstream = "https://reminders.example";
+  const token = "Bearer " + "a".repeat(64);
+  const req = (origin) => new Request(base + "/api/reminders/test", {
+    method:"POST", headers:{origin, authorization:token, cookie:"ignore=1"}
+  });
+  assert.equal((await forwardReminder(req(base),"../test",upstream)).status,404);
+  assert.equal((await forwardReminder(req("https://example.org"),"test",upstream)).status,403);
+  const result = await forwardReminder(req(base),"test",upstream,async (url,opts)=>{
+    assert.equal(url,upstream + "/test");
+    assert.equal(opts.headers.get("Cookie"),null);
+    assert.equal(opts.headers.get("Authorization"),token);
+    assert.equal(opts.headers.get("Origin"),base);
+    return Response.json({ok:true},{headers:{"x-host":upstream}});
+  });
+  assert.equal(result.headers.has("x-host"),false);
+  assert.deepEqual(await result.json(),{ok:true});
+});
 function database() {
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync("worker/schema.sql", "utf8"));
