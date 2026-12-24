@@ -1,3 +1,4 @@
+import { founderInvitation } from "../src/founder.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -37,12 +38,19 @@ test("leaderboard derives distinct latest scores, isolates private data, respect
       update auth.users set email_confirmed_at=now() where id='${alice}';
       insert into auth.users(id,is_anonymous,email_confirmed_at) values(gen_random_uuid(),true,now());`);
     await db.exec(await readFile("supabase/migrations/202612240001_founding_members.sql", "utf8"));
+    await db.exec(await readFile("supabase/migrations/202612240003_founder_spots.sql", "utf8"));
+    const remaining = async () => (await db.query("select public.remaining_founder_spots() as n")).rows[0].n;
+    await db.exec("set role anon");
+    assert.equal(await remaining(), 99);
+    await assert.rejects(db.query("select * from public.founding_members"), /permission denied/);
+    await db.exec("reset role");
     await db.exec(`update auth.users set email_confirmed_at=now() where id='${alice}';
       insert into auth.users(id,phone_confirmed_at) select gen_random_uuid(),now() from generate_series(1,101);
       delete from auth.users where id=(select user_id from public.founding_members where slot=2);
       update auth.users set email_confirmed_at=now() where id='${bob}';`);
     assert.equal((await db.query("select count(user_id)::int as n from public.founding_members")).rows[0].n, 99);
     await asUser(bob);
+    assert.equal(await remaining(), 0);
     assert.deepEqual((await db.query("select slot from public.founding_members")).rows, []);
     await assert.rejects(db.query("delete from public.founding_members"), /permission denied/);
     await db.exec("reset role; set role anon");
@@ -151,4 +159,10 @@ test("demo profiles stay separate from real rankings and local scores", () => {
   assert.equal(demos.match(/>Demo<\/span>/g).length, 10);
   assert.equal(demos.match(/-day streak/g).length, 10);
   assert.doesNotMatch(demos, /Real learner/);
+});
+
+test("landing invitation only advertises available verified spots", () => {
+  for (const n of [0, null, -1, 101, 1.5, "5"]) assert.equal(founderInvitation(n), "");
+  assert.match(founderInvitation(99), /99 of 100 spots left/);
+  assert.match(founderInvitation(1), /data-value="profile"/);
 });

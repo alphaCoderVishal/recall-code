@@ -223,7 +223,7 @@ export function landing() {
  <h1>Stop forgetting<br><em>what you solve.</em></h1>
  <p>Practice timed coding interviews with the hints hidden. RecallCode brings back problems you missed and tracks which ones you can solve on your own.</p>
  <div class="actions"><button class="primary" data-action="plan">Build my plan ${icon("arrow")}</button><button data-action="start-round" data-id="rc-072" data-value="5">${icon("play")}Try a 5-minute interview</button></div>
- <small>${icon("check")} No sign-up required <span>·</span> Java, Python and C++</small></div>
+ <small>${icon("check")} No sign-up required <span>·</span> Java, Python and C++</small><div class="founder-invite" aria-live="polite"></div></div>
  <div class="demo-frame"><article aria-label="Quick challenge" class="challenge" data-index="0">${drillView()}</article></div>
  </section>
  <section class="inventory" aria-label="Practice library">${counts.map(([glyph, n, name]) => `<div>${icon(glyph)}<span><strong>${n}</strong>${name}</span></div>`).join("")}</section>

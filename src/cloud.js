@@ -105,3 +105,12 @@ export async function createCloud({ onData, onStatus, onUser, pack, unpack }) {
     },
   };
 }
+
+export async function remainingFounderSpots() {
+  const response = await fetch(new URL("/rest/v1/rpc/remaining_founder_spots", url), {
+    headers: { apikey: key },
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+  });
+  return response.ok ? response.json() : null;
+}

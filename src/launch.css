@@ -1352,3 +1352,19 @@ main:has(.landing) .habit {
     height: 27px;
   }
 }
+
+.founder-invite:not(:empty) {
+  margin-top: 18px;
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 14px;
+  width: fit-content;
+}
+.founder-invite strong { color: var(--accent); }
+.founder-invite .text-link { min-height: 36px; padding: 0; }

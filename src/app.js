@@ -86,6 +86,7 @@ import {
   hasSession,
   createCloud,
   cloudConfigured,
+  remainingFounderSpots,
   cloudAuthMode,
 } from "./cloud.js";
 
@@ -983,6 +984,21 @@ function syncRoute(replace = false) {
     );
 }
 let paint = 0;
+import { founderInvitation } from "./founder.js";
+
+let spotsTimer;
+function refreshInvitation() {
+  clearTimeout(spotsTimer);
+  const target = app.querySelector(".founder-invite");
+  if (!target || !cloudConfigured || cloudUser || hasSession()) return;
+  remainingFounderSpots().catch(() => null).then((n) => {
+    if (!target.isConnected || cloudUser || hasSession()) return;
+    const html = founderInvitation(n);
+    if (target.innerHTML !== html) target.innerHTML = html;
+    if (n !== 0) spotsTimer = setTimeout(refreshInvitation, 60000);
+  });
+}
+
 function render() {
   const ticket = ++paint;
   // Load the local retrieval corpus before the first reply can be sent.
@@ -1044,6 +1060,7 @@ function render() {
       (screen === "interviews" && data.attempts?.length) ||
       (screen === "review" && !activeCard() && completed));
   app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "submissions" ? submissionPanel() : screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc, restoreDesign()) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection(), founder) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Independent interview practice</span><span class="legal-links"><a href="/terms" target="_blank" rel="noopener">Terms of Service</a><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a><a href="/contact" target="_blank" rel="noopener">Contact</a></span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
+  refreshInvitation();
   if (screen === "submissions") loadSubmissions();
   if (showHabit)
     app.querySelector("main").insertAdjacentHTML("afterbegin", habitPanel(due));
