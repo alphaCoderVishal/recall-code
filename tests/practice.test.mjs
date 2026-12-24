@@ -1,3 +1,5 @@
+import { emptyDiagram, place, connect, removeItem } from "../src/diagram.js";
+import { exportSVG } from "../src/diagram-view.js";
 import { briefFor, promptFor } from "../src/briefs.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -199,4 +201,45 @@ test("interview questions adapt, prompts are escaped and bad session data is ign
   assert.ok(r.cases.length);
   assert.doesNotMatch(roundView(r), /<script>/);
   await assert.rejects(deviceReview(r.id, r.turns), /unavailable/);
+});
+
+test("design backups preserve editable diagrams and reject invalid shapes and links", () => {
+  const diagram = emptyDiagram();
+  const a = place(diagram, "service", 12, 33),
+    b = place(diagram, "database", 7000, 3000);
+  a.label = '"><script>bad</script>';
+  diagram.explanation = "A < B & B > C";
+  const arrow = connect(diagram, a.id, b.id);
+  arrow.note = "Read by key";
+  const design = {
+    id: "links",
+    answers: ["", "", ""],
+    checks: [false, false, false],
+    complete: false,
+    diagram,
+  };
+  const data = validateData({ ...empty, designs: [design] });
+  assert.deepEqual(unpackData(packData(data)).designs, [design]);
+  assert.doesNotMatch(designExercise(data, "links", escapeHTML), /<script>/);
+  assert.doesNotMatch(exportSVG(diagram, "Links"), /<script>/);
+  assert.equal(connect(diagram, 1, 1), undefined);
+  for (const patch of [
+    { nodes: [a, a, b] },
+    { nodes: [{ ...a, kind: "constructor" }, b] },
+    { nodes: [{ ...a, x: -1 }, b] },
+    { nodes: [{ ...a, color: "url(#bad)" }, b] },
+    { nodes: [{ ...a, w: Infinity }, b] },
+    { explanation: "x".repeat(4001) },
+    { edges: [{ ...arrow, to: 3 }] },
+    { edges: [arrow, arrow] },
+    { edges: [{ ...arrow, note: "x".repeat(1001) }] },
+  ])
+    assert.throws(() =>
+      validateData({
+        ...empty,
+        designs: [{ ...design, diagram: { ...diagram, ...patch } }],
+      }),
+    );
+  removeItem(diagram, "nodes", a.id);
+  assert.deepEqual(diagram.edges, []);
 });

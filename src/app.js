@@ -719,18 +719,24 @@ function clearDesignDraft(id) {
     /* Tab storage unavailable. */
   }
 }
-function saveExercise(complete, base = designBase) {
+function saveExercise(complete, base = designBase, diagramOnly = false) {
   const current = savedDesign();
   if (base !== current)
     return confirmAction(
       "Exercise changed elsewhere",
-      "Saving will replace updated answers for this exercise with the draft from this tab.",
-      () => saveExercise(complete, current),
+      "Saving will replace the answers and diagram for this exercise with the draft from this tab.",
+      () => saveExercise(complete, current, diagramOnly),
       "Replace answers",
     );
 
   const form = app.querySelector("#design-form");
-  const next = saveDesign(data, form, complete);
+  const keepCompleted =
+    diagramOnly &&
+    data.designs?.some((d) => d.id === designId && d.complete) &&
+    [...form.querySelectorAll(`[name="answer"]`)].every((answer) =>
+      answer.value.trim(),
+    );
+  const next = saveDesign(data, form, complete || Boolean(keepCompleted));
   if (!next)
     return notify("Respond to all three checkpoints before finishing.");
   if (complete) {
@@ -746,7 +752,7 @@ function saveExercise(complete, base = designBase) {
   } else {
     if (!commit(next)) return;
     clearDesignDraft(designId);
-    notify("Draft saved.");
+    notify(diagramOnly ? "Diagram and answers saved." : "Draft saved.");
   }
   render();
 }
@@ -1093,8 +1099,19 @@ function render() {
   if (screen === "submissions") loadSubmissions();
   if (showHabit)
     app.querySelector("main").insertAdjacentHTML("afterbegin", habitPanel(due));
-  if (app.querySelector("#design-form"))
-    scoreDesign(app.querySelector("#design-form"));
+  const exerciseForm = app.querySelector("#design-form");
+  if (exerciseForm) {
+    scoreDesign(exerciseForm);
+    if (exerciseForm.dataset.diagram !== "null") {
+      import("./diagram-editor.js")
+        .then(({ preview }) => {
+          if (exerciseForm.isConnected) preview(exerciseForm);
+        })
+        .catch(() =>
+          notify("Diagram preview could not load. Your saved work is intact."),
+        );
+    }
+  }
 }
 function openModal(title, body, onSubmit) {
   modal.innerHTML = `<form id="modal-form"><div class="modal-header"><h2 id="modal-title">${title}</h2><button type="button" class="quiet" data-close aria-label="Close dialog">×</button></div>${body}<p class="form-error" role="alert" id="form-error"></p><div class="modal-footer"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Save</button></div></form>`;
@@ -1376,6 +1393,19 @@ async function action(name, value, targetId) {
         notify(message);
       },
     });
+  }
+  if (name === "diagram-open") {
+    const form = app.querySelector("#design-form");
+    const { openDiagram } = await import("./diagram-editor.js");
+    if (form?.isConnected && !app.querySelector(".drawing-dialog")) {
+      openDiagram(
+        form,
+        exercises.find((t) => t.id === designId),
+        () => autosaveDesign(form),
+        () => saveExercise(false, designBase, true),
+      );
+    }
+    return;
   }
   if (name === "design-open") {
     trackDesign = screen === "tracks";

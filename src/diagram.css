@@ -1,0 +1,452 @@
+.diagram-heading,
+.dg-header,
+.dg-actions,
+.dg-tools,
+.dg-swatches {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.diagram-heading {
+  flex-wrap: wrap;
+}
+.diagram-heading > div {
+  flex: 1;
+  min-width: min(210px, 100%);
+}
+.diagram-heading h2,
+.exercise .dg-header h2 {
+  margin: 0;
+}
+.diagram-mark {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--soft);
+  border-radius: 12px;
+}
+.diagram-panel button {
+  color: var(--accent);
+  font-weight: 600;
+}
+.diagram-caption {
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 10px;
+}
+#diagram-preview > svg {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background-color: var(--bg);
+}
+[data-theme="dark"] :is(.drawing-dialog, .diagram-panel) {
+  --dg-mint: #83edca;
+  --dg-mint-bg: #153d36;
+  --dg-blue: #9dc8ff;
+  --dg-blue-bg: #1e354e;
+  --dg-violet: #d4b5ff;
+  --dg-violet-bg: #34274d;
+  --dg-amber: #f3cf87;
+  --dg-amber-bg: #45351d;
+  --dg-rose: #ffabc6;
+  --dg-rose-bg: #452739;
+  --dg-slate: #d0dbe3;
+  --dg-slate-bg: #2b3944;
+  --dg-link: #a2b6bb;
+}
+dialog.drawing-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(1460px, 96vw);
+  max-width: none;
+  height: min(980px, 94dvh);
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 24px 80px #06192e40;
+}
+dialog.drawing-dialog[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+body:has(.drawing-dialog[open]) {
+  overflow: hidden;
+}
+.drawing-dialog::backdrop {
+  background: #061b2988;
+  backdrop-filter: blur(3px);
+}
+.dg-header,
+.dg-tools {
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.dg-header small {
+  display: block;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+}
+.dg-header h2 {
+  font-size: 18px;
+  line-height: 1.35;
+}
+.dg-actions {
+  gap: 8px;
+}
+.dg-status {
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 200px;
+}
+.dg-workspace {
+  display: grid;
+  grid-template-columns: 165px minmax(0, 1fr) 258px;
+  min-height: 0;
+}
+.dg-palette,
+.dg-properties {
+  min-width: 0;
+  padding: 18px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.dg-palette {
+  border-right: 1px solid var(--line);
+}
+.dg-properties {
+  border-left: 1px solid var(--line);
+}
+.drawing-dialog h3 {
+  font-size: 14px;
+  margin: 0 0 12px;
+  letter-spacing: 0;
+}
+.drawing-dialog p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 12px 0;
+}
+.drawing-dialog button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.drawing-dialog button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.drawing-dialog button svg {
+  flex: none;
+  pointer-events: none;
+}
+.dg-tools {
+  gap: 5px;
+  justify-content: flex-start;
+  padding: 6px 14px;
+}
+.dg-tools i {
+  height: 22px;
+  border-left: 1px solid var(--line);
+  margin: 0 6px;
+}
+.dg-spacer {
+  flex: 1;
+}
+.dg-header button[data-tool="close"],
+.dg-tools button {
+  padding: 6px 9px;
+  border-color: transparent;
+  background: transparent;
+}
+.dg-tools button:is(:hover, [aria-pressed="true"]),
+.dg-header button[data-tool="close"]:hover {
+  background: var(--soft);
+  color: var(--accent);
+}
+.dg-tools button[data-tool="connect"] {
+  border: 1px solid var(--line);
+}
+.dg-tools button[data-tool="connect"][aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.dg-palette > div {
+  display: grid;
+  gap: 7px;
+}
+.dg-palette button {
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 9px;
+  cursor: grab;
+}
+.dg-palette button svg {
+  color: var(--shape);
+}
+.dg-viewport {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  isolation: isolate;
+}
+.dg-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.dg-board {
+  display: block;
+  max-width: none;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--muted) 34%, transparent) 1px,
+    transparent 1.3px
+  );
+  cursor: grab;
+  user-select: none;
+}
+.dg-board:active {
+  cursor: grabbing;
+}
+.dg-board [data-node] {
+  cursor: move;
+  touch-action: none;
+}
+.dg-board :is([data-edge], [data-edge-label]) {
+  cursor: pointer;
+}
+.dg-board [data-resize] {
+  cursor: nwse-resize;
+}
+.dg-board.dg-connecting [data-node] {
+  cursor: crosshair;
+}
+.dg-board [tabindex]:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.dg-board [data-node]:hover > g:first-of-type {
+  stroke-width: 2.6;
+}
+.dg-empty:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 18px;
+  gap: 10px;
+  pointer-events: none;
+}
+.dg-empty svg {
+  color: var(--accent);
+}
+.dg-empty strong {
+  font-size: 20px;
+}
+.dg-empty span {
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 250px;
+}
+.dg-empty button {
+  pointer-events: auto;
+  color: var(--accent);
+}
+.dg-message:not(:empty) {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 16px;
+  color: var(--panel);
+  background: var(--ink);
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+  width: max-content;
+  max-width: 90%;
+}
+.dg-inspector {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+  padding-bottom: 6px;
+}
+.drawing-dialog label {
+  display: block;
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.drawing-dialog :is(input, textarea) {
+  display: block;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 400;
+  padding: 9px 10px;
+  margin: 5px 0 0;
+}
+.drawing-dialog textarea {
+  min-height: 100px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.drawing-dialog [data-field="explanation"] {
+  min-height: 136px;
+}
+.dg-swatches {
+  margin: 12px 3px 15px;
+  gap: 10px;
+}
+.dg-swatches button {
+  background: var(--shape);
+  width: 22px;
+  min-height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--panel);
+}
+.dg-swatches button[aria-pressed="true"] {
+  outline: 2px solid var(--shape);
+}
+@media (max-width: 950px) {
+  .dg-status {
+    display: none;
+  }
+  .dg-workspace {
+    grid-template-columns: 126px minmax(0, 1fr) 220px;
+  }
+  .dg-palette {
+    padding: 12px 6px;
+  }
+  .dg-palette button {
+    gap: 5px;
+    padding: 6px;
+  }
+}
+@media (max-width: 760px) {
+  dialog.drawing-dialog {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .dg-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) min(31dvh, 230px);
+  }
+  .dg-palette {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 5px 8px;
+  }
+  .dg-palette > div {
+    display: flex;
+    gap: 6px;
+    width: max-content;
+    padding: 3px;
+  }
+  .dg-properties {
+    padding: 12px 16px;
+  }
+  .dg-inspector:not(:has(input)) {
+    display: none;
+  }
+  .drawing-dialog [data-field="explanation"] {
+    min-height: 96px;
+  }
+  .dg-palette :is(h3, p),
+  .dg-header small,
+  .dg-tools i,
+  .dg-spacer {
+    display: none;
+  }
+  .dg-properties {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 12px 16px;
+  }
+  .dg-header {
+    padding: 9px;
+    gap: 5px;
+  }
+  .dg-header h2 {
+    font-size: 14px;
+  }
+  .dg-header button[data-tool="export"] {
+    font-size: 0;
+    gap: 0;
+  }
+  .dg-actions {
+    gap: 4px;
+  }
+  .dg-tools {
+    padding: 4px 6px;
+    overflow: auto;
+    gap: 1px;
+    justify-content: space-between;
+  }
+  .dg-tools button {
+    padding: 5px;
+    min-width: 30px;
+  }
+  .dg-empty:not([hidden]) {
+    gap: 5px;
+    padding: 6px;
+  }
+  .dg-empty strong {
+    font-size: 16px;
+  }
+  .dg-empty span,
+  .drawing-dialog .dg-tools button {
+    font-size: 12px;
+  }
+  .dg-empty svg {
+    display: none;
+  }
+  .diagram-heading > button {
+    width: 100%;
+  }
+}
+@media (max-height: 480px) and (max-width: 760px) {
+  .dg-workspace {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 180px;
+  }
+  .dg-palette {
+    grid-column: 1/-1;
+  }
+  .dg-properties {
+    padding: 8px;
+  }
+  .dg-swatches {
+    gap: 4px;
+  }
+}
