@@ -32,12 +32,26 @@ test("leaderboard derives distinct latest scores, isolates private data, respect
       "202610200002_leaderboard.sql",
     ])
       await db.exec(await readFile("supabase/migrations/" + path, "utf8"));
-    await db.exec("set role anon");
+    await db.exec(`alter table auth.users add email_confirmed_at timestamptz, add phone_confirmed_at timestamptz,
+      add created_at timestamptz default now(), add deleted_at timestamptz, add is_anonymous boolean default false;
+      update auth.users set email_confirmed_at=now() where id='${alice}';
+      insert into auth.users(id,is_anonymous,email_confirmed_at) values(gen_random_uuid(),true,now());`);
+    await db.exec(await readFile("supabase/migrations/202612240001_founding_members.sql", "utf8"));
+    await db.exec(`update auth.users set email_confirmed_at=now() where id='${alice}';
+      insert into auth.users(id,phone_confirmed_at) select gen_random_uuid(),now() from generate_series(1,101);
+      delete from auth.users where id=(select user_id from public.founding_members where slot=2);
+      update auth.users set email_confirmed_at=now() where id='${bob}';`);
+    assert.equal((await db.query("select count(user_id)::int as n from public.founding_members")).rows[0].n, 99);
+    await asUser(bob);
+    assert.deepEqual((await db.query("select slot from public.founding_members")).rows, []);
+    await assert.rejects(db.query("delete from public.founding_members"), /permission denied/);
+    await db.exec("reset role; set role anon");
     await assert.rejects(
       db.query("select * from public.get_leaderboard()"),
       /permission denied/,
     );
     await asUser(alice);
+    assert.deepEqual((await db.query("select slot from public.founding_members")).rows, [{slot:1}]);
     await save(
       [
         { cardId: "a", rating: "Good", at: 1 },
@@ -48,6 +62,7 @@ test("leaderboard derives distinct latest scores, isolates private data, respect
     );
     assert.equal((await rankings()).length, 0);
     await db.query("select public.set_leaderboard_profile('Alice',true)");
+    assert.equal((await db.query("select * from public.get_leaderboard_with_badges()")).rows[0].is_founder, true);
     assert.equal((await rankings())[0].correct_cards, 1);
     await assert.rejects(
       db.query("update public.leaderboard_profiles set correct_cards=999"),
@@ -124,11 +139,12 @@ test("leaderboard renders names as text and explains guest and failure states", 
 test("demo profiles stay separate from real rankings and local scores", () => {
   const board = {
     rows: [
-      { rank: 1, display_name: "Real learner", correct_cards: 2, is_me: true },
+      { rank: 1, display_name: "Real learner", is_founder: true, correct_cards: 2, is_me: true },
     ],
   };
   const html = leaderboardView(board, true, true, 2);
   const [community, demos] = html.split('aria-label="Demo rankings"');
+  assert.equal(html.match(/★ Founding Member/g).length, 1);
   assert.match(community, /#1.*Real learner/);
   assert.doesNotMatch(community, /MapleStack/);
   assert.equal(board.rows.length, 1);

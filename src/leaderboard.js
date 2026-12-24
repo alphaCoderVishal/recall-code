@@ -1,3 +1,4 @@
+import { founderBadge } from "./founder.js";
 import { signInButtons } from "./auth-options.js";
 const escape = (value) =>
   String(value ?? "").replace(
@@ -66,14 +67,16 @@ export function leaderboardView(board, signedIn, configured, localScore) {
   return (
     intro +
     summary +
-    `<section class="settings-panel"><h2>${profile?.participating ? "You’re on the board" : "Choose to participate"}</h2><p>Other signed-in users can see your chosen name and score. Your email, questions and notes stay private. You can leave at any time.</p><label>Leaderboard display name<input id="leaderboard-name" maxlength="30" minlength="2" value="${escape(profile?.display_name || "")}" placeholder="Choose a nickname" autocomplete="off"></label><div class="actions"><button class="primary" data-action="leaderboard-join">${profile?.participating ? "Save display name" : "Join leaderboard"}</button>${profile?.participating ? '<button data-action="leaderboard-leave">Leave leaderboard</button>' : ""}</div></section><section class="leaderboard-list" aria-label="Community rankings"><div class="leaderboard-row leaderboard-heading"><span>Rank</span><span>Learner</span><span>Strong cards</span></div>${board.rows.length ? board.rows.map((row) => `<article class="leaderboard-row ${row.is_me ? "leaderboard-me" : ""}"><strong>#${escape(row.rank)}</strong><span>${escape(row.display_name)}${row.is_me ? ' <span class="badge">You</span>' : ""}</span><strong>${escape(row.correct_cards)}</strong></article>`).join("") : '<div class="empty"><h2>Be the first to join.</h2><p>Practice together, one remembered idea at a time.</p></div>'}</section><p class="small muted">Top 100 learners and your own entry. Equal scores share a rank; names need not be unique.</p>` +
+    `<section class="settings-panel"><h2>${profile?.participating ? "You’re on the board" : "Choose to participate"}</h2><p>Other signed-in users can see your chosen name, score and any Founding Member badge. Your email, questions and notes stay private. You can leave at any time.</p><label>Leaderboard display name<input id="leaderboard-name" maxlength="30" minlength="2" value="${escape(profile?.display_name || "")}" placeholder="Choose a nickname" autocomplete="off"></label><div class="actions"><button class="primary" data-action="leaderboard-join">${profile?.participating ? "Save display name" : "Join leaderboard"}</button>${profile?.participating ? '<button data-action="leaderboard-leave">Leave leaderboard</button>' : ""}</div></section><section class="leaderboard-list" aria-label="Community rankings"><div class="leaderboard-row leaderboard-heading"><span>Rank</span><span>Learner</span><span>Strong cards</span></div>${board.rows.length ? board.rows.map((row) => `<article class="leaderboard-row ${row.is_me ? "leaderboard-me" : ""}"><strong>#${escape(row.rank)}</strong><span>${escape(row.display_name)}${row.is_founder === true ? " " + founderBadge : ""}${row.is_me ? ' <span class="badge">You</span>' : ""}</span><strong>${escape(row.correct_cards)}</strong></article>`).join("") : '<div class="empty"><h2>Be the first to join.</h2><p>Practice together, one remembered idea at a time.</p></div>'}</section><p class="small muted">Top 100 learners and your own entry. Equal scores share a rank; names need not be unique.</p>` +
     preview
   );
 }
 
 export async function fetchLeaderboard(client) {
   const [ranking, profile] = await Promise.all([
-    client.rpc("get_leaderboard"),
+    client.rpc("get_leaderboard_with_badges").then((result) =>
+      result.error?.code === "PGRST202" ? client.rpc("get_leaderboard") : result,
+    ),
     client
       .from("leaderboard_profiles")
       .select("display_name,participating")

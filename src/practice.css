@@ -362,3 +362,5 @@
 .demo-board details[open] summary > strong:last-child::after { content: " ⌃"; }
 .demo-progress { display: grid; gap: 8px; padding: 16px 22px; border-bottom: 1px solid var(--line); }
 .demo-progress progress { width: 100%; accent-color: var(--accent); }
+
+.badge.founder-badge { border: 1px solid currentColor; white-space: normal; font-weight: 700; }
