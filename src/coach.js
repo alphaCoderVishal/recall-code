@@ -242,8 +242,10 @@ function simulation(root, data, user, start) {
     const gaps = gapsFor(state);
     const show = () => {
       const rows = summaries(user);
+      const saved = rows?.length && state.summarySaved === true;
+      const earlier = saved ? rows.slice(0, -1) : rows;
       const repeated = gaps.filter((g) =>
-        rows?.some((r) => r.gaps.includes(g)),
+        earlier?.some((r) => r.gaps.includes(g)),
       );
       box.innerHTML =
         (gaps.includes("coding")
@@ -260,15 +262,23 @@ function simulation(root, data, user, start) {
         "</p>" +
         (rows
           ? "<p>Earlier simulations · " +
-            rows.length +
+            earlier.length +
             " · Repeated gaps · " +
             (repeated.join(", ") || "none") +
             '</p><button class="forget">Delete summaries</button>'
           : "") +
         '<p>Save up to 20 dates, completed stage counts and gap labels on this device only.</p><button class="remember">Save this summary</button><p role="status"></p>';
+      if (saved) {
+        box.querySelector(".remember").disabled = true;
+        box.querySelector("[role=status]").textContent =
+          "Saved on this device.";
+      }
       const update = (remove) => {
         try {
           remember(user, state, remove ? null : (rows ?? []));
+          state.summarySaved = !remove;
+          if (!saveSimulation(user, state))
+            attempt(() => saveSimulation(user, state), false);
           if (remove) show();
           else {
             box.querySelector(".remember").disabled = true;

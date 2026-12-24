@@ -173,6 +173,24 @@ test("submission review requires explicit consent and renders model text safely"
     ]),
   ).toEqual([1, true, "seen = {}"]);
   await expect(btn(page, "Review with AI")).toBeDisabled();
+  await page.evaluate(() => {
+    window.stopped = false;
+    LanguageModel.create = async () => ({
+      prompt: (_, { signal }) =>
+        new Promise((resolve, reject) => {
+          window.waiting = true;
+          signal.addEventListener("abort", () => reject(signal.reason), {
+            once: true,
+          });
+        }),
+      destroy: () => (window.stopped = true),
+    });
+  });
+  await page.getByLabel("Allow on-device AI").check();
+  await btn(page, "Review with AI").click();
+  await page.waitForFunction(() => window.waiting);
+  await page.evaluate(() => (location.hash = "/progress"));
+  await page.waitForFunction(() => window.stopped);
 });
 test("weekly reports export four windows and fit a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

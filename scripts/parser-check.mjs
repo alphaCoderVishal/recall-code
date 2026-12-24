@@ -33,12 +33,16 @@ try {
     const write = (file, s) => writeFileSync(join(cwd, file), s);
     if (lang === "C++") {
       write(
+        // Keep explicit global parser calls scoped to their starter in this batch.
         "cases.cpp",
         "#include <bits/stdc++.h>\n#include <sys/resource.h>\n" +
           sources
             .map(
               (s, i) =>
-                `namespace P${i}{\n${s.replace(/^#include.*$/gm, "").replace("int main()", "void parse()")}\n}`,
+                `namespace P${i}{\n${s
+                  .replace(/^#include.*$/gm, "")
+                  .replaceAll(" = ::", " = P" + i + "::")
+                  .replace("int main()", "void parse()")}\n}`,
             )
             .join("\n") +
           "\nint main(int argc,char** argv){switch(atoi(argv[1])){" +

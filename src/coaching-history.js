@@ -11,12 +11,19 @@ export function pick(data, recent = []) {
     steps = target ? [...target.steps, ...target.practice] : [];
   const tracked = (k) => steps.filter((s) => s.kind === k).map((s) => s.id);
   const stats = readiness(data.attempts);
+  const weak = stats.groups
+    .filter((g) => g.solved / g.total < 0.7)
+    .map((g) => g.name);
+  const related = [...catalogById.values()].filter(
+    (q) => weak.includes(q.tags.split(", ")[0]) && !stats.latest.has(q.id),
+  );
   const pool = [
     ...(data.plan
       ? dailyPlan(data).tasks.map((t) => [t.q.id, "Study plan"])
       : []),
     ...stats.due.filter((a) => !a.streak).map((a) => [a.id, "Due retry"]),
     ...tracked("coding").map((id) => [id, target.name + " track"]),
+    ...related.map((q) => [q.id, "Weak topic · " + q.tags.split(", ")[0]]),
     ...["rc-066", "rc-149", "rc-001", "rc-168", "rc-198"].map((id) => [
       id,
       "Mixed practice",

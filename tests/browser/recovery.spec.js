@@ -55,6 +55,8 @@ test("failed handoff, both transitions and clear preserve learner work", async (
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
     "new private answer",
   );
+  await page.reload();
+  await expect(button(page, "Save this summary")).toBeDisabled();
   await button(page, "Delete summaries").click();
   await fail(true);
   await button(page, "Clear simulation").click();
