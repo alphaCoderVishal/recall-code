@@ -12,6 +12,9 @@ export function catalogChunks(questions) {
       const group = Math.floor(i / 25);
       const { testCode, ...entry } = questions[i];
       (groups[group] ??= []).push({ ...entry, brief: briefFor(entry) });
+      // seedData builds the two first-visit questions before any async import.
+      if (id === "rc-001" || id === "rc-112")
+        return { ...entry, brief: briefFor(entry), group };
       return {
         id,
         number,

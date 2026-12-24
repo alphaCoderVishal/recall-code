@@ -9,6 +9,19 @@ test("routing restores filters and design drafts, supports browser history and d
     if (r.url().includes("/modules/")) modules.push(r.url());
   });
   await page.goto("/");
+  const starterQuestions = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("recallcode.v1")).questions,
+  );
+  expect(starterQuestions.map((q) => q.catalogId)).toEqual([
+    "rc-001",
+    "rc-112",
+  ]);
+  expect(
+    starterQuestions.every(
+      (q) =>
+        q.code?.includes("class Solution") && !q.context.includes("undefined"),
+    ),
+  ).toBe(true);
   await button(page, "Explore 250").click();
   await page.getByLabel("Search collection").fill("Target Pair");
   await expect(page).toHaveURL(/#\/catalog\?q=Target\+Pair/);
