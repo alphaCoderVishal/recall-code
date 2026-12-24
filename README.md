@@ -22,6 +22,16 @@ For a complete walkthrough of the codebase, architecture diagrams, data model, S
 - The limits and input conventions are RecallCode practice choices. The original problem links are available in the study guides. For catalog maintenance, update the corresponding entry in `src/catalog/*-briefs.js` alongside any change to a task or example.
 - Daily review asks you to predict an output, explain an approach or analyze its cost. Personal edits and schedules remain intact. Open the problem context to check the requirements before revealing the answer.
 
+## Interview studio
+
+Open **Interviews → Open interview studio** for a technical interview based on pasted résumé bullets, a 30-minute coding mock followed by 15-minute design and 5-minute behavioral practice, or a paired text interview. Design and behavioral timers guide pacing. The debrief and drafts stay in tab storage until cleared. Normal coding results count toward the plan.
+
+For peer practice the interviewer sends an invitation privately. The candidate returns a reply code and the interviewer connects it. Use the same network or opt into Google STUN. Networks requiring a TURN relay may fail. The direct data channel carries only interview messages and question changes. Leaving the studio closes the session.
+
+**Submission history → Review submission** provides a local question, plus per-submission consent for optional on-device AI. Model availability varies by browser. Feedback does not change verified results.
+
+**Progress** compares four rolling seven-day windows and exports aggregate counts in CSV. The readiness forecast estimates a solve rate for similar timed problems from the first attempt on each distinct problem over 28 days. It follows the company or role priority and needs five observations. The Wilson interval describes sampling uncertainty. Self-selection and changing difficulty can bias the estimate.
+
 ## Retention and feedback
 
 - **Progress → Mistake notebook** lets you record a cause and a boundary case after a failed or assisted attempt. Notes are backed up and synced with the existing edge-case card, preserving its wording and schedule. If necessary, one new card is due tomorrow. A timed retest opens a blank editor. Only hint-free verified results earn solve credit.

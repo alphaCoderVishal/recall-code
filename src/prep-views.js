@@ -179,6 +179,7 @@ export function interviewLobby(data) {
   return `<div class="prep"><div class="page-heading"><div><div class="eyebrow kicker">INTERVIEW MODE</div>
   <h1>Practice under pressure</h1><p class="muted">One problem. A running clock. Your choice of language.</p></div>
   ${data.plan ? editPlan : '<button data-action="plan">Build my plan</button>'}</div>
+  <section class="sheet split studio-intro"><div><h2>Interview studio</h2><p>Try a full simulation, a technical résumé interview or a live peer mock. Review submitted code with optional device AI.</p></div><button data-action="navigate" data-value="coach">Open interview studio</button></section>
   <div class="prep-grid"><div class="stacked"><section class="sheet"><h2>Blind coding round</h2>
   <p>Explain your approach, write code and check edge cases. The title stays hidden until review. Hints reveal the pattern, pitfall and approach in order.</p>
   ${data.imported?.length ? `<label>Problem source<select id="round-source"><option value="all">All catalog problems</option><option value="imported">Previous problem revision (${data.imported.length})</option></select></label>` : '<button class="quiet" data-action="imported">Import solved problems</button>'}

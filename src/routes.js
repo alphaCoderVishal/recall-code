@@ -2,6 +2,7 @@ const screens = new Set([
   "dashboard",
   "catalog",
   "interviews",
+  "coach",
   "design",
   "behavior",
   "tracks",

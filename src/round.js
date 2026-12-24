@@ -90,6 +90,7 @@ export function loadRound(account) {
       limitSeconds: saved.limitSeconds,
     });
     restoreTools(r, saved);
+    if (saved.simulation === true && r.mock) r.simulation = true;
     if (saved.fromTrack === true) r.fromTrack = true;
     r.draft = saved.draft;
     r.hint = saved.hint;

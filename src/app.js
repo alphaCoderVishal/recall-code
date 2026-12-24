@@ -1,3 +1,5 @@
+import { beginDesign, clearSimulation } from "./simulation.js";
+import { insights, downloadReport } from "./insights.js";
 import {openPlanner} from "./planner.js";
 import {queueRound,editorReady,remainingTime,roundResult,returnScreen} from "./round-lifecycle.js";
 import {count} from "./reliability.js";
@@ -867,7 +869,13 @@ function interviewAction(name, value, targetId, roundOptions) {
     const { updated, due, at } = roundResult(data, round, value);
     if (!commitPractice(updated, `Result saved. Next review on ${due}.`, at)) return;
     if (round.mock) count("reports");
+    const simulate = round.simulation && beginDesign(cloudUser?.id, {
+      id: round.id, outcome: value, seconds: round.seconds,
+    });
+    if (round.simulation && !simulate)
+      notify("Coding saved. Could not start design because tab storage is full.");
     endRound();
+    if (simulate) screen = "coach";
     render();
     return;
   }
@@ -1032,7 +1040,10 @@ function refreshInvitation() {
   });
 }
 
+let releaseCoach;
 function render() {
+  releaseCoach?.();
+  releaseCoach = null;
   const ticket = ++paint;
   // A reload during an offline module load must restore the requested screen.
   syncRoute();
@@ -1059,7 +1070,7 @@ function render() {
       });
     return;
   }
-  trackPage(round ? "round" : screen);
+  trackPage(round ? "round" : screen === "coach" ? "interviews" : screen);
   clearInterval(timer);
   clearRun();
   reviewRequest?.abort();
@@ -1109,12 +1120,28 @@ function render() {
           data.attempts?.length)) ||
       (screen === "interviews" && data.attempts?.length) ||
       (screen === "review" && !activeCard() && completed));
-  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "submissions" ? submissionPanel() : screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc, restoreDesign()) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection(), founder) : screen === "quiz" ? `<section class="prep solo-quiz"><h1>Quick quiz</h1><article class="challenge" data-index="0">${drillView()}</article><button data-action="navigate" data-value="review">Review flashcards</button></section>` : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Independent interview practice</span><span class="legal-links"><a href="/terms" target="_blank" rel="noopener">Terms of Service</a><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a><a href="/contact" target="_blank" rel="noopener">Contact</a></span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
+  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "coach" ? '<div id="coach">Loading interview studio…</div>' : screen === "submissions" ? submissionPanel() : screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc, restoreDesign()) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection(), founder) : screen === "quiz" ? `<section class="prep solo-quiz"><h1>Quick quiz</h1><article class="challenge" data-index="0">${drillView()}</article><button data-action="navigate" data-value="review">Review flashcards</button></section>` : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + insights(data, esc) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Independent interview practice</span><span class="legal-links"><a href="/terms" target="_blank" rel="noopener">Terms of Service</a><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a><a href="/contact" target="_blank" rel="noopener">Contact</a></span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
   if (screen === "dashboard") {
     const quick = '<section class="mobile-practice" aria-label="Mobile practice"><button data-action="navigate" data-value="review">Flashcards</button><button data-action="navigate" data-value="quiz">Quick quiz</button><button data-action="reminder-settings">Daily reminder</button><button data-action="install-help">Install app</button></section>';
     (app.querySelector(".pitch") || app.querySelector("main")).insertAdjacentHTML(data.plan ? "afterbegin" : "beforeend", quick);
   }
   refreshInvitation();
+  if (screen === "coach") {
+    const host = app.querySelector("#coach");
+    import("./coach.js").then(({ mountCoach }) => {
+      if (!host.isConnected) return;
+      releaseCoach = mountCoach(host, data, cloudUser?.id, (id) => {
+        if (blocked) return notify("Resolve the storage issue before starting.");
+        round = queueRound(id, 30, { mode: "mock" }, false);
+        round.simulation = true;
+        persistRound();
+        render();
+        window.scrollTo(0, 0);
+      });
+    }).catch(() => {
+      if (host.isConnected) host.innerHTML = 'Could not load interview studio. <button data-action="retry-load">Retry</button>';
+    });
+  }
   if (screen === "submissions") loadSubmissions();
   if (showHabit)
     app.querySelector("main").insertAdjacentHTML("afterbegin", habitPanel(due));
@@ -1320,6 +1347,7 @@ async function editMistake(id) {
 }
 
 async function action(name, value, targetId, roundOptions) {
+  if (name === "weekly-export") return downloadReport(data);
   if (name === "mistake") return editMistake(targetId);
   if (name === "delete-submission") {
     const account = cloudUser?.id;
@@ -1966,7 +1994,7 @@ window.addEventListener("storage", (e) => {
     data = validateData(JSON.parse(e.newValue));
     blocked = false;
     resetSession();
-    if (!designId && !round) render();
+    if (!designId && !round && screen !== "coach") render();
     notify("Updated from another tab.");
   } catch {
     blocked = true;
@@ -2015,6 +2043,7 @@ const cloudOptions = {
       if (modal.open) modal.close();
       if (cloudUser) {
         saveRound(cloudUser.id, null);
+        clearSimulation(cloudUser.id);
         for (const { id } of exercises) clearDesignDraft(id);
       }
       designId = null;
@@ -2059,7 +2088,7 @@ const cloudOptions = {
     blocked = false;
     selected = data.questions[0]?.id;
     resetSession();
-    if (round) return;
+    if (round || (screen === "coach" && source !== "account")) return;
     if (!designId || source === "account") render();
     else refreshSavedDesign();
   },
@@ -2067,7 +2096,7 @@ const cloudOptions = {
     cloudStatus = status;
     cloudMessage = message;
     const syncLabelNode = app.querySelector("#sync-label");
-    if (syncLabelNode && (designId || app.querySelector(".landing")))
+    if (syncLabelNode && (designId || screen === "coach" || screen === "submissions" || app.querySelector(".landing")))
       syncLabelNode.textContent = syncLabel();
     else if (!round && (!designId || app.querySelector("[data-loading-design]")))
       render();

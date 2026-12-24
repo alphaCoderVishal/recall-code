@@ -306,3 +306,20 @@
   min-width: 0;
   flex: 1;
 }
+
+.studio-intro, .weekly { margin-bottom: 22px; }
+.studio-intro p { margin: 4px 0; }
+.studio-intro button { flex-shrink: 0; }
+.workshop { max-width: 880px; margin-inline: auto; }
+.workshop [hidden] { display: none; }
+.workshop .formats button[aria-pressed=true] { color: var(--accent); border-color: currentColor; }
+.workshop .choices button { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.workshop .messages { max-height: 320px; overflow: auto; border-left: 3px solid var(--accent); padding-inline: 16px; }
+.workshop textarea, .workshop button { max-width: 100%; }
+.week-bars { margin-bottom: 14px; }
+.week-bars > div { display: grid; grid-template-columns: 185px 1fr 2fr; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.week-bars progress { width: 100%; accent-color: var(--accent); }
+@media (max-width: 760px) {
+  .week-bars > div { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .studio-intro { flex-direction: column; align-items: start; }
+}
