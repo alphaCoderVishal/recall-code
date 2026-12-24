@@ -24,6 +24,7 @@ jobs:
       - run: npm test
       - run: npm run audit:catalog -- --check
       - run: npm run test:java
+      - run: npm run test:parity
       - run: npm run build
       - run: npx wrangler pages functions build --outdir=node_modules/.cache/judge-check
       - run: npx playwright install --with-deps chromium

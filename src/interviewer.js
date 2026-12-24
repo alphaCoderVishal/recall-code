@@ -9,7 +9,7 @@ let model;
 function buildIndex() {
   const df = new Map();
   const docs = catalog.map((q) => {
-    const terms = tokens([q.tags, q.tags, q.solution, q.pitfall].join(" "));
+    const terms = tokens([q.tags, q.tags, q.title, ...q.cards.map(c => c.front)].join(" "));
     for (const t of new Set(terms)) df.set(t, 1 + (df.get(t) ?? 0));
     return { q, terms };
   });

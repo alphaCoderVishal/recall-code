@@ -1,3 +1,4 @@
+import { count } from "./reliability.js";
 import { creditFor, verdictFor } from "./evidence.js";
 import { results, summary } from "./mock-coach.js";
 import { restoreTools } from "./runner.js";
@@ -69,21 +70,22 @@ export function saveRound(account, r) {
     else sessionStorage.removeItem(key(account));
     return true;
   } catch {
+    count("save");
     return false;
   }
 }
 export function loadRound(account) {
   try {
     const saved = JSON.parse(sessionStorage.getItem(key(account)));
+    if (!saved) return null;
     if (
-      !saved ||
       !Number.isSafeInteger(saved.start) ||
       saved.start < 1 ||
       typeof saved.draft !== "string" ||
       saved.draft.length > 50000 ||
       typeof saved.hint !== "boolean"
     )
-      return null;
+      throw Error("Invalid saved round");
     const r = startRound(currentId(saved.id), saved.minutes, saved.start, {
       limitSeconds: saved.limitSeconds,
     });
@@ -104,11 +106,13 @@ export function loadRound(account) {
       r.codeDiscussed = saved.codeDiscussed === true && !!r.codeAnswer.trim();
     }
     if (Number.isSafeInteger(saved.finished)) finishRound(r, saved.finished);
+    else if (saved.pendingEditor === true) r.pendingEditor = true;
     else if (Date.now() >= r.end) finishRound(r);
     if (r.mock && r.finished != null && typeof saved.alternative === "string")
       r.alternative = saved.alternative.slice(0, 1800);
     return r;
   } catch {
+    count("restore");
     return null;
   }
 }

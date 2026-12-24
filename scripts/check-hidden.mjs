@@ -1,5 +1,8 @@
+import {pilot} from "./assessment-pilot.mjs";
 import bank from "../judge/cases.json" with { type: "json" };
 import { matchesOutput } from "../src/grading.js";
+const extra = pilot();
+const checks = q => [...bank[q.id], ...(extra.get(q.number)?.cases ?? [])];
 const strings = (xs) =>
   "new String[]{" + xs.map((v) => JSON.stringify(v)).join(",") + "}";
 const numbers = (s) => s.trim().split(/\s+/).map(Number);
@@ -234,7 +237,7 @@ export function hiddenSource(q) {
  ${n >= 85 && n <= 108 ? "static void emitNodes(ListNode h){List<Integer> out=new ArrayList<>();while(h!=null){out.add(h.val);h=h.next;}emit(out);}" : ""}
  ${n >= 143 && n <= 167 && ![164, 165].includes(n) ? "static " + t + " treeNode(int v," + t + " l," + t + " r){" + t + " node=new " + t + "(v);node.left=l;node.right=r;return node;}" : ""}
  static void hidden() throws Exception {
- ${bank[q.id].map(([input]) => "{" + harness(q, input) + "}").join("\n")}
+ ${checks(q).map(([input]) => "{" + harness(q, input) + "}").join("\n")}
  }`;
 }
 function format(n, actual) {
@@ -276,7 +279,7 @@ export function hiddenErrors(q, stdout) {
     .split(/\r?\n/)
     .filter((s) => s.startsWith("RC:"))
     .map((s) => format(q.number, s.slice(3)));
-  return bank[q.id].flatMap(([input, expected], i) =>
+  return checks(q).flatMap(([input, expected], i) =>
     matchesOutput(q.id, input, answers[i] ?? "", expected)
       ? []
       : [{ id: q.id, input, expected, actual: answers[i] }],

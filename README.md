@@ -89,6 +89,13 @@ Google (including Gmail accounts) and GitHub login buttons are available. Each p
 
 Read the [catalog audit](docs/catalog-audit.md) and [research history](docs/research.md). The current curriculum uses RC-001 through RC-250. Older references are accepted for migration and optional imports.
 
+### Assessment and delivery checks
+
+- The 20-question pilot in `scripts/assessment-pilot.mjs` uses seed 20261224, a targeted boundary and 16 small random inputs per question. Each independent oracle is compared with one named faulty implementation. CI fails if a fault survives. The Java verification job also runs the distinct generated cases against the catalog solutions. These checks stay outside the live two-example and two-hidden-case judge.
+- `npm run test:parity` on Linux requires JDK 17+, Python 3.9+ and g++ with C++17. It inserts solutions into the actual Java, Python and C++ starters for RC-059, 103, 149, 175 and 195. The five fixtures cover nested arrays, linked nodes, sparse trees, room adjacency lists and digit grids. A blank editor still accepts standalone programs. 56 custom input formats continue to use raw lines.
+- Guest mocks build the local search index from titles, tags and card prompts. Only the active problem group is needed to start. The offline cache still includes all groups. Reloading an active interview preserves its deadline. A failed initial download can be retried without starting the clock.
+- Progress shows first later-day retry participation and independent outcomes over closed seven-day windows. Browser-wide counters in `recallcode.health.v1` track startup milliseconds, starts, saved reports, run interruptions, material loading and storage failures. They stay on the device and contain no code, notes, response text or account IDs. Clearing site data resets these counters. They are approximate across simultaneous tabs.
+
 All 250 Java solutions have executable examples and edge cases. These checks do not establish correctness on every input.
 
 ## Verification

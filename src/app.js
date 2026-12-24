@@ -1,3 +1,6 @@
+import {openPlanner} from "./planner.js";
+import {queueRound,editorReady,remainingTime,roundResult,returnScreen} from "./round-lifecycle.js";
+import {count} from "./reliability.js";
 import { rememberMistake, reviewTarget, recallAnswer } from "./mistakes.js";
 import { clearEvidence, recordEvidence, checkStatus } from "./evidence.js";
 import { calibration, chooseProblem, recommendation } from "./mock-coach.js";
@@ -40,14 +43,10 @@ import {
   interviewLobby,
   roundView,
   duration,
-  planForm,
-  planPreview,
 } from "./prep-views.js";
-import { dateKey, validPlan, readiness } from "./prep.js";
+import { dateKey } from "./prep.js";
 import {
-  startRound,
   finishRound,
-  assessment,
   loadRound,
   saveRound,
 } from "./round.js";
@@ -166,6 +165,7 @@ try {
   data = stored ? validateData(JSON.parse(stored)) : seedData();
   if (!stored) saveData(localStorage, data);
 } catch {
+  count("restore");
   data = { version: 1, questions: [], cards: [], history: [] };
   blocked = true;
 }
@@ -202,6 +202,7 @@ function commit(next) {
     data = next;
     return true;
   } catch (error) {
+    count("save");
     if (error.code === "STALE_TAB") {
       notify(error.message);
       return false;
@@ -526,6 +527,11 @@ function changeDraft(draft) {
   round.draft = draft;
   persistRound();
 }
+let editorModule;
+async function preloadEditor() {
+  try { editorModule = await import("./editor.js"); }
+  catch { editorModule = {}; count("load"); }
+}
 async function attachEditor(current) {
   const host = app.querySelector("#editor");
   if (!host) return;
@@ -537,7 +543,7 @@ async function attachEditor(current) {
     }
   };
   try {
-    const { mount } = await import("./editor.js");
+    const { mount } = editorModule || await import("./editor.js");
     if (host.isConnected && current === round)
       editor = mount(host, current, changeDraft);
   } catch {
@@ -569,9 +575,12 @@ async function executeRound(submitting = false) {
     !controller.signal.aborted &&
     Date.now() < round.end;
   const started = performance.now();
+  let provider = "wandbox";
+  count("runs");
   try {
     if (submitting) {
-      const result = await submit(round, controller.signal, (message) => {
+      const result = await submit(round, controller.signal, (message, stage) => {
+        provider = stage;
         if (active()) output.textContent = message;
       });
       if (!active()) return;
@@ -597,6 +606,7 @@ async function executeRound(submitting = false) {
       try {
         await submissions(account, (list) => [record, ...list]);
       } catch {
+        count("save");
         if (account === cloudUser?.id)
           notify(
             "Verdict received. Local submission history could not be saved.",
@@ -616,6 +626,7 @@ async function executeRound(submitting = false) {
     }
   } catch (error) {
     if (execution === controller) {
+      count(provider);
       recordCheck(null, submitting);
       app.querySelector("#check-status").textContent = checkStatus(round);
       output.textContent = controller.signal.aborted
@@ -776,11 +787,10 @@ function persistRound() {
     );
 }
 function tick() {
-  if (!round || round.finished != null) return;
-  const remaining = Math.ceil((round.end - Date.now()) / 1000);
+  const remaining = remainingTime(round);
+  if (remaining === undefined) return;
   if (remaining <= 0) {
     if (modal.open) modal.close();
-    finishRound(round);
     persistRound();
     render();
     window.scrollTo(0, 0);
@@ -790,10 +800,9 @@ function tick() {
   if (clock) clock.textContent = duration(remaining);
 }
 function endRound() {
-  const fromTrack = round.fromTrack;
+  screen = returnScreen(data, round);
   round = null;
   persistRound();
-  screen = fromTrack ? "tracks" : data.plan ? "dashboard" : "interviews";
   window.scrollTo(0, 0);
 }
 function roundPlan() {
@@ -815,44 +824,15 @@ function interviewAction(name, value, targetId, roundOptions) {
     quiz(app.querySelector(`[data-action="quiz"][data-value="${value}"]`));
     return;
   }
-  if (name === "plan") {
-    openModal(
-      data.plan ? "Edit preparation plan" : "Build your preparation plan",
-      planForm(data.plan),
-      (form) => {
-        const plan = Object.fromEntries(form);
-        plan.minutes = Number(plan.minutes);
-        if (!validPlan(plan) || plan.date < dateKey())
-          throw Error("Choose a valid interview date today or later.");
-        if (!commit({ ...data, plan }))
-          throw Error(
-            "Could not save this plan. Check your storage or sync status.",
-          );
-        modal.close();
-        screen = "dashboard";
-        render();
-        window.scrollTo(0, 0);
-      },
-    );
-    const form = modal.querySelector("form");
-    const preview = form.querySelector(".plan-preview");
-    const updatePreview = () => {
-      const plan = Object.fromEntries(new FormData(form));
-      plan.minutes = Number(plan.minutes);
-      if (!validPlan(plan) || plan.date < dateKey()) {
-        preview.textContent =
-          "Choose today or a future date to preview your plan.";
-        return;
-      }
-      preview.innerHTML = planPreview(data, plan);
-    };
-    form.addEventListener("input", updatePreview);
-    updatePreview();
-    modal.querySelector('[type="submit"]').textContent = data.plan
-      ? "Save plan"
-      : "Create plan";
-    return;
-  }
+  if (name === "plan") return openPlanner({
+    data, modal, openModal, save(plan) {
+      if (!commit({...data, plan})) return false;
+      screen = "dashboard";
+      render();
+      window.scrollTo(0,0);
+      return true;
+    },
+  });
   if (["start-round", "random-round"].includes(name)) {
     if (round || blocked)
       return notify("Resolve the storage issue before starting a round.");
@@ -866,8 +846,7 @@ function interviewAction(name, value, targetId, roundOptions) {
       targetId = question.id;
       value = Number(app.querySelector("#round-length").value) || plan.minutes;
     }
-    round = startRound(targetId, Number(value), Date.now(), roundOptions);
-    if (screen === "tracks") round.fromTrack = true;
+    round = queueRound(targetId, Number(value), roundOptions, screen === "tracks");
     persistRound();
     render();
     window.scrollTo(0, 0);
@@ -885,19 +864,9 @@ function interviewAction(name, value, targetId, roundOptions) {
     return;
   }
   if (name === "assess") {
-    const result = assessment(round, value);
-    const attempts = [...(data.attempts ?? []), result].sort(
-      (a, b) => a.at - b.at,
-    );
-    const next = readiness(attempts).latest.get(result.id).due;
-    if (
-      !commitPractice(
-        { ...data, attempts },
-        `Result saved. Next review on ${next}.`,
-        result.at,
-      )
-    )
-      return;
+    const { updated, due, at } = roundResult(data, round, value);
+    if (!commitPractice(updated, `Result saved. Next review on ${due}.`, at)) return;
+    if (round.mock) count("reports");
     endRound();
     render();
     return;
@@ -937,7 +906,10 @@ function interviewAction(name, value, targetId, roundOptions) {
     return;
   }
   if (name === "run") return executeRound();
-  if (name === "enable-mock") round.mock = true;
+  if (name === "enable-mock" && !round.mock) {
+    round.mock = true;
+    count("starts");
+  }
   if (name === "reply") {
     if (!round.reasoning.trim())
       return notify("Explain your reasoning before sending.");
@@ -1064,11 +1036,8 @@ function render() {
   const ticket = ++paint;
   // A reload during an offline module load must restore the requested screen.
   syncRoute();
-  // Load the local retrieval corpus before the first reply can be sent.
   const ids = round
-    ? round.mock
-      ? catalog.map((q) => q.id)
-      : [round.id]
+    ? [round.id]
     : ["review", "studio", "history"].includes(screen)
       ? data.questions.map((q) => q.catalogId)
       : [];
@@ -1076,16 +1045,17 @@ function render() {
     (id) => catalogById.has(id) && !catalogById.get(id).code,
   );
   const lessons = !round && screen === "review" && !renderLesson;
-  if (missing.length || lessons) {
+  const needEditor = round?.pendingEditor && !editorModule;
+  if (missing.length || lessons || needEditor) {
     app.innerHTML = '<main aria-busy="true">Loading practice material…</main>';
-    Promise.all([prepare(missing), lessons && loadLessons()])
+    Promise.all([prepare(missing), lessons && loadLessons(), needEditor && preloadEditor()])
       .then(() => {
         if (ticket === paint) render();
       })
       .catch(() => {
-        if (ticket === paint)
-          app.innerHTML =
-            '<main>Could not load practice material. <button data-action="retry-load">Retry</button></main>';
+        if (ticket !== paint) return;
+        count("load");
+        app.innerHTML = `<main>Could not load practice material. <button data-action="retry-load">Retry</button>${round ? '<button data-action="leave-round">End early</button>' : ""}</main>`;
       });
     return;
   }
@@ -1103,6 +1073,10 @@ function render() {
     if (round.finished == null) {
       timer = setInterval(tick, 250);
       void attachEditor(round);
+      if (editorReady(round)) {
+        persistRound();
+        tick();
+      }
     } else {
       app
         .querySelector(".solving > .stacked:last-child")
@@ -1363,7 +1337,11 @@ async function action(name, value, targetId, roundOptions) {
       },
     );
   }
-  if (name === "retry-load") return render();
+  if (name === "retry-load") {
+    // Failed module imports can remain cached for this document.
+    if (round && saveRound(cloudUser?.id, round)) return location.reload();
+    return render();
+  }
   if (["preview-catalog", "show-lab", "enroll"].includes(name)) {
     const ticket = paint;
     await Promise.all([prepare([targetId]), name !== "enroll" && loadLessons()]);

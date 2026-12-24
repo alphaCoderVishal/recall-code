@@ -1,3 +1,4 @@
+import { structured, decoders } from "./structured-input.js";
 import { briefFor } from "./briefs.js";
 // Only use typed parameters for formats that are unambiguous across all inputs.
 const listTarget = [
@@ -17,6 +18,8 @@ const text = [
 const pair = [3, 13, 14, 15, 40, 42, 43, 215, 216, 230];
 const scalar = [196, 206, 207, 209, 237, 238, 241, 245, 246, 247, 250];
 function parameters(n) {
+  const schema = structured(n);
+  if (schema) return schema;
   if (listTarget.includes(n))
     return [
       ["values", "array"],
@@ -34,6 +37,10 @@ function parameters(n) {
 }
 const types = {
   Java: {
+    matrix: "int[][]",
+    digits: "int[][]",
+    chain: "ListNode",
+    tree: "TreeNode",
     array: "int[]",
     int: "int",
     long: "long",
@@ -41,6 +48,10 @@ const types = {
     lines: "String[]",
   },
   Python: {
+    matrix: "list[list[int]]",
+    digits: "list[list[int]]",
+    chain: "ListNode",
+    tree: "TreeNode",
     array: "list[int]",
     int: "int",
     long: "int",
@@ -48,6 +59,10 @@ const types = {
     lines: "list[str]",
   },
   "C++": {
+    matrix: "const vector<vector<int>>&",
+    digits: "const vector<vector<int>>&",
+    chain: "ListNode*",
+    tree: "TreeNode*",
     array: "const vector<int>&",
     int: "int",
     long: "long long",
@@ -57,6 +72,10 @@ const types = {
 };
 export function starter(q, language) {
   const parametersForQuestion = parameters(q.number);
+  const helper =
+    decoders[parametersForQuestion.find(([, kind]) => decoders[kind])?.[1]]?.[
+      language
+    ] ?? "";
   const comment = language === "Python" ? "#" : "//";
   const brief = briefFor(q);
   const guide = [
@@ -77,10 +96,22 @@ export function starter(q, language) {
     .map(([name, kind], i) => {
       if (kind === "lines") return "";
       const line = `lines[${i}]`;
+      if (decoders[kind]) {
+        const call = (language === "C++" ? "::" : "") + kind + "(" + (kind === "digits" ? "lines" : line) + ")";
+        return language === "Python"
+          ? "    " + name + " = " + call + "\n"
+          : "        " +
+              (language === "Java" ? types.Java[kind] : "auto") +
+              " " +
+              name +
+              " = " +
+              call +
+              ";\n";
+      }
       if (language === "Python")
         return `    ${name} = ${kind === "array" ? "list(map(int, " + line + ".split()))" : kind === "str" ? line : "int(" + line + ")"}\n`;
       if (language === "Java")
-        return `        ${types.Java[kind]} ${name} = ${kind === "array" ? "Arrays.stream(" + line + '.trim().split("\\\\s+")).mapToInt(Integer::parseInt).toArray()' : kind === "str" ? line : (kind === "long" ? "Long.parseLong" : "Integer.parseInt") + "(" + line + ".trim())"};\n`;
+        return `        ${types.Java[kind]} ${name} = ${kind === "array" ? line + ".isBlank() ? new int[0] : Arrays.stream(" + line + '.trim().split("\\\\s+")).mapToInt(Integer::parseInt).toArray()' : kind === "str" ? line : (kind === "long" ? "Long.parseLong" : "Integer.parseInt") + "(" + line + ".trim())"};\n`;
       if (kind === "array")
         return `    vector<int> values;\n    istringstream row(${line});\n    for (int x; row >> x;) values.push_back(x);\n`;
       return `    auto ${name} = ${kind === "str" ? line : (kind === "long" ? "stoll" : "stoi") + "(" + line + ")"};\n`;
@@ -89,6 +120,7 @@ export function starter(q, language) {
   if (language === "Python")
     return `import sys, time, resource
 
+${helper}
 ${guide}
 def solve(${args}) -> str:
     # Implement your solution here
@@ -107,6 +139,7 @@ ${parse}    start = time.perf_counter_ns()
 
 ${guide}
 class Main {
+${helper}
     static String solve(${args}) {
         // Implement your solution here
         return "";
@@ -127,6 +160,7 @@ ${parse}        long start = System.nanoTime();
 #include <sys/resource.h>
 using namespace std;
 
+${helper}
 ${guide}
 string solve(${args}) {
     // Implement your solution here

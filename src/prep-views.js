@@ -1,3 +1,4 @@
+import { reliabilityPanel } from "./reliability.js";
 import { companies } from "./companies.js";
 import {
   calibration,
@@ -224,7 +225,7 @@ export function report(data) {
   const stats = readiness(data.attempts);
   return `<div class="prep report"><div class="page-heading"><div><div class="eyebrow kicker">TIMED INTERVIEWS</div><h1>Interview readiness</h1>
   <p class="muted">Run checks two examples. Submit adds two hidden cases. Self-assessments, including earlier solves, count as practice.</p></div>${navigate("interviews", "Take an interview", "primary")}</div>
-  ${metrics(stats)}${notebook(data, stats)}<div class="prep-grid">${topicPanel(stats)}<section class="sheet"><h2>Recent rounds</h2><button data-action="navigate" data-value="submissions">Submission history</button>
+  ${metrics(stats)}${reliabilityPanel(data)}${notebook(data, stats)}<div class="prep-grid">${topicPanel(stats)}<section class="sheet"><h2>Recent rounds</h2><button data-action="navigate" data-value="submissions">Submission history</button>
   ${
     (data.attempts ?? [])
       .slice(-10)

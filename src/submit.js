@@ -1,7 +1,7 @@
 import { casesFor, runCases, resultsText } from "./runner.js";
 export async function submit(round, signal, progress, request = fetch) {
   const { id, draft: code, language } = round;
-  progress("Checking both original examples…");
+  progress("Checking both original examples…", "wandbox");
   const visible = await runCases(
     { ...round, cases: casesFor(id) },
     signal,
@@ -17,7 +17,7 @@ export async function submit(round, signal, progress, request = fetch) {
       summary: passed + "/2 examples passed. Hidden checks skipped.",
       report,
     };
-  progress("Examples passed. Checking hidden cases…");
+  progress("Examples passed. Checking hidden cases…", "judge");
   const response = await request("/api/judge", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

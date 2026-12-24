@@ -1,3 +1,4 @@
+import {pilot} from "./assessment-pilot.mjs";
 import { sampleChecks } from "./sample-checks.mjs";
 import { hiddenSource, hiddenErrors } from "./check-hidden.mjs";
 import { readCatalog } from "./catalog.mjs";
@@ -116,3 +117,5 @@ if (failures.length) {
 console.log(
   `Compiled ${questions.length} Java solutions; all ${questions.length} edge-case programs, 500 published examples and 500 hidden checks passed.`,
 );
+
+for(const [id, {name,caught,cases}] of pilot()) console.log(id, name, caught+"/17 mutant detections,",cases.length,"distinct cases");
