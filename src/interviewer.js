@@ -179,9 +179,10 @@ export async function deviceReview(id, turns, signal, allowDownload = false) {
 export function interviewPanel(r, esc) {
   const turns = r.turns ?? [];
   const final = turns.length === 3;
+  const hasAI = typeof globalThis.LanguageModel?.availability === "function";
   return `<section class="sheet mock"><div class="split"><h2>Mock interviewer</h2><span class="badge">${turns.length}/3 replies</span></div>
- <p class="small muted">Answer three questions while the timer runs. Local text matching checks coverage. Choose device AI for a personalized follow-up on supported browsers.</p>
+ <p class="small muted">Answer three questions while the timer runs. Local text matching checks coverage. ${hasAI ? "You can request a personalized follow-up from device AI after each reply." : "This browser has no device AI. Guided questions and local feedback are available."}</p>
  <div class="dialogue"><strong>${opening}</strong>${turns.map((t) => `<p class="candidate">${esc(t.answer)}</p><p>${esc(t.feedback)}</p><strong>${esc(t.question)}</strong>`).join("")}</div>
  ${!final && r.finished == null ? `<label>Your explanation<textarea id="reasoning" maxlength="1800" placeholder="Describe the reasoning behind your code…">${esc(r.reasoning)}</textarea></label><button data-action="reply">${turns.length === 2 ? "Get feedback" : "Send answer"}</button>` : ""}
- ${turns.length ? `<button class="quiet" data-action="device-review">Ask device AI</button><p id="device-feedback" aria-live="polite" class="prose small">${esc(r.deviceFeedback || "Optional AI review runs on this device. Check its suggestions against your code.")}</p>` : ""}</section>`;
+ ${turns.length && hasAI ? `<button class="quiet" data-action="device-review">Ask device AI</button><p id="device-feedback" aria-live="polite" class="prose small">${esc(r.deviceFeedback || "Optional AI review runs on this device. Check its suggestions against your code.")}</p>` : ""}</section>`;
 }

@@ -581,9 +581,16 @@ function interviewAction(name, value, targetId) {
     const mock = value === "mock";
     if (name === "random-round") {
       const level = app.querySelector("#round-level").value;
+      const imported = app.querySelector("#round-source")?.value === "leetcode";
       const pool = catalog.filter(
-        (q) => level === "Mixed" || q.difficulty === level,
+        (q) =>
+          (!imported || data.leetcode?.includes(q.id)) &&
+          (level === "Mixed" || q.difficulty === level),
       );
+      if (!pool.length)
+        return notify(
+          "No imported problems at this difficulty. Choose Mixed or change the problem source.",
+        );
       const tried = new Set(data.attempts?.map((a) => a.id));
       const fresh = pool.filter((q) => !tried.has(q.id));
       const choices = fresh.length ? fresh : pool;
@@ -835,14 +842,17 @@ async function action(name, value, targetId) {
       modal,
       getData: () => data,
       save: (next) => {
+        const fromInterviews = screen === "interviews";
         if (!commit(next)) return false;
         resetSession();
-        screen = "catalog";
+        screen = fromInterviews ? "interviews" : "catalog";
         catalogPage = 0;
         catalogSearch = "";
         catalogDifficulty = "";
         catalogTopic = "";
         render();
+        if (fromInterviews)
+          app.querySelector("#round-source").value = "leetcode";
         notify("Imported solved problems. Existing schedules were preserved.");
         return true;
       },

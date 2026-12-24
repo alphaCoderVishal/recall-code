@@ -133,15 +133,13 @@ test("preview LeetCode import, skip unaccepted, preserve guest cards", async ({
   const original = await state(page);
   await btn(page, "Explore 250").click();
   await btn(page, "Import LeetCode solves").click();
-  await page
-    .getByLabel("Choose a file")
-    .setInputFiles({
-      name: "solves.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from(
-        "title,status\nTwo Sum,Accepted\nBinary Search,AC\nBinary Search,AC\nCoin Change,Wrong Answer",
-      ),
-    });
+  await page.getByLabel("Choose a file").setInputFiles({
+    name: "solves.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      "title,status\nTwo Sum,Accepted\nBinary Search,AC\nBinary Search,AC\nCoin Change,Wrong Answer",
+    ),
+  });
   await expect(page.getByLabel("Solved problems", { exact: true })).toHaveValue(
     /Two Sum/,
   );
@@ -159,6 +157,46 @@ test("preview LeetCode import, skip unaccepted, preserve guest cards", async ({
   await expect(
     page.getByText("LeetCode solved", { exact: true }),
   ).toBeVisible();
+  await btn(page, "Interviews").click();
+  await page.getByLabel("Problem source").selectOption("leetcode");
+  await page.getByLabel("Difficulty").selectOption("Hard");
+  await btn(page, "Start interview").click();
+  await expect(page.getByRole("status")).toContainText("No imported problems");
+  await page.getByLabel("Difficulty").selectOption("Mixed");
+  await btn(page, "Start mock interview").click();
+  await expect(page.getByLabel("Your explanation")).toBeVisible();
+  await btn(page, "Finish round").click();
+  await expect(page.locator("main h1")).toHaveText(/^(Two Sum|Binary Search)$/);
+});
+test("import from interviews starts a blind retest with local feedback when AI is absent", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "LanguageModel", {
+      value: undefined,
+      configurable: true,
+    }),
+  );
+  await page.goto("/");
+  await btn(page, "Interviews").click();
+  await btn(page, "Import LeetCode solves").click();
+  await page
+    .locator("#solved-input")
+    .fill("https://leetcode.com/problems/binary-search/");
+  await btn(page, "Preview matches").click();
+  await btn(page, "Import matched problems").click();
+  await expect(page.getByLabel("Problem source")).toHaveValue("leetcode");
+  await btn(page, "Start mock interview").click();
+  await expect(page.locator("main")).not.toContainText("Binary Search");
+  await page
+    .getByLabel("Your explanation")
+    .fill("I will reduce the search interval each time.");
+  await btn(page, "Send answer").click();
+  await expect(page.locator(".mock")).toContainText("1/3 replies");
+  await expect(page.locator(".mock")).toContainText("no device AI");
+  await expect(btn(page, "Ask device AI")).toHaveCount(0);
+  await btn(page, "Finish round").click();
+  await expect(page.locator("main h1")).toHaveText("Binary Search");
 });
 test("both design tracks persist drafts, self-checks and completed answers", async ({
   page,

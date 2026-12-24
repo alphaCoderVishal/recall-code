@@ -167,6 +167,7 @@ export function interviewLobby(data) {
   ${data.plan ? editPlan : '<button data-action="plan">Build my plan</button>'}</div>
   <div class="prep-grid"><div class="stacked"><section class="sheet"><h2>Blind coding round</h2>
   <p>Explain your approach, write code and check edge cases. The title, topic and solution stay hidden until you finish.</p>
+  ${data.leetcode?.length ? `<label>Problem source<select id="round-source"><option value="all">All catalog problems</option><option value="leetcode">Imported LeetCode solves (${data.leetcode.length})</option></select></label>` : '<button class="quiet" data-action="leetcode">Import LeetCode solves</button>'}
   <div class="form-grid"><label>Difficulty<select id="round-level">${choose(["Mixed", "Easy", "Medium", "Hard"], "Mixed")}</select></label>
   <label>Time limit<select id="round-length">${choose([5, 15, 20, 30, 45, 60], 30, " minutes")}</select></label></div>
   <p class="muted small">The timer keeps running on reload. Run sample tests with Wandbox or keep your code in this tab. The mock interviewer adds three rounds of reasoning questions.</p>
