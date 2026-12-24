@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { matchesOutput } from "../src/grading.js";
+import { catalog } from "../src/catalog.js";
+import { casesFor } from "../src/briefs.js";
 import { runCases, sampleVerified, verdict } from "../src/runner.js";
 import { startRound, finishRound, assessment } from "../src/round.js";
 import { readiness, validAttempt } from "../src/prep.js";
@@ -8,6 +10,11 @@ import { SyncStore } from "../src/sync-store.js";
 import { seedData } from "../src/seed.js";
 import { validateData } from "../src/model.js";
 
+test("the grader accepts both published outputs for every exercise", () => {
+  for (const { id } of catalog)
+    for (const { input, expected } of casesFor(id))
+      assert.ok(matchesOutput(id, input, expected, expected), id);
+});
 test("output comparison respects multiplicity, row boundaries and ordered paths", () => {
   for (const [n, expected, accepted, rejected] of [
     ["rc-135", "2 1", "1 2", "1 1"],
@@ -79,7 +86,7 @@ test("only successful original runs for this code and language earn verified cre
         ? {
             status: "0",
             program_output:
-              JSON.parse(opts.body).stdin === "9 9 8\n1" ? "9" : "1 2",
+              JSON.parse(opts.body).stdin === "6 9 6 8\n1" ? "6" : "7 5",
           }
         : [{ language: "Java", name: "openjdk-jdk-21" }],
   });
