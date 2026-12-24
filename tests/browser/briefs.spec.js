@@ -42,6 +42,7 @@ test("study guide explains prerequisite direction and examples on a phone", asyn
 }) => {
   await page.setViewportSize({ width: 375, height: 820 });
   await page.goto("/");
+  await button(page, "Menu").click();
   await button(page, "Explore 250").click();
   await page.getByLabel("Search collection").fill("Course Schedule");
   await button(page, "Study guide").first().click();

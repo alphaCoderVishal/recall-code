@@ -27,12 +27,19 @@ test("interactive homepage and personalized plan survive reload and edits", asyn
   await page.getByLabel("Target role").selectOption("Backend SDE");
   await page.getByLabel("Experience").selectOption("1–3 years");
   await page.getByLabel("Daily coding time").selectOption("60");
+  await expect(page.locator(".plan-preview li")).toHaveCount(2);
+  await expect(page.locator(".plan-preview")).toContainText(
+    "Hash map, Heap, Graph",
+  );
+  await page.screenshot({ path: "test-results/onboarding.png" });
   await button(page, "Create plan").click();
   await page.reload();
   await expect(page.getByText(/Backend SDE · 1–3 years/)).toBeVisible();
   await page.screenshot({ path: "test-results/plan.png", fullPage: true });
   await button(page, "Edit plan").click();
   await page.getByLabel("Daily coding time").selectOption("15");
+  await expect(page.locator(".plan-preview li")).toHaveCount(1);
+  await expect(page.locator(".plan-preview")).toContainText("15 min");
   await button(page, "Save plan").click();
   await expect(page.getByText("0 / 15 min")).toBeVisible();
   await button(page, "Start practice").click();
@@ -72,6 +79,7 @@ test("blind round hides clues, retains a tab draft and records an assisted resul
   await expect(page.locator("main")).toContainText("Smart revision");
   const state = await data(page);
   expect(state.attempts[0]).toMatchObject({ outcome: "helped", hint: true });
+  await expect(page.locator(".habit")).toContainText("1-day streak");
   expect(JSON.stringify(state.attempts)).not.toContain("seen");
   expect(state.history).toEqual([]);
   await page.clock.install();
@@ -111,6 +119,7 @@ test("mobile interview setup, discard and flashcards without spoilers", async ({
     path: "test-results/landing-mobile.png",
     fullPage: true,
   });
+  await button(page, "Menu").click();
   await button(page, "Interviews").click();
   await page.getByLabel("Difficulty").selectOption("Hard");
   await fits(page);
@@ -124,6 +133,7 @@ test("mobile interview setup, discard and flashcards without spoilers", async ({
   await button(page, "End early").click();
   await button(page, "Discard").click();
   expect((await data(page)).attempts).toBeUndefined();
+  await button(page, "Menu").click();
   await page.getByRole("button", { name: /Daily review/ }).click();
   await expect(page.locator("aside")).not.toContainText(
     /hash map|solution|full code/i,

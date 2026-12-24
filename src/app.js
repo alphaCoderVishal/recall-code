@@ -1,6 +1,7 @@
 import { renderBrief } from "./briefs.js";
 import { companyView, practiceSummary } from "./company-views.js";
 import { storyAction, storyBank } from "./story-views.js";
+import { header, mark, quiz, drillView, topicPreview } from "./launch.js";
 import { designExercise, scoreDesign, saveDesign } from "./design.js";
 import { openSolvedImport } from "./import-solved.js";
 import { starters, runCases, resultsText } from "./runner.js";
@@ -12,7 +13,7 @@ import {
   roundView,
   duration,
   planForm,
-  quiz,
+  planPreview,
 } from "./prep-views.js";
 import { dateKey, validPlan, readiness } from "./prep.js";
 import {
@@ -40,6 +41,13 @@ import {
 } from "./model.js";
 import { leaderboardView, fetchLeaderboard } from "./leaderboard.js";
 import { progressSummary, questionProgress } from "./progress.js";
+import {
+  practiceDays,
+  practiceFeedback,
+  recordPractice,
+  streakSummary,
+} from "./streak.js";
+import { streakView } from "./streak-view.js";
 import { seedData } from "./seed.js";
 import {
   catalog,
@@ -162,6 +170,19 @@ function commit(next) {
     );
     return false;
   }
+}
+// Update the activity log in the same write as the exercise. Only celebrate
+// after storage succeeds, and only once per local calendar day.
+function commitPractice(next, message, at = Date.now()) {
+  const existing = practiceDays(data);
+  const days = recordPractice(existing, at);
+  const first = days.length > existing.length;
+  if (!commit({ ...next, practiceDays: days })) return false;
+  const celebrate = first && dateKey(at) === dateKey();
+  notify(
+    celebrate ? message + " " + practiceFeedback(streakSummary(data)) : message,
+  );
+  return true;
 }
 const activeCard = () => data.cards.find((c) => c.id === queue[0]);
 function resetSession() {
@@ -517,19 +538,20 @@ function saveExercise(complete) {
   const next = saveDesign(data, form, complete);
   if (!next)
     return notify("Respond to all three checkpoints before finishing.");
-  if (!commit(next)) return;
   if (complete) {
+    if (
+      !commitPractice(next, "Exercise saved. See your self-checks in Design.")
+    )
+      return;
     designId = null;
     screen = trackDesign ? "tracks" : "design";
     trackDesign = false;
     window.scrollTo(0, 0);
+  } else {
+    if (!commit(next)) return;
+    notify("Draft saved.");
   }
   render();
-  notify(
-    complete
-      ? "Exercise saved. See your self-checks in Design."
-      : "Draft saved.",
-  );
 }
 
 let round = loadRound(null);
@@ -585,6 +607,20 @@ function interviewAction(name, value, targetId) {
         window.scrollTo(0, 0);
       },
     );
+    const form = modal.querySelector("form");
+    const preview = form.querySelector(".plan-preview");
+    const updatePreview = () => {
+      const plan = Object.fromEntries(new FormData(form));
+      plan.minutes = Number(plan.minutes);
+      if (!validPlan(plan) || plan.date < dateKey()) {
+        preview.textContent =
+          "Choose today or a future date to preview your plan.";
+        return;
+      }
+      preview.innerHTML = planPreview(data, plan);
+    };
+    form.addEventListener("input", updatePreview);
+    updatePreview();
     modal.querySelector('[type="submit"]').textContent = data.plan
       ? "Save plan"
       : "Create plan";
@@ -636,11 +672,17 @@ function interviewAction(name, value, targetId) {
     const attempts = [...(data.attempts ?? []), result].sort(
       (a, b) => a.at - b.at,
     );
-    if (!commit({ ...data, attempts })) return;
+    const next = readiness(attempts).latest.get(result.id).due;
+    if (
+      !commitPractice(
+        { ...data, attempts },
+        `Result saved. Next review on ${next}.`,
+        result.at,
+      )
+    )
+      return;
     endRound();
     render();
-    const next = readiness(attempts).latest.get(result.id).due;
-    notify(`Result saved. Next review on ${next}.`);
     return;
   }
   if (name === "device-review") return askDevice();
@@ -684,6 +726,11 @@ function interviewAction(name, value, targetId) {
   render();
   if (name === "finish") window.scrollTo(0, 0);
 }
+function habitPanel(due) {
+  const s = streakSummary(data);
+  return streakView(s, due, remindersConfigured && pushSupported());
+}
+
 function render() {
   clearInterval(timer);
   clearRun();
@@ -692,7 +739,7 @@ function render() {
   editor = null;
   if (round) {
     app.innerHTML =
-      '<header class="app-header"><span class="brand"><span class="brand-mark">&lt;/&gt;</span>recall<span>code</span></span></header><main id="main">' +
+      `<header class="app-header"><span class="brand">${mark}</span></header><main id="main">` +
       roundView(round) +
       "</main>";
     if (round.finished == null) {
@@ -703,27 +750,19 @@ function render() {
   }
   refreshQueue();
   const due = dueCards(data).length;
-  app.innerHTML = `<header class="app-header"><a class="brand" href="#" data-action="navigate" data-value="dashboard"><span class="brand-mark">&lt;/&gt;</span>recall<span>code</span></a><nav aria-label="Main navigation">${[
-    ["dashboard", data.plan ? "Dashboard" : "Home"],
-    ["interviews", "Interviews"],
-    ["design", "Design"],
-    ["behavior", "Behavioral"],
-    ["tracks", "Tracks"],
-    ["catalog", "Explore 250"],
-    ["review", "Daily review"],
-    ["progress", "Progress"],
-  ]
-    .map(
-      ([key, label]) =>
-        `<button class="nav-button ${screen === key ? "active" : ""}" data-action="navigate" data-value="${key}" ${screen === key ? 'aria-current="page"' : ""}>${label}${key === "review" ? `<span class="nav-count">${due}</span>` : ""}</button>`,
-    )
-    .join("")}<details class="tools"><summary>More</summary><div>
-    <button data-action="leetcode">Import LeetCode</button>
-    <button data-action="navigate" data-value="library">Questions</button>
-    <button data-action="navigate" data-value="studio">Card studio</button>
-    <button data-action="navigate" data-value="history">History</button>
-    <button data-action="navigate" data-value="leaderboard">Leaderboard</button>
-    </div></details></nav><button class="quiet account-button" data-action="navigate" data-value="profile" ${screen === "profile" ? 'aria-current="page"' : ""}>${cloudUser ? "Profile" : "Login"}</button><button class="quiet backup-button" data-action="navigate" data-value="settings">Data & backup</button></header><main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>Remember the reasoning.</span><span>${esc(syncLabel())} · ${data.questions.length} questions · ${data.cards.length} cards</span></footer>`;
+  const showHabit =
+    !blocked &&
+    (screen === "progress" ||
+      (screen === "dashboard" &&
+        (data.plan ||
+          data.practiceDays?.length ||
+          data.history.length ||
+          data.attempts?.length)) ||
+      (screen === "interviews" && data.attempts?.length) ||
+      (screen === "review" && !activeCard() && completed));
+  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Coding interview prep</span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
+  if (showHabit)
+    app.querySelector("main").insertAdjacentHTML("afterbegin", habitPanel(due));
   if (app.querySelector("#design-form"))
     scoreDesign(app.querySelector("#design-form"));
 }
@@ -836,14 +875,17 @@ function rate(rating) {
   const now = Date.now(),
     updated = schedule(card, rating, now);
   if (
-    commit({
-      ...data,
-      cards: data.cards.map((c) => (c.id === card.id ? updated : c)),
-      history: [...data.history, { cardId: card.id, rating, at: now }],
-    })
+    commitPractice(
+      {
+        ...data,
+        cards: data.cards.map((c) => (c.id === card.id ? updated : c)),
+        history: [...data.history, { cardId: card.id, rating, at: now }],
+      },
+      feedbackMessage(rating),
+      now,
+    )
   ) {
     void playFeedback(rating.toLowerCase(), feedback);
-    notify(feedbackMessage(rating));
     queue.shift();
     completed++;
     revealed = false;
@@ -851,7 +893,66 @@ function rate(rating) {
     render();
   }
 }
+function setMenu(open) {
+  const btn = app.querySelector(".menu-toggle");
+  if (!btn) return;
+  btn.setAttribute("aria-expanded", String(open));
+  app.querySelector("#site-nav").classList.toggle("expanded", open);
+  if (!open) app.querySelector(".tools").open = false;
+  else app.querySelector("#site-nav button").focus();
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || modal.open) return;
+  const tools = app.querySelector(".tools[open]");
+  if (tools) {
+    tools.open = false;
+    tools.querySelector("summary").focus();
+  } else if (app.querySelector("#site-nav.expanded")) {
+    setMenu(false);
+    app.querySelector(".menu-toggle").focus();
+  }
+});
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest("#site-nav,.menu-toggle")) setMenu(false);
+  else if (!e.target.closest(".tools") && app.querySelector(".tools[open]"))
+    app.querySelector(".tools").open = false;
+});
 async function action(name, value, targetId) {
+  if (name === "reminder-settings") {
+    await action("navigate", "settings");
+    app.querySelector("#reminder-time").focus();
+    return;
+  }
+  if (name === "menu") return setMenu(!app.querySelector("#site-nav.expanded"));
+  if (name === "drill") {
+    const box = app.querySelector(".challenge");
+    box.dataset.index = value;
+    box.innerHTML = drillView(Number(value));
+    box.querySelector("h2").focus({ preventScroll: true });
+    return;
+  }
+  if (name === "topic-preview") {
+    const panel = app.querySelector("#topic-preview");
+    panel.innerHTML = topicPreview(Number(value));
+    panel.querySelector("[aria-pressed=true]").focus({ preventScroll: true });
+    return;
+  }
+  if (name === "show-lab") {
+    previewCatalog(targetId);
+    const lab = modal.querySelector(".algorithm-lab");
+    if (lab) {
+      lab.closest("details").open = true;
+      lab.querySelector("select")?.focus({ preventScroll: true });
+      lab.scrollIntoView({ block: "center" });
+    }
+    return;
+  }
+  if (name === "open-topic") {
+    catalogSearch = catalogDifficulty = "";
+    catalogPage = 0;
+    catalogTopic = value;
+    return action("navigate", "catalog");
+  }
   if (round || ["plan", "start-round", "random-round", "quiz"].includes(name))
     return interviewAction(name, value, targetId);
   if (name === "leetcode")
@@ -893,6 +994,14 @@ async function action(name, value, targetId) {
       modal,
       confirmAction,
       getData: () => data,
+      finishRehearsal() {
+        if (!commitPractice(data, "Rehearsal complete.")) {
+          modal.querySelector("#form-error").textContent =
+            "Could not save your practice day.";
+          return false;
+        }
+        return true;
+      },
       save(stories, message) {
         if (!commit({ ...data, stories }))
           throw Error("Could not save. Check your storage or sync status.");
@@ -1182,6 +1291,7 @@ app.addEventListener("click", (e) => {
   const b = e.target.closest("[data-action]");
   if (!b) return;
   e.preventDefault();
+  if (b.closest("#site-nav")) setMenu(false);
   action(b.dataset.action, b.dataset.value, b.dataset.id).catch(() =>
     notify("That action could not be completed. Your saved data is unchanged."),
   );
@@ -1213,6 +1323,17 @@ app.addEventListener("input", (e) => {
   }
 });
 app.addEventListener("change", async (e) => {
+  if (e.target.id === "weekly-goal") {
+    if (!commit({ ...data, weeklyGoal: Number(e.target.value) })) {
+      e.target.value = data.weeklyGoal ?? 3;
+      return;
+    }
+    app.querySelector(".habit").outerHTML = habitPanel(dueCards(data).length);
+    app.querySelector(".habit-options").open = true;
+    app.querySelector("#weekly-goal").focus({ preventScroll: true });
+    notify("Weekly goal saved.");
+    return;
+  }
   if (e.target.id === "language" && round && round.finished == null) {
     round.language = e.target.value;
     persistRound();
@@ -1386,11 +1507,24 @@ cloud = createCloud({
   onStatus(status, message) {
     cloudStatus = status;
     cloudMessage = message;
-    if (!round && !designId) render();
+    const syncLabelNode = app.querySelector("#sync-label");
+    if (syncLabelNode && app.querySelector(".landing"))
+      syncLabelNode.textContent = syncLabel();
+    else if (!round && !designId) render();
     if (screen === "leaderboard" && status === "saved") void loadLeaderboard();
   },
 });
 window.addEventListener("online", () => void cloud?.store.sync());
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") void cloud?.store.sync();
+  if (document.visibilityState === "visible") {
+    refreshPracticeDay();
+    void cloud?.store.sync();
+  }
 });
+function refreshPracticeDay() {
+  const panel = app.querySelector(".habit");
+  if (!panel || panel.dataset.day === dateKey() || modal.open || round) return;
+  if (screen === "dashboard" && data.plan) render();
+  else panel.outerHTML = habitPanel(dueCards(data).length);
+}
+setInterval(refreshPracticeDay, 60000);

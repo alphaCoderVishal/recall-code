@@ -1,9 +1,3 @@
-.app-header {
-  gap: 18px;
-}
-.app-header .backup-button {
-  margin-left: 0;
-}
 .tools {
   position: relative;
 }
@@ -43,8 +37,7 @@
   color: var(--ink);
 }
 .prep small,
-.prep .muted,
-.benefits p {
+.prep .muted {
   color: var(--muted);
 }
 .prep small {
@@ -69,156 +62,11 @@
   font-size: 12px;
   letter-spacing: 1.65px;
 }
-.intro,
 .prep-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(28px, 5vw, 75px);
-}
-.intro {
-  padding: clamp(15px, 3.3vw, 55px) 1.5% clamp(32px, 5vw, 75px);
-}
-.intro h1 {
-  font-size: clamp(42px, 5vw, 70px);
-  line-height: 1.04;
-  letter-spacing: -0.044em;
-  text-wrap: balance;
-  margin: 20px 0 24px;
-  max-width: 16ch;
-}
-.intro em {
-  white-space: nowrap;
-  font-style: normal;
-  color: var(--accent);
-}
-.intro > div p {
-  font-size: clamp(17px, 1.55vw, 20px);
-  max-width: 46ch;
-  color: #51617b;
-}
-.intro .actions {
-  margin: 28px 0 13px;
-}
-.intro .actions button {
-  padding: 14px 21px;
-  font-size: 15px;
-}
-.intro .actions span {
-  padding-left: 10px;
-}
-.challenge {
-  position: relative;
-  background: linear-gradient(130deg, #142140, #202f59);
-  color: #f8fbff;
-  padding: clamp(22px, 2.6vw, 38px);
-  border-radius: 22px;
-  box-shadow: 0 20px 40px -20px #102d7280;
-}
-.challenge .eyebrow {
-  color: #7aedd7;
-}
-.terminal-dots {
-  color: #6178ab;
-  font-size: 11px;
-  letter-spacing: 4px;
-}
-.challenge h2 {
-  margin: 22px 0 6px;
-  font-size: clamp(21px, 2.2vw, 28px);
-}
-.challenge p {
-  color: #d1dcf5;
-  margin-bottom: 12px;
-}
-.array {
-  display: flex;
-  gap: 9px;
-  margin: 18px 0 42px;
-}
-.array span {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 45px;
-  border-radius: 8px;
-  background: #2d4072;
-  border: 1px solid #42598c;
-  font: 600 18px monospace;
-  position: relative;
-}
-.array span:nth-child(-n + 2) {
-  color: #93fbe9;
-  background: #153b50;
-  border-color: #348989;
-}
-.array small {
-  position: absolute;
-  top: 48px;
-  color: #a8b9d9;
-  font: 12px monospace;
-}
-.challenge pre,
-#draft {
-  font:
-    14px/1.8 Consolas,
-    monospace;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  padding: 16px 18px;
-  border-radius: 10px;
-  background: #0d1833;
-  color: #e1eaff;
-}
-.challenge pre {
-  font-size: clamp(12px, 1.05vw, 15px);
-  margin: 0 0 20px;
-}
-.challenge pre span {
-  color: #8097bf;
-}
-.challenge b {
-  color: #90ecdb;
-}
-.answers {
-  display: flex;
-  gap: 10px;
-}
-.answers button {
-  flex: 1;
-  font: 15px monospace;
-  background: #283c6b;
-  border: 1px solid #51699d;
-  color: #fff;
-  padding: 11px 6px;
-}
-.answers button:hover,
-.answers button[aria-pressed="true"] {
-  background: #c1fff4;
-  color: #0d3444;
-}
-.quiz-note:not(:empty) {
-  margin-top: 16px;
-  color: #a5fdea;
-  font-size: 14px;
-}
-.benefits {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4%;
-  padding: 32px 1.5% 0;
-  border-top: 1px solid #d9dfed;
-}
-.benefits article span {
-  color: var(--blue);
-  font: 600 13px monospace;
-}
-.benefits h2 {
-  margin: 10px 0 6px;
-  font-size: 19px;
-}
-.benefits p {
-  max-width: 37ch;
 }
 .split,
 .task {
@@ -358,48 +206,23 @@
   .nav-button {
     padding: 10px 9px;
   }
-  .intro {
-    padding-inline: 0;
-  }
 }
 @media (max-width: 950px) {
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .intro .actions button {
-    padding: 12px;
-    font-size: 14px;
-  }
+
   .app-header nav {
     width: 100%;
     order: 3;
   }
 }
 @media (max-width: 800px) {
-  .intro,
   .prep-grid,
-  .prep-grid.solving,
-  .benefits {
+  .prep-grid.solving {
     grid-template-columns: minmax(0, 1fr);
   }
-  .intro {
-    gap: 30px;
-    padding-top: 10px;
-  }
-  .intro h1 {
-    font-size: clamp(38px, 9.8vw, 58px);
-  }
-  .challenge {
-    padding: 20px;
-  }
-  .challenge pre {
-    padding: 12px;
-    font-size: 12px;
-  }
-  .benefits {
-    gap: 14px;
-    padding-top: 20px;
-  }
+
   .tools summary {
     padding: 9px;
     font-size: 13px;
@@ -459,8 +282,5 @@
   }
   .nav-count {
     margin-left: 3px;
-  }
-  .intro .actions button {
-    width: 100%;
   }
 }

@@ -1,3 +1,4 @@
+import { validDays, weeklyGoals } from "./streak.js";
 import { validStories } from "./behavior.js";
 import { companies } from "./companies.js";
 import { validDesign } from "./design.js";
@@ -147,6 +148,9 @@ export function validateData(data) {
     (typeof data.company !== "string" ||
       !Object.hasOwn(companies, data.company))
   )
+    fail();
+  if (data.practiceDays !== undefined && !validDays(data.practiceDays)) fail();
+  if (data.weeklyGoal !== undefined && !weeklyGoals.includes(data.weeklyGoal))
     fail();
   if (data.stories !== undefined && !validStories(data.stories)) fail();
   if (data.designs !== undefined && !validDesign(data.designs)) fail();

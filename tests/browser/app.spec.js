@@ -55,7 +55,7 @@ test('corrupt saved data is retained for recovery',async({page})=>{
   expect(await page.evaluate(()=>localStorage.getItem('recallcode.v1'))).toBe('{broken');
 });
 test('mobile layout and full code do not overflow',async({page})=>{
-  await page.setViewportSize({width:375,height:812});await page.goto('/');await page.getByRole('button',{name:/Daily review/}).click();await page.getByRole('button',{name:'Reveal answer',exact:true}).click();await page.getByRole('button',{name:'Full code',exact:true}).click();
+  await page.setViewportSize({width:375,height:812});await page.goto('/');await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:/Daily review/}).click();await page.getByRole('button',{name:'Reveal answer',exact:true}).click();await page.getByRole('button',{name:'Full code',exact:true}).click();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   await page.screenshot({path:'test-results/mobile.png',fullPage:true});
   await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:'test-results/desktop.png',fullPage:true});
