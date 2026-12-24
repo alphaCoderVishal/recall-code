@@ -1,3 +1,4 @@
+import { scenarios } from "./design-scenarios.js";
 import { validDiagram } from "./diagram.js";
 // Each checkpoint includes a follow-up constraint and a concrete review criterion.
 export const exercises = [
@@ -169,7 +170,38 @@ export const exercises = [
       ],
     ],
   },
+  ...scenarios,
 ];
+const labFields = [
+  "rps",
+  "gb",
+  "endpoint",
+  "payload",
+  "response",
+  "key",
+  "index",
+  "reason",
+  "signal",
+];
+const labChoices = {
+  surge: ["base", "double"],
+  copies: ["three", "one"],
+  choice: ["", "0", "1"],
+};
+function validLab(lab) {
+  return (
+    lab &&
+    typeof lab === "object" &&
+    !Array.isArray(lab) &&
+    Object.entries(lab).every(
+      ([k, v]) =>
+        typeof v === "string" &&
+        (labFields.includes(k)
+          ? v.length <= (["gb", "rps"].includes(k) ? 18 : 400)
+          : Object.hasOwn(labChoices, k) && labChoices[k].includes(v)),
+    )
+  );
+}
 export function validDesign(records) {
   return (
     Array.isArray(records) &&
@@ -179,6 +211,8 @@ export function validDesign(records) {
       const task = exercises.find((t) => t.id === r?.id);
       return (
         task &&
+        (r.lab === undefined ||
+          (task.kind === "System design" && validLab(r.lab))) &&
         (r.diagram === undefined || validDiagram(r.diagram)) &&
         Array.isArray(r.answers) &&
         r.answers.length === task.steps.length &&
@@ -193,7 +227,7 @@ export function validDesign(records) {
   );
 }
 export function designList(data) {
-  return `<div class="prep"><div class="page-heading"><div><div class="eyebrow kicker">DESIGN STUDIO</div><h1>Practice design interviews</h1><p>Work through a brief, respond to changing constraints and check your design against a rubric.</p></div></div>
+  return `<div class="prep"><div class="page-heading"><div><div class="eyebrow kicker">DESIGN STUDIO</div><h1>Practice design interviews</h1><p>Build a diagram, test your estimates and explain what happens when a system fails.</p></div></div>
  <div class="design-grid">${["System design", "Low-level design"]
    .map(
      (kind) =>
@@ -201,7 +235,7 @@ export function designList(data) {
          .filter((t) => t.kind === kind)
          .map((t) => {
            const saved = data.designs?.find((x) => x.id === t.id);
-           return `<article class="sheet"><div class="split"><h2>${t.title}</h2><span class="badge">${saved?.complete ? `${saved.checks.filter(Boolean).length}/3 self-checks` : saved ? "In progress" : "3 checkpoints"}</span></div><p>${t.brief}</p><button data-action="design-open" data-id="${t.id}">${saved?.complete ? "Review exercise" : saved ? "Resume exercise" : "Start exercise"}</button></article>`;
+           return `<article class="sheet"><div class="split"><h2>${t.title}</h2><span class="badge">${saved?.complete ? `${saved.checks.filter(Boolean).length}/3 self-checks` : saved ? "In progress" : "3 checkpoints"}</span></div><p>${t.brief}</p>${t.kind === "System design" ? `<small class="design-drills">${saved?.lab ? "Drills started" : "Capacity · API · Database · Trade-offs"}</small>` : ""}<button data-action="design-open" data-id="${t.id}">${saved?.complete ? "Review exercise" : saved ? "Resume exercise" : "Start exercise"}</button></article>`;
          })
          .join("")}</section>`,
    )
@@ -213,12 +247,13 @@ export function designExercise(data, id, esc, draft) {
   const saved = draft ?? data.designs?.find((x) => x.id === id);
   return `<div class="prep exercise"><div class="page-heading"><div><div class="eyebrow kicker">${task.kind}</div><h1>${task.title}</h1><p>${task.brief}</p></div><button data-action="navigate" data-value="design">All exercises</button></div>
  <section class="sheet"><h2>What to deliver</h2><p>${esc(task.goal)}</p><p class="muted small">State any assumptions. Use the three prompts below to describe your design, justify one trade-off and test a failure case.</p></section>
- <form id="design-form" data-id="${task.id}" data-diagram="${esc(JSON.stringify(saved?.diagram ?? null))}">
+ <form id="design-form" data-id="${task.id}" data-lab="${esc(JSON.stringify(saved?.lab ?? null))}" data-diagram="${esc(JSON.stringify(saved?.diagram ?? null))}">
  <section class="sheet diagram-panel">
  <div class="diagram-heading"><span class="diagram-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="2" width="8" height="6" rx="1.5"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="1.5" y="16" width="7" height="6" rx="1.5"/><rect x="15.5" y="16" width="7" height="6" rx="1.5"/></svg></span>
  <div><h2>Architecture diagram</h2><span class="muted small" id="diagram-info">Connect components and explain how they work together.</span></div>
  <button type="button" data-action="diagram-open">${saved?.diagram ? "Edit diagram" : "Draw diagram"}</button></div>
  <div id="diagram-preview"></div></section>
+ ${task.kind === "System design" ? `<section class="sheet" id="design-lab">Loading practice drills…</section>` : ""}
  ${task.steps
    .map(
      (
@@ -236,16 +271,19 @@ export function scoreDesign(form) {
     t.value.trim(),
   ).length;
   form.querySelector("#design-score").textContent =
-    `${done}/3 answered · ${form.querySelectorAll("input:checked").length}/3 criteria met`;
+    `${done}/3 answered · ${form.querySelectorAll("[name=check]:checked").length}/3 criteria met`;
 }
 export function readDesign(form, complete = false) {
   const result = {
     id: form.dataset.id,
+    ...(form.dataset.lab && form.dataset.lab !== "null"
+      ? { lab: JSON.parse(form.dataset.lab) }
+      : {}),
     ...(form.dataset.diagram && form.dataset.diagram !== "null"
       ? { diagram: JSON.parse(form.dataset.diagram) }
       : {}),
-    answers: [...form.querySelectorAll("textarea")].map((t) => t.value),
-    checks: [...form.querySelectorAll("input")].map((t) => t.checked),
+    answers: [...form.querySelectorAll("[name=answer]")].map((t) => t.value),
+    checks: [...form.querySelectorAll("[name=check]")].map((t) => t.checked),
     complete,
   };
   return validDesign([result]) ? result : null;

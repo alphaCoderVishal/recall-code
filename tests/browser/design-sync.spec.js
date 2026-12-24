@@ -38,6 +38,7 @@ function snapshot(explanation, revision) {
           answers: [explanation, "", ""],
           checks: [false, false, false],
           complete: false,
+          lab: { endpoint: "POST /links", reason: explanation },
           diagram,
         },
       ],
@@ -112,12 +113,18 @@ test("signed-in exercise links display the synced diagram after login and reload
   await expect(page.locator("#sync-label")).toHaveText("Synced");
   await expect(preview).toContainText("Saved on the other device");
   await expect(preview).toContainText("Unique short code");
+  await expect(page.locator('[data-field="endpoint"]')).toHaveValue(
+    "POST /links",
+  );
   await page.reload();
   await expect(preview).toContainText("Saved on the other device");
   await expect(warning).toHaveCount(0);
   await expect(page.locator("#sync-label")).toHaveText("Synced");
   await server.update("Updated explanation");
   await expect(preview).toContainText("Updated explanation");
+  await expect(page.locator('[data-field="reason"]')).toHaveValue(
+    "Updated explanation",
+  );
   await page.getByRole("button", { name: "Edit diagram" }).click();
   await server.update("New while open");
   await expect(page.getByLabel("Diagram explanation")).toHaveValue(

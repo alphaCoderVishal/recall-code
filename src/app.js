@@ -728,7 +728,7 @@ function saveExercise(complete, base = designBase, diagramOnly = false) {
   if (base !== current)
     return confirmAction(
       "Exercise changed elsewhere",
-      "Saving will replace the answers and diagram for this exercise with the draft from this tab.",
+      "Saving will replace the answers, practice drills and diagram for this exercise with the draft from this tab.",
       () => saveExercise(complete, current, diagramOnly),
       "Replace answers",
     );
@@ -847,10 +847,10 @@ function interviewAction(name, value, targetId) {
       : "Create plan";
     return;
   }
-  if (name === "start-round" || name === "random-round") {
+  if (["start-round", "random-round", "track-mock"].includes(name)) {
     if (round || blocked)
       return notify("Resolve the storage issue before starting a round.");
-    const mock = value === "mock";
+    const mock = value === "mock" || name === "track-mock";
     if (name === "random-round") {
       const plan = roundPlan();
       const question = chooseProblem(plan, data, catalog);
@@ -1138,6 +1138,15 @@ function render() {
   const exerciseForm = app.querySelector("#design-form");
   if (exerciseForm) {
     scoreDesign(exerciseForm);
+    const lab = exerciseForm.querySelector("#design-lab");
+    if (lab)
+      import("./design-lab.js")
+        .then(({ mountDesignLab }) => {
+          if (exerciseForm.isConnected) mountDesignLab(exerciseForm);
+        })
+        .catch(() => {
+          lab.textContent = "Practice drills could not load. Reload to retry. Your saved work is intact.";
+        });
     if (exerciseForm.dataset.diagram !== "null") {
       import("./diagram-editor.js")
         .then(({ preview }) => {
@@ -1370,7 +1379,7 @@ async function action(name, value, targetId) {
     catalogTopic = value;
     return action("navigate", "catalog");
   }
-  if (round || ["plan", "start-round", "random-round", "quiz"].includes(name))
+  if (round || ["plan", "start-round", "random-round", "track-mock", "quiz"].includes(name))
     return interviewAction(name, value, targetId);
   if (name === "imported") {
     const [{ openSolvedImport }] = await Promise.all([
@@ -1408,7 +1417,7 @@ async function action(name, value, targetId) {
       render();
       app
         .querySelector("#active-company")
-        ?.scrollIntoView({ block: "nearest" });
+        ?.scrollIntoView({ block: "start" });
     }
     return;
   }

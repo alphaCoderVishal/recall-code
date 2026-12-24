@@ -1,3 +1,4 @@
+import { cases } from "./design-cases.js";
 import {
   board,
   shapes,
@@ -94,6 +95,9 @@ export function openDiagram(form, task, autosave, save) {
   function persist() {
     form.dataset.diagram =
       graph.nodes.length || graph.explanation ? snapshot() : "null";
+    form
+      .querySelector('[data-review="graph"] + .lab-response')
+      ?.replaceChildren();
     autosave();
     $(".dg-status").textContent =
       form.querySelector("#design-autosave").textContent;
@@ -210,6 +214,7 @@ export function openDiagram(form, task, autosave, save) {
   function example() {
     if (graph.nodes.length) return;
     change(() => {
+      const path = cases[task.id]?.path;
       const kinds =
         task.kind === "System design"
           ? ["client", "service", "database"]
@@ -220,12 +225,16 @@ export function openDiagram(form, task, autosave, save) {
           ? place(graph, kind, 100, 55 + 165 * i)
           : place(graph, kind, 80 + 270 * i, 150),
       );
-      nodes[1].label =
-        task.kind === "System design" ? "API service" : "Controller";
-      if (task.kind !== "System design") nodes[2].label = "Model";
-      connect(graph, 1, 2).label = "Request";
-      connect(graph, 2, 3).label =
-        task.kind === "System design" ? "Read / write" : "Update";
+      const labels = path ?? [
+        "Client",
+        "Controller",
+        "Model",
+        "Request",
+        "Update",
+      ];
+      nodes.forEach((n, i) => (n.label = labels[i]));
+      connect(graph, 1, 2).label = labels[3];
+      connect(graph, 2, 3).label = labels[4];
     });
     fit();
   }
