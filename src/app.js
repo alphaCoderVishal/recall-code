@@ -1,3 +1,7 @@
+import { designExercise, scoreDesign, saveDesign } from "./design.js";
+import { openSolvedImport } from "./import-solved.js";
+import { starters, runCases, resultsText } from "./runner.js";
+import { interviewTurn, deviceReview } from "./interviewer.js";
 import {
   dashboard,
   report,
@@ -268,7 +272,7 @@ function catalogResults() {
       .slice(catalogPage * 20, catalogPage * 20 + 20)
       .map((q) => {
         const enrolled = enrolledQuestion(data, q);
-        return `<article class="question-row"><div class="question-main"><div class="question-title"><span class="small muted">${q.number}.</span> ${esc(q.title)}</div>${enrolled ? progressBadge(enrolled.id) : '<span class="recall-badge new">Not in practice</span>'}<div class="muted small">${esc(q.tags)}</div></div><span class="badge ${q.difficulty.toLowerCase()}">${q.difficulty}</span><span class="small muted">${q.cards.length} cards</span><button data-action="preview-catalog" data-id="${q.id}">Study guide</button><button class="${enrolled ? "quiet" : "primary"}" data-action="${enrolled ? "manage" : "enroll"}" data-id="${enrolled?.id || q.id}">${enrolled ? "In my practice" : "Add to practice"}</button></article>`;
+        return `<article class="question-row"><div class="question-main"><div class="question-title"><span class="small muted">${q.number}.</span> ${esc(q.title)}</div>${data.leetcode?.includes(q.id) ? '<span class="badge easy">LeetCode solved</span>' : ""}${enrolled ? progressBadge(enrolled.id) : '<span class="recall-badge new">Not in practice</span>'}<div class="muted small">${esc(q.tags)}</div></div><span class="badge ${q.difficulty.toLowerCase()}">${q.difficulty}</span><span class="small muted">${q.cards.length} cards</span><button data-action="preview-catalog" data-id="${q.id}">Study guide</button><button class="${enrolled ? "quiet" : "primary"}" data-action="${enrolled ? "manage" : "enroll"}" data-id="${enrolled?.id || q.id}">${enrolled ? "In my practice" : "Add to practice"}</button></article>`;
       })
       .join("") ||
     '<div class="empty">No matches. Try a different topic or search.</div>'
@@ -278,7 +282,7 @@ function catalogView() {
   const topics = [
     ...new Set(catalog.flatMap((q) => q.tags.split(",").map((t) => t.trim()))),
   ].sort();
-  return `<div class="page-heading"><div><div class="eyebrow">RESEARCHED INTERVIEW COLLECTION</div><h1>${catalog.length} problems. Learn the patterns.</h1><p class="muted">Original study guides, complete Java solutions, and focused recall cards.</p></div></div><div class="catalog-intro"><p>Start with Easy foundations, build breadth with Medium problems, then use Hard problems for stretch practice. Add only what you want to study; new cards are limited to ${data.settings?.newCardsPerDay ?? 10} per day.</p><details><summary>How this collection was selected</summary><p>Topic coverage informed by LeetCode’s <a href="https://leetcode.com/studyplan/top-interview-150/" target="_blank" rel="noopener">Top Interview 150</a>, <a href="https://leetcode.com/studyplan/leetcode-75/" target="_blank" rel="noopener">LeetCode 75</a>, and the <a href="https://www.techinterviewhandbook.org/algorithms/study-cheatsheet/" target="_blank" rel="noopener">Tech Interview Handbook</a>. This is our curated collection, not an official frequency ranking. Each guide links to its original problem. Solve it yourself before using the explanation and cards.</p></details></div><div class="filters"><label class="search-label">Search collection<input type="search" id="catalog-search" value="${esc(catalogSearch)}" placeholder="Title, pattern, or problem number"></label><label>Difficulty<select id="catalog-difficulty" aria-label="Catalog difficulty"><option value="">All difficulties</option>${options(["Easy", "Medium", "Hard"], catalogDifficulty)}</select></label><label>Topic<select id="catalog-topic" aria-label="Catalog topic"><option value="">All topics</option>${options(topics, catalogTopic)}</select></label></div><div id="catalog-results">${catalogResults()}</div>`;
+  return `<div class="page-heading"><div><div class="eyebrow">RESEARCHED INTERVIEW COLLECTION</div><h1>${catalog.length} problems. Learn the patterns.</h1><p class="muted">Original study guides, complete Java solutions, and focused recall cards.</p></div><button data-action="leetcode">Import LeetCode solves</button></div><div class="catalog-intro"><p>Start with Easy foundations, build breadth with Medium problems, then use Hard problems for stretch practice. Add only what you want to study; new cards are limited to ${data.settings?.newCardsPerDay ?? 10} per day.</p><details><summary>How this collection was selected</summary><p>Topic coverage informed by LeetCode’s <a href="https://leetcode.com/studyplan/top-interview-150/" target="_blank" rel="noopener">Top Interview 150</a>, <a href="https://leetcode.com/studyplan/leetcode-75/" target="_blank" rel="noopener">LeetCode 75</a>, and the <a href="https://www.techinterviewhandbook.org/algorithms/study-cheatsheet/" target="_blank" rel="noopener">Tech Interview Handbook</a>. This is our curated collection, not an official frequency ranking. Each guide links to its original problem. Solve it yourself before using the explanation and cards.</p></details></div><div class="filters"><label class="search-label">Search collection<input type="search" id="catalog-search" value="${esc(catalogSearch)}" placeholder="Title, pattern, or problem number"></label><label>Difficulty<select id="catalog-difficulty" aria-label="Catalog difficulty"><option value="">All difficulties</option>${options(["Easy", "Medium", "Hard"], catalogDifficulty)}</select></label><label>Topic<select id="catalog-topic" aria-label="Catalog topic"><option value="">All topics</option>${options(topics, catalogTopic)}</select></label></div><div id="catalog-results">${catalogResults()}</div>`;
 }
 function previewCatalog(catalogId) {
   const q = catalogById.get(catalogId);
@@ -382,7 +386,136 @@ function progressView() {
     )}</section><section class="settings-panel"><h2>${percent}% of your flashcards reviewed</h2><progress max="${p.total || 1}" value="${p.reviewed}" aria-label="Flashcards reviewed"></progress><p class="small muted">Reviewed means you rated a card at least once. Strong recall means its latest rating is Good or Easy—not permanent mastery. Spaced reviews still become due.</p></section><div class="progress-legend"><span class="recall-badge strong">Green: all active cards Good/Easy</span><span class="recall-badge retry">Red: at least one Again</span><span class="recall-badge learning">Amber: partial recall or Hard</span><span class="recall-badge new">Gray: unreviewed</span></div><div class="list">${p.questions.map((q) => `<article class="question-row progress-${q.state}"><div class="question-main"><div class="question-title">${esc(q.title)}</div>${progressBadge(q.id)}</div><button data-action="manage" data-id="${q.id}">Practice cards</button></article>`).join("") || '<div class="empty">Add questions from Explore 250 to start tracking progress.</div>'}</div><p class="small muted">Question colors exclude paused cards. Overall card totals include them.</p>`;
 }
 function settingsView() {
-  return `<div class="page-heading"><div><div class="eyebrow">DATA & BACKUP</div><h1>Your practice, under your control.</h1><p class="muted">${esc(syncLabel())}. Export a backup whenever you want.</p></div></div>${accountSection()}${practicePreferences()}<section class="settings-panel"><h2>Keep a copy of your progress</h2><p>Export includes your plan, timed results, questions, code, flashcards, schedules, and review history. Interview drafts stay in this tab. Clearing browser data removes the local copy.</p><div class="actions"><button class="primary" data-action="export">Export backup</button><button data-action="import">Restore backup</button></div><input id="import-file" type="file" accept="application/json,.json" hidden><hr><h2>Review scheduling</h2><label>New cards per day<input id="daily-limit" type="number" min="0" max="100" value="${data.settings?.newCardsPerDay ?? 10}"></label><p class="small muted">Due reviews come first. Set 0 to pause introducing new cards.</p><p>Again: retry after 1 minute. Hard: a short interval. Good: a normal interval. Easy: a longer interval. Each card’s interval adapts independently to your ratings.</p><p class="muted small">This app uses a simple SM-2-inspired scheduler. It does not claim Anki or FSRS compatibility. Question siblings are interleaved when possible. Solutions and full code are hidden behind their tabs.</p><hr><h2>Keyboard shortcuts</h2><p><kbd>Space</kbd> Reveal answer &nbsp; <kbd>1</kbd> Again &nbsp; <kbd>2</kbd> Hard &nbsp; <kbd>3</kbd> Good &nbsp; <kbd>4</kbd> Easy</p></section>`;
+  return `<div class="page-heading"><div><div class="eyebrow">DATA & BACKUP</div><h1>Your practice, under your control.</h1><p class="muted">${esc(syncLabel())}. Export a backup whenever you want.</p></div></div>${accountSection()}${practicePreferences()}<section class="settings-panel"><h2>Keep a copy of your progress</h2><p>Export includes design notes, imported problem IDs, your plan, timed results, questions, code, flashcards, schedules, and review history. Interview drafts stay in this tab. Clearing browser data removes the local copy.</p><div class="actions"><button class="primary" data-action="export">Export backup</button><button data-action="import">Restore backup</button></div><input id="import-file" type="file" accept="application/json,.json" hidden><hr><h2>Review scheduling</h2><label>New cards per day<input id="daily-limit" type="number" min="0" max="100" value="${data.settings?.newCardsPerDay ?? 10}"></label><p class="small muted">Due reviews come first. Set 0 to pause introducing new cards.</p><p>Again: retry after 1 minute. Hard: a short interval. Good: a normal interval. Easy: a longer interval. Each card’s interval adapts independently to your ratings.</p><p class="muted small">This app uses a simple SM-2-inspired scheduler. It does not claim Anki or FSRS compatibility. Question siblings are interleaved when possible. Solutions and full code are hidden behind their tabs.</p><hr><h2>Keyboard shortcuts</h2><p><kbd>Space</kbd> Reveal answer &nbsp; <kbd>1</kbd> Again &nbsp; <kbd>2</kbd> Hard &nbsp; <kbd>3</kbd> Good &nbsp; <kbd>4</kbd> Easy</p></section>`;
+}
+
+let designId, editor, execution, reviewRequest;
+function clearRun() {
+  execution?.abort();
+  execution = null;
+  const output = app.querySelector("#run-output"),
+    button = app.querySelector('[data-action="run"]');
+  if (output) output.textContent = "";
+  if (button) button.disabled = false;
+}
+function changeDraft(draft) {
+  if (!round || round.finished != null || Date.now() >= round.end) return;
+  clearRun();
+  round.draft = draft;
+  persistRound();
+}
+async function attachEditor(current) {
+  const host = app.querySelector("#editor");
+  if (!host) return;
+  const cases = app.querySelector(".cases");
+  cases.ontoggle = () => {
+    if (cases.isConnected) {
+      current.casesOpen = cases.open;
+      persistRound();
+    }
+  };
+  try {
+    const { mount } = await import("./editor.js");
+    if (host.isConnected && current === round)
+      editor = mount(host, current, changeDraft);
+  } catch {
+    if (!host.isConnected) return;
+    host.innerHTML =
+      '<textarea id="draft" aria-label="Coding scratchpad" maxlength="50000"></textarea>';
+    host.firstChild.value = current.draft;
+  }
+}
+async function executeRound() {
+  if (!round.draft.trim())
+    return notify("Write a program before running tests.");
+  clearRun();
+  const controller = (execution = new AbortController());
+  const output = app.querySelector("#run-output"),
+    button = app.querySelector('[data-action="run"]');
+  button.disabled = true;
+  output.textContent = "Running on Wandbox…";
+  const timeout = setTimeout(() => controller.abort(), 45000);
+  try {
+    const result = await runCases(round, controller.signal);
+    if (execution === controller) output.textContent = resultsText(result);
+  } catch (error) {
+    if (execution === controller)
+      output.textContent = controller.signal.aborted
+        ? "Execution timed out. Try fewer cases."
+        : "Could not run. " + error.message;
+  } finally {
+    clearTimeout(timeout);
+    if (execution === controller) {
+      button.disabled = false;
+      execution = null;
+    }
+  }
+}
+async function askDevice() {
+  const current = round,
+    output = app.querySelector("#device-feedback");
+  const controller = (reviewRequest = new AbortController());
+  const button = app.querySelector('[data-action="device-review"]');
+  button.disabled = true;
+  output.textContent = "Requesting on-device feedback…";
+  const download = button.dataset.download === "yes";
+  const timeout = setTimeout(
+    () => controller.abort(),
+    download ? 300000 : 60000,
+  );
+  try {
+    const result = await deviceReview(
+      current.id,
+      current.turns,
+      controller.signal,
+      download,
+    );
+    if (output.isConnected && round === current) {
+      if (result.question && current.finished == null) {
+        Object.assign(current.turns.at(-1), result);
+        current.deviceFeedback =
+          "Device AI updated the feedback and next question.";
+        persistRound();
+        render();
+        return;
+      }
+      current.deviceFeedback = result.feedback;
+      output.textContent = result.feedback;
+      persistRound();
+    }
+  } catch (error) {
+    if (output.isConnected && error.message === "download") {
+      button.dataset.download = "yes";
+      button.textContent = "Download model and review";
+      output.textContent =
+        "Your browser needs to download a model, which can use several GB. You can continue with local feedback instead.";
+      return;
+    }
+    if (output.isConnected)
+      output.textContent =
+        "Device AI could not run here. Use the local feedback or try a browser with an installed language model.";
+  } finally {
+    clearTimeout(timeout);
+    button.disabled = false;
+  }
+}
+function saveExercise(complete) {
+  const form = app.querySelector("#design-form");
+  const next = saveDesign(data, form, complete);
+  if (!next)
+    return notify("Respond to all three checkpoints before finishing.");
+  if (!commit(next)) return;
+  if (complete) {
+    designId = null;
+    screen = "design";
+    window.scrollTo(0, 0);
+  }
+  render();
+  notify(
+    complete
+      ? "Exercise saved. See your self-checks in Design."
+      : "Draft saved.",
+  );
 }
 
 let round = loadRound(null);
@@ -445,6 +578,7 @@ function interviewAction(name, value, targetId) {
   if (name === "start-round" || name === "random-round") {
     if (round || blocked)
       return notify("Resolve the storage issue before starting a round.");
+    const mock = value === "mock";
     if (name === "random-round") {
       const level = app.querySelector("#round-level").value;
       const pool = catalog.filter(
@@ -457,6 +591,7 @@ function interviewAction(name, value, targetId) {
       value = app.querySelector("#round-length").value;
     }
     round = startRound(targetId, Number(value));
+    round.mock = mock;
     persistRound();
     render();
     window.scrollTo(0, 0);
@@ -485,7 +620,41 @@ function interviewAction(name, value, targetId) {
     notify(`Result saved. Next review on ${next}.`);
     return;
   }
+  if (name === "device-review") return askDevice();
   if (round.finished != null) return;
+  if (name === "run") return executeRound();
+  if (name === "enable-mock") round.mock = true;
+  if (name === "reply") {
+    if (!round.reasoning.trim())
+      return notify("Explain your reasoning before sending.");
+    if (round.turns.length >= 3) return;
+    round.turns.push(
+      interviewTurn(round.id, round.turns, round.reasoning.trim()),
+    );
+    round.reasoning = "";
+    round.deviceFeedback = "";
+  }
+  if (name === "template") {
+    if (round.draft.trim())
+      return confirmAction(
+        "Replace your current code?",
+        "This replaces your code with a starter program for the selected language.",
+        () => {
+          if (round && round.finished == null)
+            changeDraft(starters[round.language]);
+        },
+        "Replace code",
+      );
+    changeDraft(starters[round.language]);
+  }
+  if (name === "add-case" && round.cases.length < 5) {
+    round.cases.push({ input: "", expected: "" });
+    round.casesOpen = true;
+  }
+  if (name === "remove-case" && round.cases.length > 1) {
+    round.cases.splice(Number(value), 1);
+    round.casesOpen = true;
+  }
   if (name === "finish") finishRound(round);
   if (name === "hint") round.hint = true;
   persistRound();
@@ -494,12 +663,19 @@ function interviewAction(name, value, targetId) {
 }
 function render() {
   clearInterval(timer);
+  clearRun();
+  reviewRequest?.abort();
+  editor?.destroy();
+  editor = null;
   if (round) {
     app.innerHTML =
       '<header class="app-header"><span class="brand"><span class="brand-mark">&lt;/&gt;</span>recall<span>code</span></span></header><main id="main">' +
       roundView(round) +
       "</main>";
-    if (round.finished == null) timer = setInterval(tick, 250);
+    if (round.finished == null) {
+      timer = setInterval(tick, 250);
+      void attachEditor(round);
+    }
     return;
   }
   refreshQueue();
@@ -507,6 +683,7 @@ function render() {
   app.innerHTML = `<header class="app-header"><a class="brand" href="#" data-action="navigate" data-value="dashboard"><span class="brand-mark">&lt;/&gt;</span>recall<span>code</span></a><nav aria-label="Main navigation">${[
     ["dashboard", data.plan ? "Dashboard" : "Home"],
     ["interviews", "Interviews"],
+    ["design", "Design"],
     ["catalog", "Explore 250"],
     ["review", "Daily review"],
     ["progress", "Progress"],
@@ -516,11 +693,14 @@ function render() {
         `<button class="nav-button ${screen === key ? "active" : ""}" data-action="navigate" data-value="${key}" ${screen === key ? 'aria-current="page"' : ""}>${label}${key === "review" ? `<span class="nav-count">${due}</span>` : ""}</button>`,
     )
     .join("")}<details class="tools"><summary>More</summary><div>
+    <button data-action="leetcode">Import LeetCode</button>
     <button data-action="navigate" data-value="library">Questions</button>
     <button data-action="navigate" data-value="studio">Card studio</button>
     <button data-action="navigate" data-value="history">History</button>
     <button data-action="navigate" data-value="leaderboard">Leaderboard</button>
-    </div></details></nav><button class="quiet account-button" data-action="navigate" data-value="profile" ${screen === "profile" ? 'aria-current="page"' : ""}>${cloudUser ? "Profile" : "Login"}</button><button class="quiet backup-button" data-action="navigate" data-value="settings">Data & backup</button></header><main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "dashboard" ? dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>Remember the reasoning.</span><span>${esc(syncLabel())} · ${data.questions.length} questions · ${data.cards.length} cards</span></footer>`;
+    </div></details></nav><button class="quiet account-button" data-action="navigate" data-value="profile" ${screen === "profile" ? 'aria-current="page"' : ""}>${cloudUser ? "Profile" : "Login"}</button><button class="quiet backup-button" data-action="navigate" data-value="settings">Data & backup</button></header><main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "design" ? designExercise(data, designId, esc) : screen === "dashboard" ? dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>Remember the reasoning.</span><span>${esc(syncLabel())} · ${data.questions.length} questions · ${data.cards.length} cards</span></footer>`;
+  if (app.querySelector("#design-form"))
+    scoreDesign(app.querySelector("#design-form"));
 }
 function openModal(title, body, onSubmit) {
   modal.innerHTML = `<form id="modal-form"><div class="modal-header"><h2 id="modal-title">${title}</h2><button type="button" class="quiet" data-close aria-label="Close dialog">×</button></div>${body}<p class="form-error" role="alert" id="form-error"></p><div class="modal-footer"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Save</button></div></form>`;
@@ -649,6 +829,33 @@ function rate(rating) {
 async function action(name, value, targetId) {
   if (round || ["plan", "start-round", "random-round", "quiz"].includes(name))
     return interviewAction(name, value, targetId);
+  if (name === "leetcode")
+    return openSolvedImport({
+      openModal,
+      modal,
+      getData: () => data,
+      save: (next) => {
+        if (!commit(next)) return false;
+        resetSession();
+        screen = "catalog";
+        catalogPage = 0;
+        catalogSearch = "";
+        catalogDifficulty = "";
+        catalogTopic = "";
+        render();
+        notify("Imported solved problems. Existing schedules were preserved.");
+        return true;
+      },
+    });
+  if (name === "design-open") {
+    designId = targetId;
+    screen = "design";
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (name === "design-save" || name === "design-complete")
+    return saveExercise(name === "design-complete");
   if (name === "leaderboard-refresh") return loadLeaderboard();
   if (name === "leaderboard-join" || name === "leaderboard-leave") {
     if (!cloudUser || !cloud) return;
@@ -808,6 +1015,7 @@ async function action(name, value, targetId) {
     modal.querySelector('[type="submit"]').textContent = "Continue";
   }
   if (name === "navigate") {
+    designId = null;
     screen = value;
     window.scrollTo(0, 0);
     if (screen === "review" && !queue.length) resetSession();
@@ -923,7 +1131,17 @@ app.addEventListener("click", (e) => {
 app.addEventListener("input", (e) => {
   if (e.target.id === "draft" && round && round.finished == null) {
     if (Date.now() >= round.end) return tick();
-    round.draft = e.target.value;
+    changeDraft(e.target.value);
+  }
+  if (e.target.closest("#design-form")) scoreDesign(e.target.form);
+  if (round && round.finished == null && e.target.id === "reasoning") {
+    round.reasoning = e.target.value;
+    persistRound();
+  }
+  if (round && round.finished == null && e.target.dataset.case !== undefined) {
+    round.cases[Number(e.target.dataset.case)][e.target.dataset.field] =
+      e.target.value;
+    clearRun();
     persistRound();
   }
   if (e.target.id === "search") {
@@ -937,6 +1155,12 @@ app.addEventListener("input", (e) => {
   }
 });
 app.addEventListener("change", async (e) => {
+  if (e.target.id === "language" && round && round.finished == null) {
+    round.language = e.target.value;
+    persistRound();
+    render();
+    return;
+  }
   if (e.target.id === "sound-enabled" || e.target.id === "sound-volume") {
     const next = {
       ...feedback,
@@ -1070,6 +1294,7 @@ cloud = createCloud({
     if (user?.id !== cloudUser?.id) {
       if (modal.open) modal.close();
       if (cloudUser) saveRound(cloudUser.id, null);
+      designId = null;
       round = loadRound(user?.id);
       screen = "dashboard";
     }
@@ -1098,12 +1323,12 @@ cloud = createCloud({
     blocked = false;
     selected = data.questions[0]?.id;
     resetSession();
-    if (!round) render();
+    if (!round && !designId) render();
   },
   onStatus(status, message) {
     cloudStatus = status;
     cloudMessage = message;
-    if (!round) render();
+    if (!round && !designId) render();
     if (screen === "leaderboard" && status === "saved") void loadLeaderboard();
   },
 });

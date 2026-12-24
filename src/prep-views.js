@@ -1,3 +1,5 @@
+import { editorPanel } from "./runner.js";
+import { interviewPanel } from "./interviewer.js";
 import {
   tracks,
   levels,
@@ -73,7 +75,7 @@ export function landing() {
     [
       "02",
       "Solve without clues",
-      "Take a timed round from 250 problems. Compare your approach with a Java solution.",
+      "Write Java, Python or C++ in a timed round. Run test cases and explain your decisions.",
     ],
     [
       "03",
@@ -167,8 +169,9 @@ export function interviewLobby(data) {
   <p>Explain your approach, write code and check edge cases. The title, topic and solution stay hidden until you finish.</p>
   <div class="form-grid"><label>Difficulty<select id="round-level">${choose(["Mixed", "Easy", "Medium", "Hard"], "Mixed")}</select></label>
   <label>Time limit<select id="round-length">${choose([5, 15, 20, 30, 45, 60], 30, " minutes")}</select></label></div>
-  <p class="muted small">The timer keeps running on reload. Code stays in this tab. Compare your answer with the guide and rate it yourself. Code execution is unavailable.</p>
-  <button class="primary" data-action="random-round">Start interview</button></section>
+  <p class="muted small">The timer keeps running on reload. Run sample tests with Wandbox or keep your code in this tab. The mock interviewer adds three rounds of reasoning questions.</p>
+  <div class="actions"><button class="primary" data-action="random-round">Start interview</button><button data-action="random-round" data-value="mock">Start mock interview</button></div></section>
+  <section class="sheet"><h2>Practice beyond algorithms</h2><p>Sketch scalable systems, model classes and defend your design decisions.</p><button data-action="navigate" data-value="design">Explore design exercises</button></section>
   ${revisionPanel(stats)}</div>${topicPanel(stats)}</div></div>`;
 }
 export function report(data) {
@@ -192,7 +195,7 @@ export function roundView(r) {
   const finished = r.finished != null;
   return `<div class="prep"><div class="page-heading"><div><div class="eyebrow kicker">${finished ? "ROUND REVIEW" : "TIMED INTERVIEW"} · ${q.difficulty}</div><h1>${finished ? escapeHTML(q.title) : "Coding challenge"}</h1></div>
     ${finished ? `<span class="badge">${r.timeout ? "Time expired" : duration(r.seconds) + " elapsed"}</span>` : `<div class="actions"><span role="timer" class="clock">${duration(Math.max(0, Math.ceil((r.end - Date.now()) / 1000)))}</span><button data-action="leave-round">End early</button></div>`}</div>
-    <div class="prep-grid solving"><section class="sheet"><h2>Problem</h2><p>${escapeHTML(promptFor(q))}</p>
+    <div class="prep-grid solving"><div class="stacked"><section class="sheet"><h2>Problem</h2><p>${escapeHTML(promptFor(q))}</p>
     ${
       finished
         ? `<h3>Worked example</h3><p>${escapeHTML(q.examples)}</p><h3>Approach</h3><p>${escapeHTML(q.solution)}</p>
@@ -202,8 +205,8 @@ export function roundView(r) {
         : `<h3>Before you finish</h3><ol><li>Explain your approach.</li><li>Write code in your preferred language.</li><li>Trace a test case and check complexity.</li></ol>
     ${r.hint ? `<p class="hint">Pattern hint · ${escapeHTML(q.tags)}</p>` : '<button data-action="hint">Reveal hint</button><p class="muted small">Using a hint rules out an independent solve.</p>'}`
     }</section>
-    <div class="stacked"><section class="sheet"><label>${finished ? "Your answer" : "Coding scratchpad"}<textarea id="draft" maxlength="50000" autocapitalize="off" autocomplete="off" spellcheck="false" ${finished ? "readonly" : ""} placeholder="Write your approach, code and test cases here…">${escapeHTML(r.draft)}</textarea></label>
-    ${finished ? "" : '<div class="split"><small>Tab-only draft · No code execution</small><button class="primary" data-action="finish">Finish round</button></div>'}</section>
+    ${r.mock ? interviewPanel(r, escapeHTML) : finished ? "" : '<button data-action="enable-mock">Add mock interviewer</button>'}</div>
+    <div class="stacked">${finished ? `<section class="sheet"><label>Your answer · ${escapeHTML(r.language)}<textarea id="draft" readonly>${escapeHTML(r.draft)}</textarea></label></section>` : editorPanel(r, escapeHTML)}
     ${
       finished
         ? `<section class="sheet"><h2>${r.timeout ? "Time’s up" : "How did you do?"}</h2><p>${r.timeout ? "Save this timeout to schedule a retry tomorrow." : "Compare your answer with the guide. Check correctness, complexity and edge cases before rating yourself."}</p>

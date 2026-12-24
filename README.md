@@ -7,11 +7,19 @@ SDE interview practice with a personalized daily plan, timed coding rounds, guid
 - Choose **Build my plan** to set a target role, experience level, interview date and daily coding budget. The dashboard prioritizes due problems, weak topics and related patterns, then shifts to mock interviews in the final ten days and review in the last three. Each saved round uses its scheduled slot. Flashcard practice is optional and separate.
 - Choose **Interviews** for a blind problem by difficulty and time limit, or try a five-minute round on the homepage. The timer continues while away. This tab stores the draft and deadline in session storage, scoped to the current account. Opening a hint rules out an independent rating. Finish, compare with the reference and save your assessment. Save an expired round as a timeout to schedule a retry.
 - Missed, assisted and timed-out problems return the next calendar day. Successive independent solves on different days schedule checks after 3, 7, 14 and 30 days. The planner may bring a review forward just before an interview.
-- **Progress** reports latest independent solves by problem, solo attempts as a fraction of all rounds, average time for solo attempts, and retention on later-day retests following an independent solve. Topic breakdowns use the first catalog tag. These are self-assessments. The scratchpad does not run or grade code.
+- **Progress** reports latest independent solves by problem, solo attempts as a fraction of all rounds, average time for solo attempts, and retention on later-day retests following an independent solve. Topic breakdowns use the first catalog tag. These are self-assessments. Sample checks are separate from self-reported outcomes.
 - Plans and saved results are optional fields in the existing v1 backup and sync document. No migration is required. Draft code is excluded. The leaderboard continues to use flashcard ratings only.
 - Find Questions, Card studio, History and Leaderboard under **More**. Reveal a flashcard answer to unlock notes, solutions and full code.
 
 For a complete walkthrough of the codebase, architecture diagrams, data model, Supabase and Cloudflare responsibilities, deployment, security boundaries, and troubleshooting, read the [system and codebase guide](docs/system-guide.md).
+
+## Practice tools
+
+- **Interviews → Start interview** opens CodeMirror with Java, Python or C++ support. Write a standalone program reading stdin and printing stdout. For Java use a non-public `class Main` with a main method. Each problem has at least one editable example. Up to five cases can run per click. Expected output is compared as text, ignoring trailing whitespace and CRLF differences. A blank expectation displays output without a verdict. Adjust samples for alternative valid orderings. These checks cover only the visible inputs.
+- **Run on Wandbox** sends code, compiler choice and stdin to [Wandbox](https://wandbox.org/) over HTTPS with saving disabled. Keep private data out of the editor and test cases. Only the explicit run action sends code. The browser compares results locally. Connectivity, compiler availability, public service quotas and runtime limits can affect runs. The app does not execute arbitrary code on its own server.
+- **Start mock interview** adds three written answers and follow-ups. A browser-local TF-IDF index and rules check for mentions of reasoning, time and space, and boundary tests. These checks can miss good explanations or give credit for keywords. **Ask device AI** optionally uses the browser’s [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) to generate feedback and a follow-up from the problem and conversation. If a model must be downloaded, the app asks first. Browsers without the API keep the local checks. The draft, mock conversation and test cases remain in tab storage until the round is saved or discarded.
+- **Explore 250 → Import LeetCode solves** accepts pasted public problem numbers, slugs, titles or links and files up to 1 MB. CSV and TSV can include a `title`, `slug` or `number` column plus `status`. JSON accepts an array of identifiers or records such as `[{"titleSlug":"two-sum","status":"Accepted"}]`. Only supply solved entries in lists without status. Check the preview before importing. Only matching catalog IDs and practice entries are saved. This is a one-time import with no scraping or credentials. The plan prioritizes imported questions for retesting. Imports do not count as timed solves.
+- **Design** offers three system design and three low-level design exercises with staged constraints, sample responses and self-checks. Save drafts before leaving. Saved answers and rubric checks enter the usual backup and account sync document separately from coding scores. The optional `designs` and `leetcode` fields are backward compatible with v1 backups.
 
 ## Run
 
@@ -31,12 +39,12 @@ Open http://127.0.0.1:4173. The build works without cloud credentials in guest m
 - 250 curated questions across arrays, search, sliding windows, linked lists, trees, heaps, graphs, backtracking, dynamic programming and bits.
 - Each question has original context, examples, reasoning, complexity, pitfalls, an interview follow-up, full Java code and multiple recall cards.
 - Search/filter the catalog, inspect a study guide, and add selected questions to practice. Enrollment preserves existing edits and schedules.
-- Visual learning guides for all 250 catalog questions: pattern maps, examples, reasoning steps, practical analogies and complexity. Twelve key questions include interactive state traces with alternate examples and edge cases.
+- Visual learning guides for all 250 catalog questions: pattern maps, examples, reasoning steps, practical analogies and complexity. Eleven catalog questions include interactive state traces with alternate examples and edge cases.
 - Problem, Notes, Solution and Full code side tabs; question/card CRUD; keyboard review; pause/resume; history; JSON backups.
 - Daily new-card budget (default 10) and independent SM-2-inspired schedules. This is not FSRS or Anki-compatible scheduling.
 - Optional Supabase GitHub login and account-scoped cloud progress. Guest practice stays separate; importing it into an account requires explicit replacement confirmation.
 - Offline edits, optimistic revision checks, explicit conflict choices, and a local recovery copy before conflict resolution.
-- Responsive desktop/mobile interface. No in-browser Java execution or LeetCode submission service.
+- Responsive desktop/mobile interface. External execution is optional. There is no LeetCode submission service.
 
 ## Hosting
 
@@ -60,13 +68,13 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Java verification requires JDK 17+. Tests cover scheduler/data invariants, enrollment/compact snapshots, concurrent sync, account separation, actual PostgreSQL row-level security via PGlite, and browser workflows. `docs/java-verification.json` records the Java check. CI repeats checks on Linux.
+Browser tests stub external execution by default. Set `LIVE_RUNNER=1` to send only the synthetic test programs to Wandbox. Browser AI tests use a simulated language model. Java verification requires JDK 17+. Tests cover scheduler/data invariants, enrollment/compact snapshots, concurrent sync, account separation, actual PostgreSQL row-level security via PGlite, and browser workflows. `docs/java-verification.json` records the Java check. CI repeats checks on Linux.
 
 ## Data
 
 Browser storage is scoped to origin and account. Signed-in documents are protected by owner-only RLS and server-side revision checks. Static catalog content is not duplicated per account; snapshots store references plus edits. Backup export expands those references into complete portable content. Export before clearing browser data or replacing a dataset. Cloud sync uses whole-document conflict resolution, not automatic merging or realtime collaboration.
 
-Clearing local storage removes cached progress and login state. Supabase stores signed-in progress; guest data stays in the browser. Google Fonts may be requested for typography. No analytics or AI service is included.
+Clearing local storage removes cached progress and login state. Supabase stores signed-in progress; guest data stays in the browser. Google Fonts may be requested for typography. No analytics or hosted AI service is included.
 
 RecallCode is independent and is not affiliated with LeetCode or Anki.
 

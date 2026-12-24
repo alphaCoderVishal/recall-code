@@ -61,7 +61,7 @@ test("blind round hides clues, retains a tab draft and records an assisted resul
     .getByLabel("Coding scratchpad")
     .fill("Map<Integer, Integer> seen;");
   await page.reload();
-  await expect(page.getByLabel("Coding scratchpad")).toHaveValue(
+  await expect(page.getByLabel("Coding scratchpad")).toHaveText(
     "Map<Integer, Integer> seen;",
   );
   await button(page, "Reveal hint").click();
@@ -79,7 +79,12 @@ test("blind round hides clues, retains a tab draft and records an assisted resul
   await page.reload();
   await button(page, "Interviews").click();
   await button(page, "Retry").click();
-  await expect(page.getByLabel("Coding scratchpad")).toHaveValue("");
+  await expect(page.locator(".cm-placeholder")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => JSON.parse(sessionStorage.getItem("recallcode.round.guest")).draft,
+    ),
+  ).toBe("");
 });
 test("timer expires across inactivity, draft is locked and timeout saved once", async ({
   page,

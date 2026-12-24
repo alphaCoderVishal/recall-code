@@ -1,6 +1,7 @@
 import catalog from "./catalog-data.js";
 
 const byId = new Map(catalog.map((q) => [q.id, q]));
+export const validCatalogId = (id) => byId.has(id);
 const dayMs = 86400000;
 export const tracks = {
   "General SDE": [
@@ -178,6 +179,7 @@ export function dailyPlan(data, now = Date.now()) {
       : difficulty === 2 && days <= 10 && plan.minutes >= 45
         ? "Hard"
         : "Medium";
+  const imported = new Set(data.leetcode ?? []);
   const candidates = catalog.filter((q) => !stats.latest.has(q.id));
   const lastMiss = stats.schedule.find((a) => !a.streak);
   const patterns = lastMiss ? tags(lastMiss.q).slice(1) : [];
@@ -189,6 +191,7 @@ export function dailyPlan(data, now = Date.now()) {
       (q.difficulty === target ? 20 : q.difficulty === "Hard" ? -10 : 0) +
       (rank === -1 ? 0 : focus.length - rank) +
       (weak.includes(topic(q)) ? 9 : 0) +
+      (imported.has(q.id) ? 8 : 0) +
       (related(q) ? 12 : 0) -
       (recentTopics.has(topic(q)) ? 6 : 0)
     );
@@ -207,13 +210,15 @@ export function dailyPlan(data, now = Date.now()) {
     ...finalReview.map((a) => ({ q: a.q, reason: "Before your interview" })),
     ...ordered.map((q) => ({
       q,
-      reason: related(q)
-        ? "Related problem"
-        : weak.includes(topic(q))
-          ? "Practice a weak topic"
-          : days <= 10
-            ? "Mock interview"
-            : "New problem",
+      reason: imported.has(q.id)
+        ? "LeetCode retest"
+        : related(q)
+          ? "Related problem"
+          : weak.includes(topic(q))
+            ? "Practice a weak topic"
+            : days <= 10
+              ? "Mock interview"
+              : "New problem",
     })),
   ];
   const tasks = [];

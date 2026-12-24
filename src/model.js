@@ -1,3 +1,5 @@
+import { validDesign } from "./design.js";
+import { validCatalogId } from "./prep.js";
 import { validAttempt, validPlan } from "./prep.js";
 export const STORAGE_KEY = "recallcode.v1";
 export const DAY = 86400000;
@@ -136,6 +138,15 @@ export function validateData(data) {
     (!Number.isInteger(data.settings.newCardsPerDay) ||
       data.settings.newCardsPerDay < 0 ||
       data.settings.newCardsPerDay > 100)
+  )
+    fail();
+  if (data.designs !== undefined && !validDesign(data.designs)) fail();
+  if (
+    data.leetcode !== undefined &&
+    (!Array.isArray(data.leetcode) ||
+      data.leetcode.length > 250 ||
+      new Set(data.leetcode).size !== data.leetcode.length ||
+      !data.leetcode.every(validCatalogId))
   )
     fail();
   if (data.plan !== undefined && !validPlan(data.plan)) fail();

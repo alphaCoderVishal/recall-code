@@ -47,9 +47,12 @@ for (const file of ["index.html", "favicon.svg", "sw.js", "manifest.webmanifest"
 await mkdir("dist/src", { recursive: true });
 await copyFile("src/styles.css", "dist/src/styles.css");
 await copyFile("src/prep.css", "dist/src/prep.css");
+await copyFile("src/practice.css", "dist/src/practice.css");
 await build({
   entryPoints: ["src/app.js"],
-  outfile: "dist/src/app.js",
+  outdir: "dist/src",
+  splitting:true,
+  chunkNames:"modules/[name]-[hash]",
   bundle: true,
   format: "esm",
   platform: "browser",
@@ -64,7 +67,7 @@ await build({
 });
 await writeFile(
   "dist/_headers",
-  `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co ${process.env.REMINDERS_URL || ""}; worker-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'\n`,
+  `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://wandbox.org https://*.supabase.co wss://*.supabase.co ${process.env.REMINDERS_URL || ""}; worker-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'\n`,
 );
 console.log(
   `Built ${questions.length} catalog questions. Cloud login: ${url ? "configured" : "not configured (local mode)"}.`,

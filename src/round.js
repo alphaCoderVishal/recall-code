@@ -1,3 +1,4 @@
+import { restoreTools } from "./runner.js";
 import { catalogById } from "./catalog.js";
 import { validAttempt } from "./prep.js";
 const key = (account) => `recallcode.round.${account ?? "guest"}`;
@@ -9,14 +10,17 @@ export function startRound(id, minutes, now = Date.now()) {
     minutes > 120
   )
     throw new Error("Invalid interview");
-  return {
-    id,
-    minutes,
-    start: now,
-    end: now + minutes * 60000,
-    hint: false,
-    draft: "",
-  };
+  return restoreTools(
+    {
+      id,
+      minutes,
+      start: now,
+      end: now + minutes * 60000,
+      hint: false,
+      draft: "",
+    },
+    {},
+  );
 }
 export function finishRound(r, now = Date.now()) {
   if (r.finished != null) return;
@@ -63,6 +67,7 @@ export function loadRound(account) {
     )
       return null;
     const r = startRound(saved.id, saved.minutes, saved.start);
+    restoreTools(r, saved);
     r.draft = saved.draft;
     r.hint = saved.hint;
     if (Number.isSafeInteger(saved.finished)) finishRound(r, saved.finished);
