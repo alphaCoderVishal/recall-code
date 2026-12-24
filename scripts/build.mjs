@@ -35,6 +35,8 @@ if (
   !/^https:\/\/[a-z0-9.-]+\.workers\.dev$/.test(process.env.REMINDERS_URL)
 )
   throw new Error("Use the HTTPS reminders Worker origin.");
+await mkdir(".generated", { recursive: true });
+await writeFile(".generated/reminders.js", "export const remindersOrigin = " + JSON.stringify(process.env.REMINDERS_URL || "") + ";\n");
 const questions = await buildCatalog({
   allowPartial: process.env.ALLOW_PARTIAL_CATALOG === "1",
 });
@@ -47,6 +49,8 @@ for (const file of [
   "index.html",
   "terms.html",
   "privacy.html",
+  "contact.html",
+  "share.png",
   "favicon.svg",
   "sw.js",
   "manifest.webmanifest",
@@ -69,7 +73,7 @@ await copyFile(
 await copyFile(inter + "/LICENSE", "dist/src/inter-LICENSE.txt");
 const { metafile } = await build({
   metafile: true,
-  entryPoints: ["src/app.js"],
+  entryPoints: ["src/app.js", "src/contact.js"],
   outdir: "dist/src",
   splitting: true,
   plugins: [catalogChunks(questions)],
@@ -83,7 +87,7 @@ const { metafile } = await build({
     __SUPABASE_URL__: JSON.stringify(url),
     __SUPABASE_KEY__: JSON.stringify(key),
     __AUTH_MODE__: JSON.stringify(process.env.AUTH_MODE || "github"),
-    __REMINDERS_URL__: JSON.stringify(process.env.REMINDERS_URL || ""),
+    __REMINDERS_URL__: JSON.stringify(process.env.REMINDERS_URL ? "/api/reminders" : ""),
   },
 });
 const initial = new Set();
@@ -106,7 +110,7 @@ if (Object.keys(metafile.inputs).some((path) => path.includes("judge/")))
 console.log("Initial JS: " + bytes + " bytes before compression.");
 await writeFile(
   "dist/_headers",
-  `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://wandbox.org https://*.supabase.co wss://*.supabase.co ${process.env.REMINDERS_URL || ""}; worker-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'\n`,
+  `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://wandbox.org https://*.supabase.co wss://*.supabase.co; worker-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'\n`,
 );
 console.log(
   `Built ${questions.length} catalog questions. Cloud login: ${url ? "configured" : "not configured (local mode)"}.`,
