@@ -12,6 +12,7 @@ import {
   roundView,
   duration,
   planForm,
+  planPreview,
 } from "./prep-views.js";
 import { dateKey, validPlan, readiness, promptFor } from "./prep.js";
 import {
@@ -575,6 +576,20 @@ function interviewAction(name, value, targetId) {
         window.scrollTo(0, 0);
       },
     );
+    const form = modal.querySelector("form");
+    const preview = form.querySelector(".plan-preview");
+    const updatePreview = () => {
+      const plan = Object.fromEntries(new FormData(form));
+      plan.minutes = Number(plan.minutes);
+      if (!validPlan(plan) || plan.date < dateKey()) {
+        preview.textContent =
+          "Choose today or a future date to preview your plan.";
+        return;
+      }
+      preview.innerHTML = planPreview(data, plan);
+    };
+    form.addEventListener("input", updatePreview);
+    updatePreview();
     modal.querySelector('[type="submit"]').textContent = data.plan
       ? "Save plan"
       : "Create plan";
@@ -693,7 +708,7 @@ function render() {
   }
   refreshQueue();
   const due = dueCards(data).length;
-  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Coding interview prep</span><span>${esc(syncLabel())} · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
+  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Coding interview prep</span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
   if (app.querySelector("#design-form"))
     scoreDesign(app.querySelector("#design-form"));
 }
@@ -825,50 +840,56 @@ function setMenu(open) {
   const btn = app.querySelector(".menu-toggle");
   if (!btn) return;
   btn.setAttribute("aria-expanded", String(open));
-  app.querySelector("#site-nav").classList.toggle("expanded",open);
-  if(!open) app.querySelector(".tools").open = false;
+  app.querySelector("#site-nav").classList.toggle("expanded", open);
+  if (!open) app.querySelector(".tools").open = false;
   else app.querySelector("#site-nav button").focus();
 }
-document.addEventListener("keydown", e=>{
- if(e.key!=="Escape" || modal.open) return;
- const tools=app.querySelector(".tools[open]");
- if(tools){ tools.open=false; tools.querySelector("summary").focus(); }
- else if(app.querySelector("#site-nav.expanded")){setMenu(false);app.querySelector(".menu-toggle").focus();}
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || modal.open) return;
+  const tools = app.querySelector(".tools[open]");
+  if (tools) {
+    tools.open = false;
+    tools.querySelector("summary").focus();
+  } else if (app.querySelector("#site-nav.expanded")) {
+    setMenu(false);
+    app.querySelector(".menu-toggle").focus();
+  }
 });
-document.addEventListener("pointerdown", e=>{
- if(!e.target.closest("#site-nav,.menu-toggle")) setMenu(false);
- else if(!e.target.closest(".tools") && app.querySelector(".tools[open]")) app.querySelector(".tools").open=false;
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest("#site-nav,.menu-toggle")) setMenu(false);
+  else if (!e.target.closest(".tools") && app.querySelector(".tools[open]"))
+    app.querySelector(".tools").open = false;
 });
 async function action(name, value, targetId) {
-  if(name==="menu") return setMenu(!app.querySelector("#site-nav.expanded"));
-  if(name==="drill"){
-    const box=app.querySelector(".challenge");
-    box.dataset.index=value;
-    box.innerHTML=drillView(Number(value));
-    box.querySelector("h2").focus({preventScroll:true});
+  if (name === "menu") return setMenu(!app.querySelector("#site-nav.expanded"));
+  if (name === "drill") {
+    const box = app.querySelector(".challenge");
+    box.dataset.index = value;
+    box.innerHTML = drillView(Number(value));
+    box.querySelector("h2").focus({ preventScroll: true });
     return;
   }
-  if(name==="topic-preview"){
-    const panel=app.querySelector("#topic-preview");
-    panel.innerHTML=topicPreview(Number(value));
-    panel.querySelector("[aria-pressed=true]").focus({preventScroll:true});
+  if (name === "topic-preview") {
+    const panel = app.querySelector("#topic-preview");
+    panel.innerHTML = topicPreview(Number(value));
+    panel.querySelector("[aria-pressed=true]").focus({ preventScroll: true });
     return;
   }
-  if(name==="show-lab"){
+  if (name === "show-lab") {
     previewCatalog(targetId);
-    const lab=modal.querySelector(".algorithm-lab");
-    if(lab){
-      lab.closest("details").open=true;
-      lab.querySelector("select")?.focus({preventScroll:true});
-      lab.scrollIntoView({block:"center"});
+    const lab = modal.querySelector(".algorithm-lab");
+    if (lab) {
+      lab.closest("details").open = true;
+      lab.querySelector("select")?.focus({ preventScroll: true });
+      lab.scrollIntoView({ block: "center" });
     }
     return;
   }
-  if(name==="open-topic"){
-    catalogSearch=catalogDifficulty="";
-    catalogPage=0;
-    catalogTopic=value;
-    return action("navigate","catalog");
+  if (name === "open-topic") {
+    catalogSearch = catalogDifficulty = "";
+    catalogPage = 0;
+    catalogTopic = value;
+    return action("navigate", "catalog");
   }
   if (round || ["plan", "start-round", "random-round", "quiz"].includes(name))
     return interviewAction(name, value, targetId);
@@ -1200,7 +1221,7 @@ app.addEventListener("click", (e) => {
   const b = e.target.closest("[data-action]");
   if (!b) return;
   e.preventDefault();
-  if(b.closest("#site-nav")) setMenu(false);
+  if (b.closest("#site-nav")) setMenu(false);
   action(b.dataset.action, b.dataset.value, b.dataset.id).catch(() =>
     notify("That action could not be completed. Your saved data is unchanged."),
   );
@@ -1405,7 +1426,10 @@ cloud = createCloud({
   onStatus(status, message) {
     cloudStatus = status;
     cloudMessage = message;
-    if (!round && !designId) render();
+    const syncLabelNode = app.querySelector("#sync-label");
+    if (syncLabelNode && app.querySelector(".landing"))
+      syncLabelNode.textContent = syncLabel();
+    else if (!round && !designId) render();
     if (screen === "leaderboard" && status === "saved") void loadLeaderboard();
   },
 });

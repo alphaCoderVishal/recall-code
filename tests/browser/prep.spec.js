@@ -27,12 +27,19 @@ test("interactive homepage and personalized plan survive reload and edits", asyn
   await page.getByLabel("Target role").selectOption("Backend SDE");
   await page.getByLabel("Experience").selectOption("1–3 years");
   await page.getByLabel("Daily coding time").selectOption("60");
+  await expect(page.locator(".plan-preview li")).toHaveCount(2);
+  await expect(page.locator(".plan-preview")).toContainText(
+    "Hash map, Heap, Graph",
+  );
+  await page.screenshot({ path: "test-results/onboarding.png" });
   await button(page, "Create plan").click();
   await page.reload();
   await expect(page.getByText(/Backend SDE · 1–3 years/)).toBeVisible();
   await page.screenshot({ path: "test-results/plan.png", fullPage: true });
   await button(page, "Edit plan").click();
   await page.getByLabel("Daily coding time").selectOption("15");
+  await expect(page.locator(".plan-preview li")).toHaveCount(1);
+  await expect(page.locator(".plan-preview")).toContainText("15 min");
   await button(page, "Save plan").click();
   await expect(page.getByText("0 / 15 min")).toBeVisible();
   await button(page, "Start practice").click();

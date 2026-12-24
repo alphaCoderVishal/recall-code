@@ -206,7 +206,6 @@
   .nav-button {
     padding: 10px 9px;
   }
-
 }
 @media (max-width: 950px) {
   .metrics {
@@ -219,11 +218,10 @@
   }
 }
 @media (max-width: 800px) {
-  .prep-grid, .prep-grid.solving {grid-template-columns:minmax(0,1fr);}
-
-
-
-
+  .prep-grid,
+  .prep-grid.solving {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
   .tools summary {
     padding: 9px;
@@ -285,5 +283,4 @@
   .nav-count {
     margin-left: 3px;
   }
-
 }

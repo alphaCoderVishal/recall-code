@@ -40,13 +40,30 @@ const choose = (values, current, unit = "") =>
     .join("");
 const editPlan = `<button data-action="plan">Edit plan</button>`;
 export function planForm(p) {
-  return `<p>Choose a target and we’ll build a daily coding schedule. You can adjust it anytime.</p>
+  return `<p>Set your target to see what you’ll practice today.</p>
   <div class="form-grid">
   <label>Target role<select name="role">${choose(Object.keys(tracks), p?.role)}</select></label>
   <label>Experience<select name="experience">${choose(levels, p?.experience)}</select></label>
   <label>Interview date<input type="date" name="date" required min="${dateKey()}" value="${p?.date ?? dateKey(Date.now(), 30)}"></label>
   <label>Daily coding time<select name="minutes">${choose(budgets, p?.minutes ?? 45, " minutes")}</select></label></div>
-  <p class="muted small">Your role guides topic selection. Your experience sets the starting difficulty. In the final ten days, the plan shifts toward timed mock interviews.</p>`;
+  <div class="plan-preview" aria-live="polite"></div><p class="muted small">Your schedule adjusts after each round. You can change your date or time budget anytime.</p>`;
+}
+export function planPreview(data, plan) {
+  const { days, phase, tasks, remaining, focus } = dailyPlan({ ...data, plan });
+  const description = tasks.length
+    ? tasks
+        .map(({ q, minutes, reason }) =>
+          [reason, q.difficulty, minutes + " min"].join(" · "),
+        )
+        .map((label) => "<li>" + label + "</li>")
+        .join("")
+    : "<li>" +
+      (remaining
+        ? "All available problems are scheduled for later review."
+        : "You’ve completed today’s planned minutes.") +
+      "</li>";
+  return `<div class="split"><strong>Today’s preview</strong><span>${days === 0 ? "Interview day" : days + " day" + (days === 1 ? "" : "s") + " left"}</span></div>
+    <ol>${description}</ol><small>${phase} · ${focus.slice(0, 3).join(", ")}</small>`;
 }
 const pct = (count, total) =>
   total ? Math.round((count * 100) / total) + "%" : "—";
@@ -100,14 +117,14 @@ export function dashboard(data, due) {
     <p class="muted">${shortDate(p.date)} · ${p.minutes} min/day · ${days < 0 ? "Plan ended" : phase}</p></div>${editPlan}</div>
     <div class="prep-grid"><div class="stacked"><section class="sheet agenda">
     <div class="split"><h2>Today’s coding plan</h2><span class="badge">${Math.min(used, p.minutes)} / ${p.minutes} min</span></div>
-    <progress class="plan-progress" aria-label="Planned minutes completed" max="${p.minutes}" value="${Math.min(used,p.minutes)}"></progress><p class="muted small">Each completed round counts its full time slot.</p>
+    <progress class="plan-progress" aria-label="Planned minutes completed" max="${p.minutes}" value="${Math.min(used, p.minutes)}"></progress><p class="muted small">Each completed round counts its full time slot.</p>
     ${done.map((a) => `<div class="task done"><div>✓ ${escapeHTML(catalogById.get(a.id).title)}<small>${outcomes[a.outcome]}</small></div><span>${a.minutes} min</span></div>`).join("")}
-    ${tasks.map(({ q, reason, minutes }, i) => `<div class="task agenda-item"><span class="sequence">${i+done.length+1}</span><div><strong>${reason}</strong><small>${q.difficulty} · ${minutes} min</small></div>${start(q, minutes, i ? "Start round" : "Start practice",i?"":"primary")}</div>`).join("") || `<p>${days < 0 ? "Update your interview date to continue." : used >= p.minutes ? "Daily goal complete. Come back tomorrow for your next round." : "All available problems are scheduled for later review."}</p>`}
+    ${tasks.map(({ q, reason, minutes }, i) => `<div class="task agenda-item"><span class="sequence">${i + done.length + 1}</span><div><strong>${reason}</strong><small>${q.difficulty} · ${minutes} min</small></div>${start(q, minutes, i ? "Start round" : "Start practice", i ? "" : "primary")}</div>`).join("") || `<p>${days < 0 ? "Update your interview date to continue." : used >= p.minutes ? "Daily goal complete. Come back tomorrow for your next round." : "All available problems are scheduled for later review."}</p>`}
     <div class="task"><div>Flashcard warm-up<small>${due} due · Optional, outside coding time</small></div>${navigate("review", "Review cards")}</div>
-    </section>${stats.total ? topicPanel(stats):""}</div><div class="stacked"><section class="sheet path"><h2>Your preparation path</h2><p>${focus.slice(0, 4).join(" · ")}</p>
+    </section>${stats.total ? topicPanel(stats) : ""}</div><div class="stacked"><section class="sheet path"><h2>Your preparation path</h2><p>${focus.slice(0, 4).join(" · ")}</p>
     <p class="muted small">Aim for ${target} problems. Weak topics and due retries take priority.</p>
     ${["Pattern practice", "Mock interviews", "Final review"].map((label, i) => `<div class="task ${phase === label && days >= 0 ? "current" : ""}"><strong>${label}</strong><small>${["11+ days left", "4–10 days left", "Last 3 days"][i]}</small></div>`).join("")}</section></div>
-    ${stats.total?revisionPanel(stats):""}</div></div>${stats.total?metrics(stats):'<p class="first-practice">After your first round, you’ll see your results and next review date here.</p>'}
+    ${stats.total ? revisionPanel(stats) : ""}</div></div>${stats.total ? metrics(stats) : '<p class="first-practice">After your first round, you’ll see your results and next review date here.</p>'}
     <p class="muted small">Readiness is based on self-assessed timed rounds. View Progress for details.</p></div>`;
 }
 
