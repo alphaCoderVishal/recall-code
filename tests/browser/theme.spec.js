@@ -39,7 +39,7 @@ test("switching theme in a running interview preserves the program, test cases a
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  await button(page, "Try a 5-minute interview").click();
+  await button(page, "Try a 5-Minute Blind Round").click();
   const editor = page.getByLabel("Coding scratchpad");
   await editor.fill("class Main {}");
   await page.locator(".cases summary").click();

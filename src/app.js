@@ -7,6 +7,7 @@ import { rememberMistake, reviewTarget, recallAnswer } from "./mistakes.js";
 import { clearEvidence, recordEvidence, checkStatus } from "./evidence.js";
 import { calibration, chooseProblem, recommendation } from "./mock-coach.js";
 import { codeDiscussion } from "./mock-views.js";
+import { mountDemo } from "./hero.js";
 import { trackPage } from "./traffic.js";
 import { starter } from "./starters.js";
 import {
@@ -1128,8 +1129,9 @@ function render() {
   if(panel)import("./insights.js").then(m=>{if(panel.isConnected)panel.innerHTML=m.insights(data,esc)}).catch(()=>{panel.textContent="Report unavailable. Reload to retry."});
   if (screen === "dashboard") {
     const quick = '<section class="mobile-practice" aria-label="Mobile practice"><button data-action="navigate" data-value="review">Flashcards</button><button data-action="navigate" data-value="quiz">Quick quiz</button><button data-action="reminder-settings">Daily reminder</button><button data-action="install-help">Install app</button></section>';
-    (app.querySelector(".pitch") || app.querySelector("main")).insertAdjacentHTML(data.plan ? "afterbegin" : "beforeend", quick);
+    (app.querySelector(".demo-frame") || app.querySelector("main")).insertAdjacentHTML(data.plan ? "afterbegin" : "beforeend", quick);
   }
+  mountDemo(app.querySelector(".intro"));
   refreshInvitation();
   if (screen === "coach") {
     const host = app.querySelector("#coach");

@@ -4,7 +4,7 @@ test("blind question explains the task and keeps the public examples independent
   page,
 }) => {
   await page.goto("/");
-  await button(page, "Try a 5-minute interview").click();
+  await button(page, "Try a 5-Minute Blind Round").click();
   const brief = page.locator(".interview-brief");
   await expect(brief).toContainText("sell it on a later day");
   await expect(brief).toContainText("Expected output");

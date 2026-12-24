@@ -24,7 +24,7 @@ test("admin report changes period and clears on sign-out", async ({ page }) => {
       export function createClient(){
         return {auth:{onAuthStateChange(fn){window.authEvent=fn;fn("INITIAL_SESSION",null)}},
           rpc:async(name,{p_days})=>({data:{
-            visitors:125, visits:166,views:420,mobileViews:210,returning:28,
+            heroVisits:20,heroActions:[{action:"round",clicks:8,visits:5}],visitors:125, visits:166,views:420,mobileViews:210,returning:28,
             daily:Array.from({length:p_days},(_,i)=>({day:"2026-11-"+String(i+1).padStart(2,"0"),visitors:10+(i*13)%24,views:40})),
             pages:[{page:"dashboard",visitors:100,views:220},{page:"review",visitors:80,views:156},{page:"quiz",visitors:24,views:44}]
           }})};
@@ -43,6 +43,7 @@ test("admin report changes period and clears on sign-out", async ({ page }) => {
   await page.goto("/admin");
   await expect(page.locator("#login")).toBeVisible();
   await page.evaluate(() => window.authEvent("SIGNED_IN", { user: {} }));
+  await expect(page.locator("#hero-actions")).toContainText("25.0%");
   await expect(page.locator(".metrics")).toContainText("50%");
   await expect(page.locator(".bars i")).toHaveCount(7);
   await page.screenshot({ path: "test-results/traffic.png", fullPage: true });

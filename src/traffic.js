@@ -95,3 +95,20 @@ if (optOut) {
 const page = location.pathname.replace(/^\//, "").replace(/\.html$/, "");
 if (["contact", "terms", "privacy", "founding-member"].includes(page))
   trackPage(page);
+
+let lastExposure;
+export function trackHero(action) {
+  try {
+    if (!origin || !key || excluded()) return;
+    const state = JSON.parse(localStorage.getItem(storageKey) || "null");
+    if (!state?.visit || state.expires <= Date.now()) return;
+    const exposure = state.visit + new Date().toISOString().slice(0,10);
+    if (action==="shown" && lastExposure===exposure) return;
+    lastExposure = exposure;
+    void fetch(new URL("/rest/v1/rpc/record_hero",origin),{
+      method:"POST", headers:{apikey:key,"Content-Type":"application/json"},
+      credentials:"omit", referrerPolicy:"no-referrer",keepalive:true,
+      body:JSON.stringify({p_visit:state.visit,p_action:action}),
+    }).catch(()=>{});
+  } catch { /* Optional reporting must not interrupt the round. */ }
+}

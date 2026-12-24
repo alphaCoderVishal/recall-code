@@ -18,6 +18,7 @@ test("traffic counts browsers, repeat visits and views without granting access t
     await db.exec(`alter table auth.users add created_at timestamptz default now()-interval '2 days',
       add deleted_at timestamptz, add email_confirmed_at timestamptz default now(), add is_anonymous boolean default false;`);
     await db.exec(await readFile("supabase/migrations/202612250001_attribution.sql","utf8"));
+    await db.exec(await readFile("supabase/migrations/202612250002_hero.sql","utf8"));
     await db.exec(`insert into public.traffic_admins values ('${owner}');
     insert into public.traffic_views values ((now() at time zone 'UTC')::date-30,gen_random_uuid(),gen_random_uuid(),'progress',true,1);
     set role anon`);
@@ -40,6 +41,13 @@ test("traffic counts browsers, repeat visits and views without granting access t
       view("search?secret", owner, member, false),
       /Unknown page/,
     );
+    const event=(visit,action)=>db.query("select public.record_hero($1,$2)",[visit,action]);
+    await assert.rejects(event(owner,"private"),/check constraint/);
+    await assert.rejects(db.query("select * from public.hero_activity"),/permission denied/);
+    await event(owner,"shown");
+    await event(member,"shown");
+    await event(owner,"round");
+    await event(owner,"round");
     await view("dashboard", owner, owner, true);
     await view("dashboard", owner, owner, true);
     await view("review", owner, member, true);
@@ -57,6 +65,8 @@ test("traffic counts browsers, repeat visits and views without granting access t
     );
     await assert.rejects(read(100), /Invalid period/);
     const data = await read();
+    assert.equal(data.heroVisits,2);
+    assert.deepEqual(data.heroActions,[{action:"round",clicks:2,visits:1}]);
     assert.equal(data.visitors, 2);
     assert.equal(data.visits, 3);
     assert.equal(data.views, 4);
@@ -118,7 +128,7 @@ test("traffic collection respects browser choices and filters repeated screen re
     innerWidth: 380,
     URL,
     crypto,
-    Date: { now: () => now },
+    Date: class extends Date { static now(){return now;} },
     fetch: async (_, options) => events.push(JSON.parse(options.body)),
   };
   runInNewContext(outputFiles[0].text, browser);
@@ -138,12 +148,18 @@ test("traffic collection respects browser choices and filters repeated screen re
   now += 30 * 86400000;
   track("dashboard");
   assert.notEqual(events[3].p_browser, events[0].p_browser);
+  browser.tracker.trackHero("shown");
+  browser.tracker.trackHero("shown");
+  browser.tracker.trackHero("import");
+  assert.deepEqual(events.slice(4).map(e=>e.p_action),["shown","import"]);
   browser.navigator.globalPrivacyControl = true;
+  browser.tracker.trackHero("demo");
   track("settings");
   browser.navigator.globalPrivacyControl = false;
   checkbox.checked = true;
   checkbox.onchange();
   track("review");
-  assert.equal(events.length, 4);
+  browser.tracker.trackHero("round");
+  assert.equal(events.length, 6);
   assert.equal(storage.has("recallcode.traffic.v1"), false);
 });

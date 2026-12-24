@@ -3,7 +3,7 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
 const open = async (page) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Stop forgetting/ }),
+    page.getByRole("heading", { name: /You solved it last week/ }),
   ).toBeVisible();
 };
 const data = (page) =>
@@ -65,7 +65,7 @@ test("blind round hides clues, retains a tab draft and records an assisted resul
   page,
 }) => {
   await open(page);
-  await button(page, "Try a 5-minute interview").click();
+  await button(page, "Try a 5-Minute Blind Round").click();
   await expect(page.locator("main")).not.toContainText(
     /Target Pair|Hash map|complement|class Solution/i,
   );
@@ -104,7 +104,7 @@ test("timer expires across inactivity, draft is locked and timeout saved once", 
 }) => {
   await page.clock.install();
   await open(page);
-  await button(page, "Try a 5-minute interview").click();
+  await button(page, "Try a 5-Minute Blind Round").click();
   await page.getByLabel("Coding scratchpad").fill("draft");
   await page.clock.fastForward(301000);
   await expect(page.locator("#draft")).toHaveAttribute("readonly", "");

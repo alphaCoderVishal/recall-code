@@ -76,3 +76,25 @@ test("responsive navigation, keyboard dismissal, and first-visit widths", async 
   await page.getByText("What happens when I run code?").click();
   await expect(page.locator(".info details[open]")).toContainText("Wandbox");
 });
+
+test("hero demo compares independent and assisted attempts without saving practice", async ({page})=>{
+  await page.goto("/");
+  const demo = page.locator(".demo-body");
+  const before=await page.evaluate(()=>localStorage.getItem("recallcode.v1"));
+  for(const width of [1366,390,320]){
+    await page.setViewportSize({width,height:850});
+    await page.screenshot({path:"test-results/hero-"+width+".png"});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await demo.getByText("Import sample & start").click();
+  await demo.getByText("[1, 3]",{exact:true}).click();
+  await expect(demo.locator("h2")).toHaveText("Verified Independent");
+  await demo.getByText("Replay demo").click();
+  await demo.getByText("Import sample & start").click();
+  await demo.getByText("Use a hint").click();
+  await demo.getByText("[1, 3]",{exact:true}).click();
+  await expect(demo.locator("h2")).toContainText("Assisted");
+  expect(await page.evaluate(()=>localStorage.getItem("recallcode.v1"))).toBe(before);
+  await page.getByRole("button",{name:"Import Solved Problems",exact:true}).click();
+  await expect(page.locator("#solved-input")).toBeVisible();
+});

@@ -59,7 +59,7 @@ test("editor controls, hidden checks, previous code and deletion across reloads"
   page,
 }) => {
   await page.goto("/");
-  await button(page, "Try a 5-minute interview").click();
+  await button(page, "Try a 5-Minute Blind Round").click();
   await page.locator(".cm-content").waitFor();
   const id = await page.evaluate(
     () => JSON.parse(sessionStorage.getItem("recallcode.round.guest")).id,
