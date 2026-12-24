@@ -1062,6 +1062,8 @@ function refreshInvitation() {
 
 function render() {
   const ticket = ++paint;
+  // A reload during an offline module load must restore the requested screen.
+  syncRoute();
   // Load the local retrieval corpus before the first reply can be sent.
   const ids = round
     ? round.mock
@@ -1087,7 +1089,6 @@ function render() {
       });
     return;
   }
-  syncRoute();
   trackPage(round ? "round" : screen);
   clearInterval(timer);
   clearRun();

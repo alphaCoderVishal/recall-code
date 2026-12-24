@@ -36,6 +36,7 @@ test("mobile practice installs and works offline without caching account or API 
   await expect(page.locator(".quiz-note")).toBeEmpty();
   await page.getByText("Review flashcards").tap();
   await page.reload();
+  await expect(page).toHaveURL(/#\/review$/);
   await page.getByText("Reveal answer",{exact:true}).tap();
   await expect(page.locator(".answer")).toBeVisible();
   await expect(page.locator(".ratings button")).toHaveCount(4);
