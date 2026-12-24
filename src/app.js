@@ -688,6 +688,7 @@ function restoreDesign() {
       validDesign([pending.draft]) &&
       typeof pending.base === "string"
     ) {
+      designDrafts.set(key, pending);
       designBase = pending.base;
       return pending.draft;
     }
@@ -1101,6 +1102,18 @@ function render() {
   }
   refreshQueue();
   const due = dueCards(data).length;
+  // Don't expose a guest form or a recovery warning while restoring an account.
+  // Cached exercises and tab drafts remain usable during the network request.
+  if (
+    designId &&
+    (cloudStatus === "checking" || cloudStatus === "syncing") &&
+    (!cloudUser || blocked || (savedDesign() === "null" && !restoreDesign()))
+  ) {
+    app.innerHTML =
+      header(screen, Boolean(data.plan), Boolean(cloudUser), due) +
+      '<main id="main" aria-busy="true" data-loading-design>Loading saved exercise…</main>';
+    return;
+  }
   const showHabit =
     !blocked &&
     (screen === "progress" ||
@@ -1420,6 +1433,13 @@ async function action(name, value, targetId) {
         exercises.find((t) => t.id === designId),
         () => autosaveDesign(form),
         () => saveExercise(false, designBase, true),
+      );
+      app.querySelector(".drawing-dialog").addEventListener(
+        "close",
+        () => {
+          if (form.isConnected && cloudUser) refreshSavedDesign();
+        },
+        { once: true },
       );
     }
     return;
@@ -1929,6 +1949,15 @@ async function connectCloud() {
       });
   return connecting;
 }
+function refreshSavedDesign() {
+  if (
+    designId &&
+    savedDesign() !== designBase &&
+    !designDrafts.has(draftKey(designId)) &&
+    !app.querySelector(".drawing-dialog")
+  )
+    render();
+}
 const cloudOptions = {
   pack: packData,
   unpack: unpackData,
@@ -1960,6 +1989,7 @@ const cloudOptions = {
     board = { rows: [], profile: null, loading: false, error: false };
     if (user) {
       data = { version: 1, questions: [], cards: [], history: [] };
+      cloudStatus = "checking";
       blocked = true;
     } else {
       try {
@@ -1975,20 +2005,23 @@ const cloudOptions = {
     resetSession();
     render();
   },
-  onData(next) {
+  onData(next, source) {
     data = next;
     blocked = false;
     selected = data.questions[0]?.id;
     resetSession();
-    if (!round && !designId) render();
+    if (round) return;
+    if (!designId || source === "account") render();
+    else refreshSavedDesign();
   },
   onStatus(status, message) {
     cloudStatus = status;
     cloudMessage = message;
     const syncLabelNode = app.querySelector("#sync-label");
-    if (syncLabelNode && app.querySelector(".landing"))
+    if (syncLabelNode && (designId || app.querySelector(".landing")))
       syncLabelNode.textContent = syncLabel();
-    else if (!round && !designId) render();
+    else if (!round && (!designId || app.querySelector("[data-loading-design]")))
+      render();
     if (screen === "leaderboard" && status === "saved") void loadLeaderboard();
   },
 };
@@ -1996,9 +2029,12 @@ if (!hasSession() && cloudConfigured) cloudStatus = "signedout";
 render();
 function resumeCloud() {
   if (hasSession() && !cloud)
-    void connectCloud().catch(() =>
-      notify("Unable to load cloud sync. Try reconnecting."),
-    );
+    void connectCloud().catch(() => {
+      const message = "Unable to load cloud sync. Try reconnecting.";
+      if (app.querySelector("[data-loading-design]"))
+        cloudOptions.onStatus("error", message);
+      notify(message);
+    });
 }
 resumeCloud();
 window.addEventListener("storage", (e) => {
