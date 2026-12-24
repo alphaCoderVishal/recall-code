@@ -299,7 +299,7 @@ function catalogResults() {
   const matches = catalogMatches(),
     pages = Math.max(1, Math.ceil(matches.length / 20));
   catalogPage = Math.min(catalogPage, pages - 1);
-  return `<div class="catalog-summary muted small">${matches.length} questions · Page ${catalogPage + 1} of ${pages}</div><div class="list">${
+  return `<div class="catalog-summary muted small">${matches.length} ${matches.length === 1 ? "question" : "questions"} · Page ${catalogPage + 1} of ${pages}</div><div class="list">${
     matches
       .slice(catalogPage * 20, catalogPage * 20 + 20)
       .map((q) => {
