@@ -49,13 +49,13 @@ const ordered = [
   "rc-079",
   "rc-070",
 ];
-function rows(n, s) {
+function rows(id, s) {
   const table = JSON.parse(s);
   if (!Array.isArray(table) || !table.every(Array.isArray))
     throw Error("Expected rows");
-  if (ordered.includes(n)) return table;
-  if (combinations.includes(n)) for (const row of table) row.sort();
-  if (n === "rc-136") {
+  if (ordered.includes(id)) return table;
+  if (combinations.includes(id)) for (const row of table) row.sort();
+  if (id === "rc-136") {
     const sum = (pair) => pair[0] + pair[1];
     if (
       table.some(
@@ -128,33 +128,32 @@ export function matchesOutput(id, input, output, expected) {
     b = normalize(expected);
   if (a === b) return true;
   if (!a || !b || a.length > 50000) return false;
-  const n = id;
   try {
-    if (["rc-065", "rc-249", "rc-134", "rc-173", "rc-049"].includes(n))
+    if (["rc-065", "rc-249", "rc-134", "rc-173", "rc-049"].includes(id))
       return numeric(a, b);
-    if (["rc-196", "rc-018", "rc-244", "rc-135"].includes(n))
+    if (["rc-196", "rc-018", "rc-244", "rc-135"].includes(id))
       return same(words(a).sort(), words(b).sort());
-    if (n === "rc-030" || n === "rc-032" || n === "rc-004") {
+    if (id === "rc-030" || id === "rc-032" || id === "rc-004") {
       const groups = (s) =>
         s
-          .split(n === "rc-004" ? ";" : "\n")
+          .split(id === "rc-004" ? ";" : "\n")
           .map((line) => {
             const parts = words(line);
-            return (n === "rc-004" ? parts.sort() : parts).join(" ");
+            return (id === "rc-004" ? parts.sort() : parts).join(" ");
           })
           .sort();
       return same(groups(a), groups(b));
     }
-    if (collections.includes(n) || ordered.includes(n) || n === "rc-136")
-      return same(rows(n, a), rows(n, b));
-    if (n === "rc-227")
+    if (collections.includes(id) || ordered.includes(id) || id === "rc-136")
+      return same(rows(id, a), rows(id, b));
+    if (id === "rc-227")
       return (
         a.length === b.length &&
         input.includes(a) &&
         a === [...a].reverse().join("")
       );
-    if (n === "rc-152") return validTree(input, a);
-    if (n === "rc-057") {
+    if (id === "rc-152") return validTree(input, a);
+    if (id === "rc-057") {
       const nums = words(input).map(Number),
         i = Number(a);
       return (
@@ -164,10 +163,10 @@ export function matchesOutput(id, input, output, expected) {
         nums[i] > (nums[i + 1] ?? -Infinity)
       );
     }
-    if (n === "rc-171") return validOrder(input, a);
-    if (n === "rc-140")
+    if (id === "rc-171") return validOrder(input, a);
+    if (id === "rc-140")
       return !/(.)\1/.test(a) && same([...a].sort(), [...input].sort());
-    if (n === "rc-131") return a.length === b.length && balanced(input, a);
+    if (id === "rc-131") return a.length === b.length && balanced(input, a);
   } catch {
     return false;
   }

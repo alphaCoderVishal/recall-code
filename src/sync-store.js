@@ -80,14 +80,14 @@ export class SyncStore {
     const epoch = ++this.epoch;
     this.userId = userId;
     this.running = null;
+    this.status = "connecting";
     const raw = this.storage.getItem(this.key());
     try {
       this.cached = raw;
       this.envelope =
         raw === null
-          ? { revision: 0, dirty: false, data: initial }
+          ? { revision: 0, dirty: false, data: this.validate(initial) }
           : this.parse(raw);
-      this.envelope.data = this.validate(this.envelope.data);
     } catch {
       this.envelope = null;
       this.setStatus(
@@ -129,7 +129,10 @@ export class SyncStore {
     try {
       await task;
     } finally {
-      if (epoch === this.epoch) this.running = null;
+      if (epoch === this.epoch) {
+        this.running = null;
+        this.storageChanged();
+      }
     }
   }
   async performSync(epoch) {
