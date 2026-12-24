@@ -364,3 +364,29 @@
 .demo-progress progress { width: 100%; accent-color: var(--accent); }
 
 .badge.founder-badge { border: 1px solid currentColor; white-space: normal; font-weight: 700; }
+
+#round-recommendation, .practice-next, .saved-report[open] {
+  background: var(--soft);
+  padding: 14px 16px;
+  border-radius: 12px;
+  line-height: 1.55;
+}
+#round-recommendation, .practice-next { border-left: 3px solid var(--accent); }
+.hint-steps { margin-top: 20px; }
+.hint-steps .hint { overflow-wrap: anywhere; line-height: 1.55; }
+#code-discussion, .code-prompt { margin-top: 16px; overflow-wrap: anywhere; }
+#code-answer { min-height: 110px; margin-bottom: 12px; font: inherit; }
+.code-prompt pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.mock-report.sheet { margin-bottom: 24px; }
+.mock-report { overflow-wrap: anywhere; }
+.mock-report h3 { color: var(--accent); margin: 12px 0 8px; }
+.mock-report p { line-height: 1.55; margin: 8px 0 12px; }
+.mock-report .practice-next { margin-top: 14px; }
+.saved-report { margin: 0 0 16px; font-size: 14px; }
+.saved-report summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.saved-report[open] .practice-next { border-radius: 0; }
+@media (min-width: 850px) {
+ .mock-report.sheet .report-columns { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
+ .report-columns > div + div { border-left: 1px solid var(--line); padding-left: 20px; }
+ .saved-report .report-columns > div { border: 0; padding: 0; }
+}

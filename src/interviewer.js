@@ -1,3 +1,4 @@
+import { communication, openingFor } from "./mock-coach.js";
 import { catalog, catalogById } from "./catalog.js";
 import { promptFor } from "./prep.js";
 
@@ -45,14 +46,7 @@ export function localInterview(q, replies) {
   const ranking = model(text);
   const match = ranking.find((item) => item.q.id === q.id);
   const onTopic = match.score > 0.07 && ranking.indexOf(match) < 20;
-  const argument =
-    /\b(because|therefore|invariant|ensures?|guarantees?|always|maintain|induction|so that|since)\b/i.test(
-      text,
-    );
-  const time =
-    /\b(time|runtime|operations?|linear|quadratic|logarithmic)\b/i.test(text) &&
-    /O\s*\(|linear|quadratic|logarithmic|constant time/i.test(text);
-  const space = /\b(space|memory|auxiliary|extra storage)\b/i.test(text);
+  const { reason: argument, time, space } = communication(text);
   const test =
     /\b(empty|zero|duplicates?|negative|overflow|boundary|single|edge case|example|input|test|minimum|maximum)\b|\[.*\]/i.test(
       text,
@@ -90,7 +84,9 @@ export function localInterview(q, replies) {
     [
       "cost",
       time && space,
-      "What are your time and auxiliary space bounds? Explain which operation dominates.",
+      q.difficulty === "Hard"
+        ? "Derive tight time and auxiliary space bounds. What input attains the worst case?"
+        : "What are your time and auxiliary space bounds? Explain which operation dominates.",
     ],
     [
       "test",
@@ -101,8 +97,6 @@ export function localInterview(q, replies) {
   ];
   return { evidence, followups };
 }
-export const opening =
-  "Talk me through your approach. What do you need to remember as you process the input?";
 export function interviewTurn(id, turns, answer) {
   const q = catalogById.get(id);
   const { evidence, followups } = localInterview(q, [
@@ -154,7 +148,7 @@ export async function deviceReview(id, turns, signal, allowDownload = false) {
         JSON.stringify({
           problem: promptFor(q),
           dialogue: turns.map((t, i) => ({
-            question: i ? turns[i - 1].question : opening,
+            question: i ? turns[i - 1].question : openingFor(q),
             answer: t.answer,
           })),
         }),
@@ -182,7 +176,7 @@ export function interviewPanel(r, esc) {
   const hasAI = typeof globalThis.LanguageModel?.availability === "function";
   return `<section class="sheet mock"><div class="split"><h2>Mock interviewer</h2><span class="badge">${turns.length}/3 replies</span></div>
  <p class="small muted">Answer three questions while the timer runs. Local text matching checks coverage. ${hasAI ? "You can request a personalized follow-up from device AI after each reply." : "This browser has no device AI. Guided questions and local feedback are available."}</p>
- <div class="dialogue"><strong>${opening}</strong>${turns.map((t) => `<p class="candidate">${esc(t.answer)}</p><p>${esc(t.feedback)}</p><strong>${esc(t.question)}</strong>`).join("")}</div>
+ <div class="dialogue"><strong>${openingFor(catalogById.get(r.id))}</strong>${turns.map((t) => `<p class="candidate">${esc(t.answer)}</p><p>${esc(t.feedback)}</p><strong>${esc(t.question)}</strong>`).join("")}</div>
  ${!final && r.finished == null ? `<label>Your explanation<textarea id="reasoning" maxlength="1800" placeholder="Describe the reasoning behind your code…">${esc(r.reasoning)}</textarea></label><button data-action="reply">${turns.length === 2 ? "Get feedback" : "Send answer"}</button>` : ""}
  ${turns.length && hasAI ? `<button class="quiet" data-action="device-review">Ask device AI</button><p id="device-feedback" aria-live="polite" class="prose small">${esc(r.deviceFeedback || "Optional AI review runs on this device. Check its suggestions against your code.")}</p>` : ""}</section>`;
 }

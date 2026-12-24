@@ -1,3 +1,4 @@
+import { results, summary } from "./mock-coach.js";
 import { restoreTools, sampleVerified } from "./runner.js";
 import { currentId } from "./migration.js";
 import { catalogById } from "./catalog.js";
@@ -38,6 +39,7 @@ export function assessment(r, outcome) {
     hint: r.hint,
     outcome,
   };
+  if (r.mock) a.mockReport = summary(r);
   if (
     !validAttempt(a) ||
     r.timeout !== (outcome === "timeout") ||
@@ -74,6 +76,17 @@ export function loadRound(account) {
     if (saved.fromTrack === true) r.fromTrack = true;
     r.draft = saved.draft;
     r.hint = saved.hint;
+    if (r.hint)
+      r.hintCount = [1, 2, 3].includes(saved.hintCount) ? saved.hintCount : 1;
+    if (results.includes(saved.verdict)) r.verdict = saved.verdict;
+    if (r.mock && saved.codeReview === true && r.draft.trim()) {
+      r.codeReview = true;
+      r.codeAnswer =
+        typeof saved.codeAnswer === "string"
+          ? saved.codeAnswer.slice(0, 1800)
+          : "";
+      r.codeDiscussed = saved.codeDiscussed === true && !!r.codeAnswer.trim();
+    }
     if (Number.isSafeInteger(saved.finished)) finishRound(r, saved.finished);
     else if (Date.now() >= r.end) finishRound(r);
     return r;

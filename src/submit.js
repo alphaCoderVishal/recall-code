@@ -49,6 +49,7 @@ export async function submit(round, signal, progress, request = fetch) {
         : state === "Execution error"
           ? "\nCheck input parsing, bounds and termination on edge cases."
           : "\nYour program passed the examples but missed an unseen input. Recheck the constraints and try boundary cases."),
+    hiddenChecked: true,
     check:
       state === "Accepted" ? { ...visible.sampleCheck, hidden: true } : null,
   };

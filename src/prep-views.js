@@ -1,3 +1,10 @@
+import {
+  calibration,
+  hintPanel,
+  recommendation,
+  summary,
+} from "./mock-coach.js";
+import { renderReport, codeDiscussion } from "./mock-views.js";
 import { renderBrief } from "./briefs.js";
 import { landing } from "./launch.js";
 import { editorPanel, sampleVerified } from "./runner.js";
@@ -11,7 +18,7 @@ import {
   readiness,
   outcomes,
 } from "./prep.js";
-import { catalogById } from "./catalog.js";
+import { catalog, catalogById } from "./catalog.js";
 export const escapeHTML = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -134,11 +141,12 @@ export function interviewLobby(data) {
   <h1>Practice under pressure</h1><p class="muted">One problem. A running clock. Your choice of language.</p></div>
   ${data.plan ? editPlan : '<button data-action="plan">Build my plan</button>'}</div>
   <div class="prep-grid"><div class="stacked"><section class="sheet"><h2>Blind coding round</h2>
-  <p>Explain your approach, write code and check edge cases. The title, topic and solution stay hidden until you finish.</p>
+  <p>Explain your approach, write code and check edge cases. The title stays hidden until review. Hints reveal the pattern, pitfall and approach in order.</p>
   ${data.imported?.length ? `<label>Problem source<select id="round-source"><option value="all">All catalog problems</option><option value="imported">Previous problem revision (${data.imported.length})</option></select></label>` : '<button class="quiet" data-action="imported">Import solved problems</button>'}
-  <div class="form-grid"><label>Difficulty<select id="round-level">${choose(["Mixed", "Easy", "Medium", "Hard"], "Mixed")}</select></label>
-  <label>Time limit<select id="round-length">${choose([5, 15, 20, 30, 45, 60], 30, " minutes")}</select></label></div>
-  <p class="muted small">The timer keeps running on reload. Run sample tests with Wandbox or keep your code in this tab. The mock interviewer adds three rounds of reasoning questions.</p>
+  <div class="form-grid"><label>Difficulty<select id="round-level">${choose(["Adaptive", "Mixed", "Easy", "Medium", "Hard"], "Adaptive")}</select></label>
+  <label>Time limit<select id="round-length"><option value="auto">Automatic</option>${choose([5, 15, 20, 30, 45, 60], null, " minutes")}</select></label></div>
+  <p id="round-recommendation" aria-live="polite">${escapeHTML(recommendation(calibration(data, catalog)))}</p>
+  <p class="muted small">The timer keeps running on reload. Run sample tests with Wandbox or keep your code in this tab. The mock interviewer adds three reasoning questions, a code follow-up and a report.</p>
   <div class="actions"><button class="primary" data-action="random-round">Start interview</button><button data-action="random-round" data-value="mock">Start mock interview</button></div></section>
   <section class="sheet"><h2>Practice beyond algorithms</h2><p>Sketch scalable systems, model classes and defend your design decisions.</p><button data-action="navigate" data-value="design">Explore design exercises</button></section>
   ${revisionPanel(stats)}</div>${topicPanel(stats)}</div></div>`;
@@ -154,7 +162,7 @@ export function report(data) {
       .reverse()
       .map(
         (a) =>
-          `<div class="task"><div><strong>${escapeHTML(catalogById.get(a.id).title)}</strong><small>${outcomes[a.outcome]} · ${duration(a.seconds)} · ${shortDate(dateKey(a.at))}</small></div><button data-action="preview-catalog" data-id="${a.id}">Study guide</button></div>`,
+          `<div class="task"><div><strong>${escapeHTML(catalogById.get(a.id).title)}</strong><small>${outcomes[a.outcome]} · ${duration(a.seconds)} · ${shortDate(dateKey(a.at))}</small></div><button data-action="preview-catalog" data-id="${a.id}">Study guide</button></div>${a.mockReport ? `<details class="saved-report"><summary>Mock interview report · ${escapeHTML(catalogById.get(a.id).title)}</summary>${renderReport(a.mockReport, catalogById.get(a.id), escapeHTML)}</details>` : ""}`,
       )
       .join("") || "No timed rounds yet."
   }</section></div></div>`;
@@ -164,6 +172,7 @@ export function roundView(r) {
   const finished = r.finished != null;
   return `<div class="prep"><div class="page-heading"><div><div class="eyebrow kicker">${finished ? "ROUND REVIEW" : "TIMED INTERVIEW"} · ${q.difficulty}</div><h1>${finished ? escapeHTML(q.title) : "Coding challenge"}</h1></div>
     ${finished ? `<span class="badge">${r.timeout ? "Time expired" : duration(r.seconds) + " elapsed"}</span>` : `<div class="actions"><span role="timer" class="clock">${duration(Math.max(0, Math.ceil((r.end - Date.now()) / 1000)))}</span><button data-action="leave-round">End early</button></div>`}</div>
+    ${finished && r.mock ? renderReport(summary(r), q, escapeHTML, true) : ""}
     <div class="prep-grid solving"><div class="stacked"><section class="sheet"><h2>Problem</h2>${renderBrief(q, escapeHTML)}
     ${
       finished
@@ -172,10 +181,10 @@ export function roundView(r) {
       <details><summary>Reference Java solution</summary><p class="small muted">This shows the core method. Your standalone program also needs input parsing and output formatting.</p><pre class="code">${escapeHTML(q.code)}</pre></details>
       <h3>Interview follow-up</h3><p>${escapeHTML(q.followUp)}</p>`
         : `<h3>Before you finish</h3><ol><li>Restate the task and clarify any assumptions.</li><li>Write a standalone program that reads standard input and prints the requested output.</li><li>Test a boundary case and explain time and space costs.</li></ol>
-    ${r.hint ? `<p class="hint">Pattern hint · ${escapeHTML(q.tags)}</p>` : '<button data-action="hint">Reveal hint</button><p class="muted small">Using a hint rules out sample verification.</p>'}`
+    ${hintPanel(q, r, escapeHTML)}`
     }</section>
     ${r.mock ? interviewPanel(r, escapeHTML) : finished ? "" : '<button data-action="enable-mock">Add mock interviewer</button>'}</div>
-    <div class="stacked">${finished ? `<section class="sheet"><label>Your answer · ${escapeHTML(r.language)}<textarea id="draft" readonly>${escapeHTML(r.draft)}</textarea></label></section>` : editorPanel(r, escapeHTML)}
+    <div class="stacked">${finished ? `<section class="sheet"><label>Your answer · ${escapeHTML(r.language)}<textarea id="draft" readonly>${escapeHTML(r.draft)}</textarea></label>${r.mock ? codeDiscussion(r, escapeHTML) : ""}</section>` : editorPanel(r, escapeHTML)}
     ${
       finished
         ? `<section class="sheet"><h2>${r.timeout ? "Time’s up" : "How did you do?"}</h2><p>${r.timeout ? "Save this timeout to schedule a retry tomorrow." : "Compare your answer with the guide. Check correctness, complexity and edge cases before rating yourself."}</p>

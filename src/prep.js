@@ -1,3 +1,4 @@
+import { validSummary } from "./mock-coach.js";
 import catalog from "./catalog-data.js";
 
 const byId = new Map(catalog.map((q) => [q.id, q]));
@@ -79,6 +80,11 @@ export function validAttempt(a) {
     typeof a.outcome === "string" &&
     Object.hasOwn(outcomes, a.outcome) &&
     typeof a.hint === "boolean" &&
+    (a.mockReport === undefined ||
+      (validSummary(a.mockReport, a.hint) &&
+        (a.outcome !== "accepted" || a.mockReport.verdict === "accepted") &&
+        (a.outcome !== "verified" ||
+          ["accepted", "examples"].includes(a.mockReport.verdict)))) &&
     !(a.hint && ["solo", "verified", "accepted"].includes(a.outcome))
   );
 }

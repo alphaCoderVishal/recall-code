@@ -1,3 +1,4 @@
+import { codeDiscussion } from "./mock-views.js";
 import { matchesOutput } from "./grading.js";
 import { casesFor } from "./briefs.js";
 export { casesFor };
@@ -111,13 +112,14 @@ export async function runCases(
     results.push(result);
     if (result.state === "Error" && response.compiler_error) break;
   }
+  const original = originalCases(id, cases);
   const sampleCheck =
-    originalCases(id, cases) &&
+    original &&
     results.length === cases.length &&
     results.every((result) => result.state === "Passed")
       ? { id, language, draft }
       : null;
-  return { compiler, results, sampleCheck };
+  return { compiler, results, sampleCheck, original };
 }
 export function restoreTools(r, saved) {
   r.casesOpen = saved.casesOpen === true;
@@ -177,7 +179,7 @@ export function editorPanel(r, esc) {
  ${r.cases.length < 5 ? '<button data-action="add-case">Add test case</button>' : ""} <button data-action="restore-cases">Restore original examples</button></details>
  <p class="small muted">Run sends code and inputs to Wandbox. Submit checks the original examples and sends code through RecallCode to Wandbox for two hidden cases. Submitted code is saved in this browser. Keep private data out. Use a starter for time and memory estimates.</p><p class="small" id="check-status" aria-live="polite">${sampleVerified(r) ? (r.sampleCheck.hidden ? "Accepted on hidden cases" : "Verified on samples") : ""}</p>
  <div class="split"><button data-action="run" title="Ctrl or Command + Enter">Run on Wandbox</button><button class="primary" data-action="submit-code" title="Ctrl or Command + Shift + Enter">Submit solution</button><button data-action="finish">Finish round</button></div>
- <p class="small muted">Ctrl/⌘ + Enter runs tests. Add Shift to submit.</p><div id="run-output" aria-live="polite"></div></section>`;
+ <p class="small muted">Ctrl/⌘ + Enter runs tests. Add Shift to submit.</p><div id="run-output" aria-live="polite"></div>${r.mock ? `<div id="code-discussion">${codeDiscussion(r, esc)}</div>` : ""}</section>`;
 }
 function difference(expected, output) {
   if (!output.trim())
