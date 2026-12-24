@@ -4,7 +4,7 @@ test("guest leaderboard explains scores and remains usable on mobile", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByText('More',{exact:true}).click();
+  await page.getByText("More", { exact: true }).click();
   await page.getByRole("button", { name: "Leaderboard", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "A little practice adds up." }),
@@ -23,4 +23,24 @@ test("guest leaderboard explains scores and remains usable on mobile", async ({
     path: "test-results/leaderboard-mobile.png",
     fullPage: true,
   });
+});
+
+test("ten demo profiles expand on a narrow leaderboard", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/#/leaderboard");
+  const demos = page.getByRole("region", { name: "Demo rankings" });
+  await expect(demos.getByText("Demo", { exact: true })).toHaveCount(10);
+  const cards = demos.locator("details");
+  await expect(cards).toHaveCount(10);
+  for (const card of await cards.all()) {
+    await card.locator("summary").click();
+    await expect(card.getByRole("progressbar")).toBeVisible();
+    await expect(card).toContainText("reviewed");
+    await expect(card).toContainText("day streak");
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
 });

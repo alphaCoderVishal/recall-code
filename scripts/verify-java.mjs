@@ -51,7 +51,8 @@ function run(command, args, timeout = 120000) {
       clearTimeout(timer);
       reject(e);
     });
-    child.on("exit", (code) => {
+    // Exit can precede the final stdout events. Grade only after both streams close.
+    child.on("close", (code) => {
       clearTimeout(timer);
       resolve({ code, output });
     });

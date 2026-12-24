@@ -120,3 +120,19 @@ test("leaderboard renders names as text and explains guest and failure states", 
     ),
   );
 });
+
+test("demo profiles stay separate from real rankings and local scores", () => {
+  const board = {
+    rows: [
+      { rank: 1, display_name: "Real learner", correct_cards: 2, is_me: true },
+    ],
+  };
+  const html = leaderboardView(board, true, true, 2);
+  const [community, demos] = html.split('aria-label="Demo rankings"');
+  assert.match(community, /#1.*Real learner/);
+  assert.doesNotMatch(community, /MapleStack/);
+  assert.equal(board.rows.length, 1);
+  assert.equal(demos.match(/>Demo<\/span>/g).length, 10);
+  assert.equal(demos.match(/-day streak/g).length, 10);
+  assert.doesNotMatch(demos, /Real learner/);
+});

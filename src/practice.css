@@ -353,3 +353,12 @@
 .workbench #check-status:not(:empty){font-weight:700}
 .workbench .actions,.submission .actions{flex-wrap:wrap}
 :root[data-theme="dark"] .workbench.expanded{background:#131e31}
+
+.demo-board { margin-top: 32px; }
+.demo-board summary { cursor: pointer; }
+.demo-board summary:hover, .demo-board details[open] summary { background: var(--soft); }
+.demo-board summary small { display: block; margin-top: 5px; }
+.demo-board summary > strong:last-child::after { content: " ⌄"; color: var(--muted); }
+.demo-board details[open] summary > strong:last-child::after { content: " ⌃"; }
+.demo-progress { display: grid; gap: 8px; padding: 16px 22px; border-bottom: 1px solid var(--line); }
+.demo-progress progress { width: 100%; accent-color: var(--accent); }
