@@ -13,12 +13,12 @@ export const companies = {
       "The online assessment gives you 90 minutes for two technical questions. The interview loop also covers system design and Leadership Principles.",
     steps: [
       coding(
-        "lc-56",
+        "rc-066",
         45,
         "First half of the coding block. Check overlapping and adjacent intervals.",
       ),
       coding(
-        "lc-200",
+        "rc-168",
         45,
         "Second half. Explain your memory bound on a dense grid.",
       ),
@@ -44,7 +44,7 @@ export const companies = {
       "The engineering guide separates data structures and code design. It also describes a system design session, a manager interview and a values interview.",
     steps: [
       coding(
-        "lc-49",
+        "rc-004",
         35,
         "Compare two grouping strategies and explain your choice of key.",
       ),
@@ -74,7 +74,7 @@ export const companies = {
       "Backend candidates can choose a take-home or a paired coding exercise. Systems design and a discussion about team delivery are also part of the process.",
     steps: [
       coding(
-        "lc-20",
+        "rc-112",
         45,
         "Simulate pairing. Agree on the input contract and talk through tests as you go.",
       ),

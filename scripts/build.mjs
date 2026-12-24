@@ -42,7 +42,7 @@ if (dirname(output) !== process.cwd())
   throw new Error("Unsafe build output directory");
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-for (const file of ["index.html", "favicon.svg", "sw.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"])
+for (const file of ["index.html", "terms.html", "privacy.html", "favicon.svg", "sw.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"])
   await copyFile(file, `dist/${file}`);
 await mkdir("dist/src", { recursive: true });
 await copyFile("src/styles.css", "dist/src/styles.css");

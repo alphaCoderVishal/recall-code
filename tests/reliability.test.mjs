@@ -10,28 +10,29 @@ import { validateData } from "../src/model.js";
 
 test("output comparison respects multiplicity, row boundaries and ordered paths", () => {
   for (const [n, expected, accepted, rejected] of [
-    [347, "2 1", "1 2", "1 1"],
-    [260, "3 5", "5 3", "3 5 3"],
-    [229, "1 2", "2 1", "1"],
-    [49, "eat tea;foo", "foo; tea eat", "eat;tea foo"],
-    [15, "-1 -1 2\n-1 0 1", "-1 0 1\n-1 -1 2", "-1 0 1\n2 -1 -1"],
-    [78, "[[],[1,2]]", "[[2, 1], []]", "[[1,2],[1,2]]"],
-    [797, "[[0,1,3],[0,2,3]]", "[[0,2,3],[0,1,3]]", "[[0,3,1],[0,2,3]]"],
-    [373, "[[1,3],[2,2],[2,3]]", "[[2,2],[1,3],[2,3]]", "[[2,3],[2,2],[1,3]]"],
-    [102, "[[1],[2,3]]", "[[1], [2,3]]", "[[1],[3,2]]"],
-    [1, "0 1", "0 1\r\n", "1 0"],
+    ["rc-135", "2 1", "1 2", "1 1"],
+    ["rc-244", "3 5", "5 3", "3 5 3"],
+    ["rc-018", "1 2", "2 1", "1"],
+    ["rc-004", "eat tea;foo", "foo; tea eat", "eat;tea foo"],
+    ["rc-030", "-1 -1 2\n-1 0 1", "-1 0 1\n-1 -1 2", "-1 0 1\n2 -1 -1"],
+    ["rc-202", "[[],[1,2]]", "[[2, 1], []]", "[[1,2],[1,2]]"],
+    ["rc-190", "[[0,1,3],[0,2,3]]", "[[0,2,3],[0,1,3]]", "[[0,3,1],[0,2,3]]"],
+    [
+      "rc-136",
+      "[[1,3],[2,2],[2,3]]",
+      "[[2,2],[1,3],[2,3]]",
+      "[[2,3],[2,2],[1,3]]",
+    ],
+    ["rc-147", "[[1],[2,3]]", "[[1], [2,3]]", "[[1],[3,2]]"],
+    ["rc-001", "0 1", "0 1\r\n", "1 0"],
   ]) {
-    assert.ok(matchesOutput("lc-" + n, "", accepted, expected), String(n));
-    assert.equal(
-      matchesOutput("lc-" + n, "", rejected, expected),
-      false,
-      String(n),
-    );
+    assert.ok(matchesOutput(n, "", accepted, expected), String(n));
+    assert.equal(matchesOutput(n, "", rejected, expected), false, String(n));
   }
 });
 test("decimal comparisons require all finite numbers in order and within tolerance", () => {
   for (const actual of ["2.500000", "2.5e0", "2.500001"])
-    assert.ok(matchesOutput("lc-4", "", actual, "2.5"));
+    assert.ok(matchesOutput("rc-065", "", actual, "2.5"));
   for (const actual of [
     "2.501",
     "2.5ms",
@@ -41,39 +42,35 @@ test("decimal comparisons require all finite numbers in order and within toleran
     "1e999",
     "0x2",
   ])
-    assert.equal(matchesOutput("lc-4", "", actual, "2.5"), false);
-  assert.equal(matchesOutput("lc-295", "", "1.5 1.0", "1 1.5"), false);
-  assert.ok(matchesOutput("lc-399", "", "0.2500 -1.0", "0.25 -1"));
+    assert.equal(matchesOutput("rc-065", "", actual, "2.5"), false);
+  assert.equal(matchesOutput("rc-134", "", "1.5 1.0", "1 1.5"), false);
+  assert.ok(matchesOutput("rc-173", "", "0.2500 -1.0", "0.25 -1"));
   assert.equal(
-    verdict({ status: "1", program_output: "2.5" }, "2.5", "lc-4", "").state,
+    verdict({ status: "1", program_output: "2.5" }, "2.5", "rc-065", "").state,
     "Error",
   );
 });
 test("alternative answers still satisfy the actual problem", () => {
   for (const [n, input, expected, good, bad] of [
-    [5, "babad", "bab", "aba", "bad"],
-    [162, "2 1 3", "0", "2", "1"],
-    [210, "3\n[[1,0]]", "0 1 2", "2 0 1", "2 1 0"],
+    ["rc-227", "babad", "bab", "aba", "bad"],
+    ["rc-057", "2 1 3", "0", "2", "1"],
+    ["rc-171", "3\n[[1,0]]", "0 1 2", "2 0 1", "2 1 0"],
     [
-      108,
+      "rc-152",
       "1 2 3 4",
       "2 1 3 null null null 4",
       "3 2 4 1",
       "1 null 2 null 3 null 4",
     ],
-    [767, "aabb", "abab", "baba", "abba"],
-    [1249, "(a(b)c", "a(b)c", "(ab)c", "(ac)b"],
+    ["rc-140", "aabb", "abab", "baba", "abba"],
+    ["rc-131", "(a(b)c", "a(b)c", "(ab)c", "(ac)b"],
   ]) {
-    assert.ok(matchesOutput("lc-" + n, input, good, expected), String(n));
-    assert.equal(
-      matchesOutput("lc-" + n, input, bad, expected),
-      false,
-      String(n),
-    );
+    assert.ok(matchesOutput(n, input, good, expected), String(n));
+    assert.equal(matchesOutput(n, input, bad, expected), false, String(n));
   }
 });
 test("only successful original runs for this code and language earn verified credit", async () => {
-  const r = startRound("lc-347", 5);
+  const r = startRound("rc-135", 5);
   r.draft = "program";
   const request = async (_, opts) => ({
     ok: true,

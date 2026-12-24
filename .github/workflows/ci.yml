@@ -22,6 +22,7 @@ jobs:
           java-version: '17'
       - run: npm ci
       - run: npm test
+      - run: npm run audit:catalog -- --check
       - run: npm run test:java
       - run: npm run build
       - run: npx playwright install --with-deps chromium

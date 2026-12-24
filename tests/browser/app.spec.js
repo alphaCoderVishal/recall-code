@@ -11,7 +11,7 @@ test('review, full code, schedule and history persist across reload', async ({pa
   await expect(page.locator('aside')).toHaveCount(0);
   await page.getByRole('button',{name:'Open question context'}).click();
   await page.getByRole('button',{name:/3 Good/}).click();
-  await expect(page.locator('.question-label')).toContainText('Valid Parentheses');
+  await expect(page.locator('.question-label')).toContainText('Balanced Brackets');
   await page.reload();
   await page.getByText('More',{exact:true}).click();await page.getByRole('button',{name:'History',exact:true}).click();
   await expect(page.locator('.history-row')).toHaveCount(1);

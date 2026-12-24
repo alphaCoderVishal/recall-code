@@ -19,7 +19,7 @@ export function briefFor(q) {
 
 // Immutable examples in the problem statement and editable copies in the runner.
 export function casesFor(id) {
-  return (briefs[id.slice(3)]?.examples ?? [["", ""]]).map(
+  return (briefs[Number(id.slice(3))]?.examples ?? [["", ""]]).map(
     ([input, expected]) => ({ input, expected }),
   );
 }

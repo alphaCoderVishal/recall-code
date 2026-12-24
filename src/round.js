@@ -1,4 +1,5 @@
 import { restoreTools, sampleVerified } from "./runner.js";
+import { currentId } from "./migration.js";
 import { catalogById } from "./catalog.js";
 import { validAttempt } from "./prep.js";
 const key = (account) => `recallcode.round.${account ?? "guest"}`;
@@ -67,7 +68,7 @@ export function loadRound(account) {
       typeof saved.hint !== "boolean"
     )
       return null;
-    const r = startRound(saved.id, saved.minutes, saved.start);
+    const r = startRound(currentId(saved.id), saved.minutes, saved.start);
     restoreTools(r, saved);
     if (saved.fromTrack === true) r.fromTrack = true;
     r.draft = saved.draft;

@@ -20,7 +20,7 @@ test("three challenges explain answers without changing the learner's history", 
   await expect(page.locator(".quiz-note")).toContainText("Correct!");
   await click(page, "See the solution");
   await expect(page.getByRole("dialog")).toContainText(
-    "Best Time to Buy and Sell Stock",
+    "Best Single Trade",
   );
   await page.keyboard.press("Escape");
   await click(page, "Next challenge");
@@ -38,7 +38,7 @@ test("topic preview opens an interactive guide and a matching filtered library",
   const count = Number(
     (await panel.locator(".all-topic").innerText()).match(/\d+/)[0],
   );
-  await panel.getByRole("button", { name: /Number of Islands/ }).click();
+  await panel.getByRole("button", { name: /Count Connected Land Regions/ }).click();
   await expect(
     page.getByRole("dialog").locator(".algorithm-lab"),
   ).toBeInViewport();

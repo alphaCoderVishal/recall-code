@@ -124,7 +124,7 @@ test("company plans launch rounds, designs and stories and preserve shared progr
         json: [{ name: "openjdk-jdk-21+35", language: "Java" }],
       });
     const stdin = route.request().postDataJSON().stdin;
-    const example = casesFor("lc-56").find((c) => c.input === stdin);
+    const example = casesFor("rc-066").find((c) => c.input === stdin);
     return route.fulfill({
       json: { status: "0", program_output: example?.expected ?? "custom" },
     });

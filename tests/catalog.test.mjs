@@ -7,7 +7,7 @@ const {enrollQuestion,packData,unpackData}=await import('../src/catalog.js');
 test('250 distinct complete questions with specific recall cards and executable cases',()=>{
   assert.equal(questions.length,250);assert.equal(new Set(questions.map(q=>q.number)).size,250);assert.equal(new Set(questions.map(q=>q.slug)).size,250);
   for(const q of questions){
-    assert.match(q.id,/^lc-\d+$/);assert.equal(q.id,`lc-${q.number}`);assert.match(q.slug,/^[a-z0-9-]+$/);
+    assert.match(q.id,/^rc-\d{3}$/);assert.equal(q.id,`rc-${String(q.number).padStart(3,'0')}`);assert.match(q.slug,/^[a-z0-9-]+$/);
     for(const key of ['title','context','examples','solution','timeComplexity','spaceComplexity','pitfall','followUp','code','testCode'])assert.ok(typeof q[key]==='string'&&q[key].trim().length>0,`${q.id}: ${key}`);
     assert.ok(q.cards.length>=3&&q.cards.length<=5,`${q.id} card count`);
     assert.equal(new Set(q.cards.map(c=>c.front)).size,q.cards.length);

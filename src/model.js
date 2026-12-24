@@ -1,3 +1,4 @@
+import { upgradePractice } from "./migration.js";
 import { validDays, weeklyGoals } from "./streak.js";
 import { validStories } from "./behavior.js";
 import { companies } from "./companies.js";
@@ -115,6 +116,7 @@ export function removeQuestion(data, questionId) {
   };
 }
 export function validateData(data) {
+  data = upgradePractice(data);
   const fail = () => {
     throw new Error(
       "Invalid backup. Expected a RecallCode v1 export with valid questions, cards, and review history.",
@@ -155,11 +157,11 @@ export function validateData(data) {
   if (data.stories !== undefined && !validStories(data.stories)) fail();
   if (data.designs !== undefined && !validDesign(data.designs)) fail();
   if (
-    data.leetcode !== undefined &&
-    (!Array.isArray(data.leetcode) ||
-      data.leetcode.length > 250 ||
-      new Set(data.leetcode).size !== data.leetcode.length ||
-      !data.leetcode.every(validCatalogId))
+    data.imported !== undefined &&
+    (!Array.isArray(data.imported) ||
+      data.imported.length > 250 ||
+      new Set(data.imported).size !== data.imported.length ||
+      !data.imported.every(validCatalogId))
   )
     fail();
   if (data.plan !== undefined && !validPlan(data.plan)) fail();
@@ -202,7 +204,7 @@ export function validateData(data) {
     if (!/^[a-zA-Z0-9_-]+$/.test(q.id)) fail();
     if (
       q.catalogId !== undefined &&
-      (!text(q.catalogId, 100) || !/^lc-\d+$/.test(q.catalogId))
+      (!text(q.catalogId, 100) || !validCatalogId(q.catalogId))
     )
       fail();
     qids.add(q.id);
@@ -235,7 +237,9 @@ export function validateData(data) {
     if (!/^[a-zA-Z0-9_-]+$/.test(c.id)) fail();
     if (
       c.catalogCard !== undefined &&
-      (!text(c.catalogCard, 100) || !/^lc-\d+:\d+$/.test(c.catalogCard))
+      (!text(c.catalogCard, 100) ||
+        !/^rc-\d{3}:\d+$/.test(c.catalogCard) ||
+        !validCatalogId(c.catalogCard.split(":")[0]))
     )
       fail();
     cids.add(c.id);

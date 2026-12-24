@@ -23,18 +23,18 @@ test("all 250 guides include their own example, reasoning, complexity and safe m
 });
 test("interactive traces reach expected results and do not mutate examples", () => {
   const results = {
-    "lc-1": ["return [0, 2]", "return [0, 1]", "return [0, 2]"],
-    "lc-42": ["answer = 7", "answer = 0", "answer = 2"],
-    "lc-20": ["return true", "return false", "return false"],
-    "lc-704": ["mid = 4", "left = 2, right = 1"],
-    "lc-121": ["best profit = 5", "best profit = 0"],
-    "lc-70": ["answer = 5", "answer = 13", "answer = 1"],
-    "lc-206": ["3 → 2 → 1 → null", "7 → null", "8 → 6 → 4 → 2 → null"],
-    "lc-200": ["answer = 3", "answer = 1"],
-    "lc-3": ["best length = 3", "best length = 1", "best length = 2"],
-    "lc-53": ["best overall = 6", "best overall = -1"],
-    "lc-322": ["answer = 2", "answer = -1"],
-    "lc-56": ["[[1,6],[8,10],[15,18]]", "[[1,5]]"],
+    "rc-001": ["return [0, 2]", "return [0, 1]", "return [0, 2]"],
+    "rc-034": ["answer = 7", "answer = 0", "answer = 2"],
+    "rc-112": ["return true", "return false", "return false"],
+    "rc-050": ["mid = 4", "left = 2, right = 1"],
+    "rc-072": ["best profit = 5", "best profit = 0"],
+    "rc-209": ["answer = 5", "answer = 13", "answer = 1"],
+    "rc-103": ["3 → 2 → 1 → null", "7 → null", "8 → 6 → 4 → 2 → null"],
+    "rc-168": ["answer = 3", "answer = 1"],
+    "rc-039": ["best length = 3", "best length = 1", "best length = 2"],
+    "extra-max-slice": ["best overall = 6", "best overall = -1"],
+    "rc-212": ["answer = 2", "answer = -1"],
+    "rc-066": ["[[1,6],[8,10],[15,18]]", "[[1,5]]"],
   };
   for (const [id, lab] of Object.entries(labs))
     for (const [i, c] of lab.cases.entries()) {

@@ -11,7 +11,7 @@ test("blind question explains the task and keeps the public examples independent
   await expect(brief).toContainText("Constraints");
   await expect(brief).toContainText("Buying at 1");
   await expect(brief).not.toContainText(
-    /Best Time to Buy|greedy|dynamic programming/i,
+    /Best Single Trade|greedy|dynamic programming/i,
   );
   await page.screenshot({
     path: "test-results/brief-round.png",
@@ -44,7 +44,7 @@ test("study guide explains prerequisite direction and examples on a phone", asyn
   await page.goto("/");
   await button(page, "Menu").click();
   await button(page, "Explore 250").click();
-  await page.getByLabel("Search collection").fill("Course Schedule");
+  await page.getByLabel("Search collection").fill("Prerequisite Feasibility");
   await button(page, "Study guide").first().click();
   const brief = page.getByRole("dialog").locator(".interview-brief");
   await expect(brief).toContainText(

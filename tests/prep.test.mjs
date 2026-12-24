@@ -22,7 +22,7 @@ const plan = {
   date: dateKey(now, 30),
 };
 const data = { version: 1, questions: [], cards: [], history: [], plan };
-const attempt = (offset, outcome = "verified", id = "lc-1") => ({
+const attempt = (offset, outcome = "verified", id = "rc-001") => ({
   id,
   outcome,
   minutes: 20,
@@ -64,21 +64,21 @@ test("plans respond to time, role, experience and deadline", () => {
 });
 test("scheduled retries win over new problems and weak patterns recur", () => {
   const attempts = [
-    attempt(-1, "helped", "lc-200"),
+    attempt(-1, "helped", "rc-168"),
     attempt(-3),
-    attempt(-1, "missed", "lc-20"),
+    attempt(-1, "missed", "rc-112"),
   ];
   const result = dailyPlan({ ...data, attempts }, now);
   assert.deepEqual(
     result.tasks.map((t) => t.q.id),
-    ["lc-200", "lc-20"],
+    ["rc-168", "rc-112"],
   );
   const next = dailyPlan(
-    { ...data, attempts: [attempt(0, "missed", "lc-200")] },
+    { ...data, attempts: [attempt(0, "missed", "rc-168")] },
     now,
   );
   assert.match(next.tasks[0].q.tags, /BFS|Grid|Graph/);
-  assert.notEqual(next.tasks[0].q.id, "lc-200");
+  assert.notEqual(next.tasks[0].q.id, "rc-168");
 });
 test("retention excludes same-day repeats, resets on failure and caps intervals", () => {
   const attempts = [
@@ -122,7 +122,7 @@ test("plans and results round-trip through backups and packed cloud snapshots", 
   }
 });
 test("round timings are capped and hinted, blank, and unfinished answers cannot be solo", () => {
-  const r = startRound("lc-1", 5, now);
+  const r = startRound("rc-001", 5, now);
   assert.throws(() => assessment(r, "solo"));
   finishRound(r, now + 8000);
   assert.throws(() => assessment(r, "solo"));
@@ -130,7 +130,7 @@ test("round timings are capped and hinted, blank, and unfinished answers cannot 
   assert.equal(assessment(r, "solo").seconds, 8);
   r.hint = true;
   assert.throws(() => assessment(r, "solo"));
-  const expired = startRound("lc-20", 15, now);
+  const expired = startRound("rc-112", 15, now);
   finishRound(expired, now + 9999999);
   assert.equal(assessment(expired, "timeout").seconds, 900);
   assert.throws(() => assessment(expired, "helped"));

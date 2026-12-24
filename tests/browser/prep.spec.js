@@ -65,7 +65,7 @@ test("blind round hides clues, retains a tab draft and records an assisted resul
   await open(page);
   await button(page, "Try a 5-minute interview").click();
   await expect(page.locator("main")).not.toContainText(
-    /Two Sum|Hash map|complement|class Solution/i,
+    /Target Pair|Hash map|complement|class Solution/i,
   );
   await page
     .getByLabel("Coding scratchpad")

@@ -44,7 +44,7 @@ export class SyncStore {
   }
   parse(raw) {
     const value = JSON.parse(raw);
-    this.validate(value.data);
+    value.data = this.validate(value.data);
     if (
       !Number.isSafeInteger(value.revision) ||
       value.revision < 0 ||
@@ -87,7 +87,7 @@ export class SyncStore {
         raw === null
           ? { revision: 0, dirty: false, data: initial }
           : this.parse(raw);
-      this.validate(this.envelope.data);
+      this.envelope.data = this.validate(this.envelope.data);
     } catch {
       this.envelope = null;
       this.setStatus(
@@ -123,7 +123,7 @@ export class SyncStore {
     if (!this.userId || !this.envelope || this.status === "conflict") return;
     if (this.running) return this.running;
     const run = () => epoch === this.epoch && this.performSync(epoch);
-    const locks = globalThis.navigator?.locks;
+    const locks = globalThis.window?.navigator?.locks;
     const task = locks ? locks.request(this.key(), run) : run();
     this.running = task;
     try {

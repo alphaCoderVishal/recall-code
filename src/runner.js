@@ -30,7 +30,7 @@ export function compilerFor(list, language) {
   return compiler.name;
 }
 function originalCases(id, cases) {
-  if (!/^lc-\d+$/.test(id)) return false;
+  if (!/^rc-\d{3}$/.test(id)) return false;
   const originals = casesFor(id);
   return (
     originals.length === cases.length &&

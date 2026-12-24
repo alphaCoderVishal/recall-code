@@ -7,9 +7,9 @@ const types = { '.woff2':'font/woff2', '.html':'text/html; charset=utf-8', '.js'
 http.createServer(async (req, res) => {
   try {
     const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    const file = resolve(root, '.' + (path === '/' ? '/index.html' : path));
+    const file = resolve(root, '.' + (path === '/' ? '/index.html' : ['/terms','/privacy'].includes(path) ? path+'.html' : path));
     const rel = file.slice(root.length + 1).replaceAll(sep, '/');
-    if (!file.startsWith(root + sep) || !(/^(index\.html|favicon\.svg|sw\.js|manifest\.webmanifest|icon-(192|512)\.png|src\/[a-zA-Z0-9/_.-]+)$/.test(rel))) { res.writeHead(404).end(); return; }
+    if (!file.startsWith(root + sep) || !(/^((?:index|terms|privacy)\.html|favicon\.svg|sw\.js|manifest\.webmanifest|icon-(192|512)\.png|src\/[a-zA-Z0-9/_.-]+)$/.test(rel))) { res.writeHead(404).end(); return; }
     const content = await readFile(file);
     res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff' });
     res.end(content);

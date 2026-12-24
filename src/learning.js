@@ -15,8 +15,8 @@ const frame = (title, cells, active, explanation, state = "") => ({
   state,
 });
 export const labs = {
-  "lc-1": {
-    title: "Two Sum: watch the complement lookup",
+  "rc-001": {
+    title: "Watch the complement lookup",
     cases: [
       { label: "Different values", values: [4, 9, 6], target: 10 },
       { label: "Duplicate values", values: [4, 4], target: 8 },
@@ -71,8 +71,8 @@ export const labs = {
       return frames;
     },
   },
-  "lc-42": {
-    title: "Trapping Rain Water: inspect each column",
+  "rc-034": {
+    title: "Inspect each column",
     cases: [
       { label: "Two basins", values: [3, 0, 2, 0, 4] },
       { label: "No container", values: [1, 2, 3, 4] },
@@ -123,8 +123,8 @@ export const labs = {
       return frames;
     },
   },
-  "lc-20": {
-    title: "Valid Parentheses: the stack remembers nesting",
+  "rc-112": {
+    title: "The stack remembers nesting",
     cases: [
       { label: "Nested and balanced", text: "([])" },
       { label: "Wrong closing order", text: "([)]" },
@@ -185,8 +185,8 @@ export const labs = {
       return frames;
     },
   },
-  "lc-704": {
-    title: "Binary Search: shrink the possible range",
+  "rc-050": {
+    title: "Shrink the possible range",
     cases: [
       { label: "Target present", values: [-1, 0, 3, 5, 9, 12], target: 9 },
       { label: "Target absent", values: [-1, 0, 3, 5, 9, 12], target: 2 },
@@ -233,8 +233,8 @@ export const labs = {
       return frames;
     },
   },
-  "lc-121": {
-    title: "Buy and Sell Stock: best earlier price",
+  "rc-072": {
+    title: "Best earlier price",
     cases: [
       { label: "Profitable trade", values: [7, 1, 5, 3, 6, 4] },
       { label: "Falling prices", values: [7, 6, 4, 3, 1] },
@@ -255,8 +255,8 @@ export const labs = {
       });
     },
   },
-  "lc-70": {
-    title: "Climbing Stairs: build answers from smaller answers",
+  "rc-209": {
+    title: "Build answers from smaller answers",
     cases: [
       { label: "Four stairs", n: 4 },
       { label: "Six stairs", n: 6 },
@@ -297,8 +297,8 @@ export const labs = {
       return frames;
     },
   },
-  "lc-206": {
-    title: "Reverse Linked List: redirect one arrow at a time",
+  "rc-103": {
+    title: "Redirect one arrow at a time",
     cases: [
       { label: "Three nodes", values: [1, 2, 3] },
       { label: "Single node", values: [7] },
@@ -344,8 +344,8 @@ export const labs = {
       return frames;
     },
   },
-  "lc-200": {
-    title: "Number of Islands: flood one component at a time",
+  "rc-168": {
+    title: "Flood one component at a time",
     cases: [
       {
         label: "Three islands",
@@ -434,8 +434,8 @@ export const labs = {
 };
 
 Object.assign(labs, {
-  "lc-3": {
-    title: "Longest Substring: keep the window duplicate-free",
+  "rc-039": {
+    title: "Keep the window duplicate-free",
     cases: [
       { label: "Repeated letters", text: "abcabcbb" },
       { label: "One repeated letter", text: "bbbbb" },
@@ -466,8 +466,8 @@ Object.assign(labs, {
       return frames;
     },
   },
-  "lc-53": {
-    title: "Maximum Subarray: extend or start fresh",
+  "extra-max-slice": {
+    title: "Extend or start fresh",
     cases: [
       { label: "Mixed signs", values: [-2, 1, -3, 4, -1, 2, 1, -5, 4] },
       { label: "All negative", values: [-3, -1, -2] },
@@ -501,8 +501,8 @@ Object.assign(labs, {
       return frames;
     },
   },
-  "lc-322": {
-    title: "Coin Change: build minimum counts by amount",
+  "rc-212": {
+    title: "Build minimum counts by amount",
     cases: [
       { label: "Reachable amount", coins: [1, 3, 4], amount: 6 },
       { label: "Impossible amount", coins: [2], amount: 3 },
@@ -552,8 +552,8 @@ Object.assign(labs, {
       return frames;
     },
   },
-  "lc-56": {
-    title: "Merge Intervals: grow one overlapping group",
+  "rc-066": {
+    title: "Grow one overlapping group",
     cases: [
       {
         label: "Overlapping groups",
@@ -790,51 +790,51 @@ function labBody(id, caseIndex = 0, index = 0) {
   return `<div class="lab-controls"><label>Example<select data-lab-case>${lab.cases.map((c, i) => `<option value="${i}" ${caseIndex === i ? "selected" : ""}>${esc(c.label)}</option>`).join("")}</select></label><span class="small muted">Step ${index + 1} / ${frames.length}</span></div><div class="lab-diagram ${f.cols ? "lab-grid" : ""}" ${f.cols ? `style="grid-template-columns:repeat(${f.cols},minmax(0,1fr))"` : ""} role="img" aria-label="${esc(f.title + "; " + f.cells.map((v, i) => `position ${i}: ${v}${f.active.includes(i) ? " highlighted" : ""}`).join(", "))}">${f.cells.map((v, i) => `<div class="lab-cell ${f.active.includes(i) ? "lab-active" : ""}"><small>${f.cols ? `${Math.floor(i / f.cols)},${i % f.cols}` : i}</small><strong>${esc(v)}</strong>${f.water ? `<span class="column-model"><span class="water-block" style="height:${f.water[i] * 12}px"></span><span class="height-block" style="height:${Number(v) * 12}px"></span></span><span class="water-depth">+${f.water[i]} water</span>` : ""}</div>`).join("")}</div><div class="lab-caption" aria-live="polite"><h4>${esc(f.title)}</h4><p>${esc(f.explanation)}</p>${f.state ? `<pre class="lab-state">${esc(f.state)}</pre>` : ""}</div><div class="actions"><button type="button" data-lab-step="0">Restart</button><button type="button" data-lab-step="${index - 1}" ${index === 0 ? "disabled" : ""}>Previous step</button><button type="button" class="primary" data-lab-step="${index + 1}" ${index === frames.length - 1 ? "disabled" : ""}>Next step</button></div>`;
 }
 const intuition = {
-  "lc-1": [
+  "rc-001": [
     "Trying every pair repeats work. Instead, ask what one value would complete the current value to the target. Remember earlier values so each partner lookup is direct. Lookup before insertion prevents a number from pairing with itself.",
     "Reconciling two expense entries against a known total uses the same complement idea. For money, use integer cents and define how duplicate entries are handled.",
   ],
-  "lc-42": [
+  "rc-034": [
     "Imagine pouring water onto the bars. A column leaks toward the shorter surrounding wall, so its depth is min(left maximum, right maximum) minus its height. The two-pointer solution finalizes the side whose boundary is already sufficient, avoiding a separate maximum array.",
     "This is a simplified cross-section of terrain water retention. Real drainage models also require slopes, outlets, permeability and two-dimensional terrain.",
   ],
-  "lc-20": [
+  "rc-112": [
     "Counting open and closed brackets is insufficient: ([)] has matching counts but incorrect nesting. The last opener must close first, which is exactly the rule a stack enforces. A leftover opener also makes the string invalid.",
     "Editors use related nesting checks to flag mismatched brackets. A real language parser also accounts for strings, comments and grammar.",
   ],
-  "lc-704": [
+  "rc-050": [
     "A linear scan ignores the sorted order. Compare with the middle: if it is too small, every item to its left is also too small. Discard that entire half. Keep updating inclusive boundaries until they cross or the target is found.",
     "Searching a sorted in-memory index can skip half the candidates at each comparison. Database indexes often use trees so storage access is efficient too.",
   ],
-  "lc-121": [
+  "rc-072": [
     "For each possible selling day, only the cheapest earlier buying price matters. Carry that minimum forward and compare today's profit with the best so far. Buying after selling is never a valid candidate; falling prices yield zero profit when no trade is required.",
     "Historical price analysis can compute the best single buy/sell interval. This hindsight calculation is not a prediction or a trading strategy.",
   ],
-  "lc-70": [
+  "rc-209": [
     "To arrive at step n, the final move came from n-1 or n-2. Those possibilities are disjoint, so add their counts. Start with one way to remain at step zero, then build larger answers. Only the previous two counts are needed for the optimized solution.",
     "Counting ways to complete a workflow using actions of length one or two has the same recurrence. Adding other action lengths changes the transitions.",
   ],
-  "lc-206": [
+  "rc-103": [
     "Reversing an arrow can disconnect the rest of the list. Save the next node first, point the current node backward, then advance. At every stage the reversed prefix and untouched suffix together still contain every original node.",
     "Reversing a chain of records uses the same pointer discipline. Production code must also consider concurrent readers and whether modifying the original chain is allowed.",
   ],
-  "lc-200": [
+  "rc-168": [
     "Counting land cells overcounts islands. When a new land cell is found, count one island and visit its whole connected component before scanning again. Mark cells when adding them to the queue so shared neighbors are not added repeatedly. The demo tracks visits separately; the Java implementation marks the grid itself.",
     "Grouping connected pixels into regions is a related image-processing task. Diagonal connectivity would produce different groups from this problem's four-direction rule.",
   ],
-  "lc-3": [
+  "rc-039": [
     "Restarting at every character rechecks many substrings. Maintain a window with no duplicates. When a repeated character lies inside it, move the left boundary just past its earlier position. Never move left backward: the abba example exposes that mistake.",
     "Finding a contiguous sequence of distinct event types uses the same window rule. Real text may require Unicode code points or grapheme clusters rather than Java char units.",
   ],
-  "lc-53": [
+  "extra-max-slice": [
     "For the best subarray ending here, there are only two choices: extend the previous best ending sum, or start fresh at this element. A negative prefix only makes a future sum worse. Track the global best separately, and initialize from a real element so all-negative inputs work.",
     "Finding the strongest contiguous period in a series of daily gains and losses uses this idea. The result depends on whether an empty period is allowed.",
   ],
-  "lc-322": [
+  "rc-212": [
     "Greedy largest-coin-first fails for coins [1,3,4] and amount 6: 4+1+1 needs three coins but 3+3 needs two. Let dp[a] mean the fewest coins for amount a. Try each possible final coin, using already solved smaller amounts; unreachable states must remain unreachable.",
     "A dispenser with unlimited denominations can minimize the number of tokens returned. Limited inventory requires a different state or transition rule.",
   ],
-  "lc-56": [
+  "rc-066": [
     "Without sorting, overlapping ranges can appear far apart. Sort by start, then compare each range with the last merged range. If they overlap, extend the end using the maximum; otherwise begin a new group. These closed intervals also merge when endpoints touch.",
     "Combining overlapping maintenance windows uses interval merging. Calendar systems often use half-open intervals, where touching bookings need not overlap.",
   ],

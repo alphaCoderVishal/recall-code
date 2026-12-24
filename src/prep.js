@@ -169,7 +169,7 @@ export function dailyPlan(data, now = Date.now()) {
       : difficulty === 2 && days <= 10 && plan.minutes >= 45
         ? "Hard"
         : "Medium";
-  const imported = new Set(data.leetcode ?? []);
+  const imported = new Set(data.imported ?? []);
   const candidates = catalog.filter((q) => !stats.latest.has(q.id));
   const lastMiss = stats.schedule.find((a) => !a.streak);
   const patterns = lastMiss ? tags(lastMiss.q).slice(1) : [];
@@ -201,7 +201,7 @@ export function dailyPlan(data, now = Date.now()) {
     ...ordered.map((q) => ({
       q,
       reason: imported.has(q.id)
-        ? "LeetCode retest"
+        ? "Previous problem revision"
         : related(q)
           ? "Related problem"
           : weak.includes(topic(q))

@@ -47,7 +47,7 @@ export function header(screen, hasPlan, loggedIn, due) {
   return `<header class="app-header"><a class="brand" href="#" data-action="navigate" data-value="dashboard" aria-label="RecallCode home">${mark}</a>
   <nav id="site-nav" aria-label="Main navigation">${links.map(nav).join("")}
   <details class="tools"><summary>More</summary><div>
-    <button data-action="leetcode">Import LeetCode</button>
+    <button data-action="imported">Import solved problems</button>
     ${[
       ["library", "Questions"],
       ["studio", "Card studio"],
@@ -82,7 +82,7 @@ const drills = [
     correct: 1,
     line: 3,
     why: "The first 3 finds itself. Look up the complement before storing the current index.",
-    id: "lc-1",
+    id: "rc-001",
   },
   {
     title: "Where does the search stop?",
@@ -102,7 +102,7 @@ const drills = [
     correct: 0,
     line: 5,
     why: "The pointers meet at index 2. That’s the first value at least as large as 6, where you could insert it.",
-    id: "lc-35",
+    id: "rc-051",
   },
   {
     title: "Which price counts?",
@@ -121,7 +121,7 @@ const drills = [
     correct: 2,
     line: 4,
     why: "Buy at 3 and sell at 7 for a profit of 4. The lower price of 2 comes after 7, so it cannot be paired with it.",
-    id: "lc-121",
+    id: "rc-072",
   },
 ];
 const paint = (line) =>
@@ -212,8 +212,8 @@ const questions = [
     "You rate each round after comparing your answer with the guide. For verified credit, pass both original examples without hints. Retention measures how often you repeat that on a later day. Flashcard ratings are tracked separately.",
   ],
   [
-    "Can I bring my LeetCode history?",
-    "Paste solved problem links or numbers using Import LeetCode. Check the matches before adding them, then select your imports as the source for a blind interview.",
+    "Can I bring my practice history?",
+    "Paste titles, links or RecallCode IDs into Import solved problems. Check the matches before adding them, then select your imports as the source for a blind interview.",
   ],
 ];
 export function landing() {
@@ -221,7 +221,7 @@ export function landing() {
  <div class="pitch"><div class="eyebrow"><i></i> Coding interview prep</div>
  <h1>Stop forgetting<br><em>what you solve.</em></h1>
  <p>Practice timed coding interviews with the hints hidden. RecallCode brings back problems you missed and tracks which ones you can solve on your own.</p>
- <div class="actions"><button class="primary" data-action="plan">Build my plan ${icon("arrow")}</button><button data-action="start-round" data-id="lc-121" data-value="5">${icon("play")}Try a 5-minute interview</button></div>
+ <div class="actions"><button class="primary" data-action="plan">Build my plan ${icon("arrow")}</button><button data-action="start-round" data-id="rc-072" data-value="5">${icon("play")}Try a 5-minute interview</button></div>
  <small>${icon("check")} No sign-up required <span>·</span> Java, Python and C++</small></div>
  <div class="demo-frame"><article aria-label="Quick challenge" class="challenge" data-index="0">${drillView()}</article></div>
  </section>
@@ -229,7 +229,7 @@ export function landing() {
  <section class="discover"><div class="eyebrow kicker">Practice library</div><div class="split"><h2>Pick a pattern to practice</h2><button class="text-link" data-action="navigate" data-value="catalog">Browse all problems ${icon("arrow")}</button></div>
  <div id="topic-preview">${topicPreview()}</div></section>
  <section class="rhythm"><div><div class="eyebrow">Spaced revision</div><h2>Could you solve it again next week?</h2><p>Start a timed round with the topic hidden. Once you rate your answer, RecallCode picks a date for your next attempt.</p>
- <button data-action="leetcode">${icon("import")} Import LeetCode solves</button></div>
+ <button data-action="imported">${icon("import")} Import solved problems</button></div>
  <div class="timeline"><div class="example-title">${icon("repeat")} Example review schedule</div>
  ${[
    ["Today", "Needed a hint", "Retry tomorrow"],

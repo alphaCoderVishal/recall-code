@@ -224,13 +224,7 @@ function refreshQueue() {
 function contextPanel(question) {
   if (!contextOpen) return "";
   if (!revealed) contextTab = "problem";
-  const entry =
-    catalogById.get(question.catalogId || question.id) ||
-    catalog.find(
-      (q) =>
-        question.url?.replace(/\/$/, "") ===
-        `https://leetcode.com/problems/${q.slug}`,
-    );
+  const entry = catalogById.get(question.catalogId || question.id);
   let content = "";
   if (contextTab === "code")
     content = `<div class="code-head"><span>${esc(question.language || "Code")}</span><button data-action="copy-code" class="quiet">Copy code</button></div><pre class="code"><code>${esc(question.code || "No code saved yet. Add a solution in Edit question.")}</code></pre>`;
@@ -261,7 +255,7 @@ function contextPanel(question) {
     )
     .join(
       "",
-    )}</div>${content}<div class="context-bottom">${question.url ? `<a href="${esc(question.url)}" target="_blank" rel="noopener noreferrer">Open original problem ↗</a>` : ""}<button class="quiet" data-action="edit-question" data-id="${question.id}">Edit question</button></div></aside>`;
+    )}</div>${content}<div class="context-bottom">${question.url ? `<a href="${esc(question.url)}" target="_blank" rel="noopener noreferrer">Open saved link ↗</a>` : ""}<button class="quiet" data-action="edit-question" data-id="${question.id}">Edit question</button></div></aside>`;
 }
 function reviewView() {
   const card = practiceCard(activeCard()),
@@ -307,7 +301,7 @@ function libraryView() {
 function catalogMatches() {
   return catalog.filter(
     (q) =>
-      `${q.title} ${q.tags} ${q.number}`
+      `${q.title} ${q.tags} ${q.id}`
         .toLowerCase()
         .includes(catalogSearch.toLowerCase()) &&
       (!catalogDifficulty || q.difficulty === catalogDifficulty) &&
@@ -327,24 +321,25 @@ function catalogResults() {
       .slice(catalogPage * 20, catalogPage * 20 + 20)
       .map((q) => {
         const enrolled = enrolledQuestion(data, q);
-        return `<article class="question-row"><div class="question-main"><div class="question-title"><span class="small muted">${q.number}.</span> ${esc(q.title)}</div>${data.leetcode?.includes(q.id) ? '<span class="badge easy">LeetCode solved</span>' : ""}${enrolled ? progressBadge(enrolled.id) : '<span class="recall-badge new">Not in practice</span>'}<div class="muted small">${esc(q.tags)}</div></div><span class="badge ${q.difficulty.toLowerCase()}">${q.difficulty}</span><span class="small muted">${q.cards.length} cards</span><button data-action="preview-catalog" data-id="${q.id}">Study guide</button><button class="${enrolled ? "quiet" : "primary"}" data-action="${enrolled ? "manage" : "enroll"}" data-id="${enrolled?.id || q.id}">${enrolled ? "In my practice" : "Add to practice"}</button></article>`;
+        return `<article class="question-row"><div class="question-main"><div class="question-title"><span class="small muted">${q.id.toUpperCase()}</span> ${esc(q.title)}</div>${data.imported?.includes(q.id) ? '<span class="badge easy">Previously solved</span>' : ""}${enrolled ? progressBadge(enrolled.id) : '<span class="recall-badge new">Not in practice</span>'}<div class="muted small">${esc(q.tags)}</div></div><span class="badge ${q.difficulty.toLowerCase()}">${q.difficulty}</span><span class="small muted">${q.cards.length} cards</span><button data-action="preview-catalog" data-id="${q.id}">Study guide</button><button class="${enrolled ? "quiet" : "primary"}" data-action="${enrolled ? "manage" : "enroll"}" data-id="${enrolled?.id || q.id}">${enrolled ? "In my practice" : "Add to practice"}</button></article>`;
       })
       .join("") ||
     '<div class="empty">No matches. Try a different topic or search.</div>'
   }</div><div class="pagination"><button data-action="catalog-page" data-value="-1" ${catalogPage === 0 ? "disabled" : ""}>Previous</button><button data-action="catalog-page" data-value="1" ${catalogPage >= pages - 1 ? "disabled" : ""}>Next</button></div>`;
 }
+const resources = `<details class="guide-section"><summary>Optional practice resources</summary><p>For more practice, try <a href="https://cses.fi/problemset/" target="_blank" rel="noopener noreferrer">CSES Problem Set ↗</a> or study <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/" target="_blank" rel="noopener noreferrer">MIT’s Introduction to Algorithms ↗</a>. These independent sites have their own terms.</p></details>`;
 function catalogView() {
   const topics = [
     ...new Set(catalog.flatMap((q) => q.tags.split(",").map((t) => t.trim()))),
   ].sort();
-  return `<div class="page-heading"><div><div class="eyebrow">RESEARCHED INTERVIEW COLLECTION</div><h1>${catalog.length} problems. Learn the patterns.</h1><p class="muted">Original study guides, complete Java solutions, and focused recall cards.</p></div><button data-action="leetcode">Import LeetCode solves</button></div><div class="catalog-intro"><p>Start with Easy foundations, build breadth with Medium problems, then use Hard problems for stretch practice. Add only what you want to study; new cards are limited to ${data.settings?.newCardsPerDay ?? 10} per day.</p><details><summary>How this collection was selected</summary><p>Topic coverage informed by LeetCode’s <a href="https://leetcode.com/studyplan/top-interview-150/" target="_blank" rel="noopener">Top Interview 150</a>, <a href="https://leetcode.com/studyplan/leetcode-75/" target="_blank" rel="noopener">LeetCode 75</a>, and the <a href="https://www.techinterviewhandbook.org/algorithms/study-cheatsheet/" target="_blank" rel="noopener">Tech Interview Handbook</a>. This is our curated collection, not an official frequency ranking. Each guide links to its original problem. Solve it yourself before using the explanation and cards.</p></details></div><div class="filters"><label class="search-label">Search collection<input type="search" id="catalog-search" value="${esc(catalogSearch)}" placeholder="Title, pattern, or problem number"></label><label>Difficulty<select id="catalog-difficulty" aria-label="Catalog difficulty"><option value="">All difficulties</option>${options(["Easy", "Medium", "Hard"], catalogDifficulty)}</select></label><label>Topic<select id="catalog-topic" aria-label="Catalog topic"><option value="">All topics</option>${options(topics, catalogTopic)}</select></label></div><div id="catalog-results">${catalogResults()}</div>`;
+  return `<div class="page-heading"><div><div class="eyebrow">RECALLCODE CURRICULUM</div><h1>${catalog.length} problems. Learn the patterns.</h1><p class="muted">Interview study guides, complete Java solutions, and focused recall cards.</p></div><button data-action="imported">Import solved problems</button></div><div class="catalog-intro"><p>Start with Easy foundations, build breadth with Medium problems, then use Hard problems for stretch practice. Add only what you want to study; new cards are limited to ${data.settings?.newCardsPerDay ?? 10} per day.</p><details><summary>About this curriculum</summary><p>Practice 250 exercises organized by algorithm and data structure. Each has a RecallCode ID, interview brief, worked examples and recall prompts. Difficulty is a study guide, not a ranking of interview frequency.</p></details>${resources}</div><div class="filters"><label class="search-label">Search collection<input type="search" id="catalog-search" value="${esc(catalogSearch)}" placeholder="Title, pattern or RC-001"></label><label>Difficulty<select id="catalog-difficulty" aria-label="Catalog difficulty"><option value="">All difficulties</option>${options(["Easy", "Medium", "Hard"], catalogDifficulty)}</select></label><label>Topic<select id="catalog-topic" aria-label="Catalog topic"><option value="">All topics</option>${options(topics, catalogTopic)}</select></label></div><div id="catalog-results">${catalogResults()}</div>`;
 }
 function previewCatalog(catalogId) {
   const q = catalogById.get(catalogId);
   if (!q) return;
   openModal(
-    `${q.number}. ${esc(q.title)}`,
-    `<span class="badge">${esc(q.difficulty)}</span> <span class="small muted">${esc(q.tags)}</span><h3>Understand the task</h3>${renderBrief(q, esc)}<details class="guide-section"><summary>Worked example</summary><div class="prose">${esc(q.examples)}</div></details><details class="guide-section"><summary>Reveal approach & reasoning</summary>${renderLesson(q)}</details><details class="guide-section"><summary>Reveal full Java solution</summary><pre class="code"><code>${esc(q.code)}</code></pre></details><details class="guide-section"><summary>${q.cards.length} recall prompts</summary><ol>${q.cards.map((c) => `<li class="prose">${esc(practiceCard(c, q).front)}</li>`).join("")}</ol></details><p class="small"><a href="https://leetcode.com/problems/${q.slug}/" target="_blank" rel="noopener">Open original problem ↗</a></p>`,
+    `${q.id.toUpperCase()} · ${esc(q.title)}`,
+    `<span class="badge">${esc(q.difficulty)}</span> <span class="small muted">${esc(q.tags)}</span><h3>Understand the task</h3>${renderBrief(q, esc)}<details class="guide-section"><summary>Worked example</summary><div class="prose">${esc(q.examples)}</div></details><details class="guide-section"><summary>Reveal approach & reasoning</summary>${renderLesson(q)}</details><details class="guide-section"><summary>Reveal full Java solution</summary><pre class="code"><code>${esc(q.code)}</code></pre></details><details class="guide-section"><summary>${q.cards.length} recall prompts</summary><ol>${q.cards.map((c) => `<li class="prose">${esc(practiceCard(c, q).front)}</li>`).join("")}</ol></details>${resources}`,
     () => {
       const existing = enrolledQuestion(data, q);
       if (existing) {
@@ -752,10 +747,10 @@ function interviewAction(name, value, targetId) {
     const mock = value === "mock";
     if (name === "random-round") {
       const level = app.querySelector("#round-level").value;
-      const imported = app.querySelector("#round-source")?.value === "leetcode";
+      const imported = app.querySelector("#round-source")?.value === "imported";
       const pool = catalog.filter(
         (q) =>
-          (!imported || data.leetcode?.includes(q.id)) &&
+          (!imported || data.imported?.includes(q.id)) &&
           (level === "Mixed" || q.difficulty === level),
       );
       if (!pool.length)
@@ -886,7 +881,7 @@ function render() {
           data.attempts?.length)) ||
       (screen === "interviews" && data.attempts?.length) ||
       (screen === "review" && !activeCard() && completed));
-  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc, restoreDesign()) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Coding interview prep</span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
+  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc, restoreDesign()) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Independent interview practice</span><span class="legal-links"><a href="/terms" target="_blank" rel="noopener">Terms of Service</a><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
   if (showHabit)
     app.querySelector("main").insertAdjacentHTML("afterbegin", habitPanel(due));
   if (app.querySelector("#design-form"))
@@ -930,7 +925,7 @@ function editQuestion(questionId) {
   };
   openModal(
     questionId ? "Edit question" : "Add question",
-    `<div class="form-grid">${field("Question title", "title", q.title, { required: true, max: 200 })}<label>Difficulty<select name="difficulty">${options(["Easy", "Medium", "Hard"], q.difficulty)}</select></label>${field("Topics / tags", "tags", q.tags, { max: 500 })}${field("Original problem URL (optional)", "url", q.url, { type: "url", max: 2000 })}</div>${field("Problem context · examples & constraints", "context", q.context, { area: true, required: true })}${field("Personal notes", "notes", q.notes, { area: true })}${field("Solution explanation", "solution", q.solution, { area: true })}${field("Code language", "language", q.language, { max: 30 })}${field("Full solution code", "code", q.code, { area: true })}`,
+    `<div class="form-grid">${field("Question title", "title", q.title, { required: true, max: 200 })}<label>Difficulty<select name="difficulty">${options(["Easy", "Medium", "Hard"], q.difficulty)}</select></label>${field("Topics / tags", "tags", q.tags, { max: 500 })}${field("Personal reference URL (optional)", "url", q.url, { type: "url", max: 2000 })}</div>${field("Problem context · examples & constraints", "context", q.context, { area: true, required: true })}${field("Personal notes", "notes", q.notes, { area: true })}${field("Solution explanation", "solution", q.solution, { area: true })}${field("Code language", "language", q.language, { max: 30 })}${field("Full solution code", "code", q.code, { area: true })}`,
     (form) => {
       const updated = { ...q, ...Object.fromEntries(form.entries()) };
       for (const k of Object.keys(updated))
@@ -1081,7 +1076,7 @@ async function action(name, value, targetId) {
   }
   if (round || ["plan", "start-round", "random-round", "quiz"].includes(name))
     return interviewAction(name, value, targetId);
-  if (name === "leetcode")
+  if (name === "imported")
     return openSolvedImport({
       openModal,
       modal,
@@ -1097,7 +1092,7 @@ async function action(name, value, targetId) {
         catalogTopic = "";
         render();
         if (fromInterviews)
-          app.querySelector("#round-source").value = "leetcode";
+          app.querySelector("#round-source").value = "imported";
         notify("Imported solved problems. Existing schedules were preserved.");
         return true;
       },
