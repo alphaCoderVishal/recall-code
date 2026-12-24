@@ -1,5 +1,6 @@
 import { companyView, practiceSummary } from "./company-views.js";
 import { storyAction, storyBank } from "./story-views.js";
+import { header, mark, quiz, drillView, topicPreview } from "./launch.js";
 import { designExercise, scoreDesign, saveDesign } from "./design.js";
 import { openSolvedImport } from "./import-solved.js";
 import { starters, runCases, resultsText } from "./runner.js";
@@ -11,7 +12,6 @@ import {
   roundView,
   duration,
   planForm,
-  quiz,
 } from "./prep-views.js";
 import { dateKey, validPlan, readiness, promptFor } from "./prep.js";
 import {
@@ -682,7 +682,7 @@ function render() {
   editor = null;
   if (round) {
     app.innerHTML =
-      '<header class="app-header"><span class="brand"><span class="brand-mark">&lt;/&gt;</span>recall<span>code</span></span></header><main id="main">' +
+      `<header class="app-header"><span class="brand">${mark}</span></header><main id="main">` +
       roundView(round) +
       "</main>";
     if (round.finished == null) {
@@ -693,27 +693,7 @@ function render() {
   }
   refreshQueue();
   const due = dueCards(data).length;
-  app.innerHTML = `<header class="app-header"><a class="brand" href="#" data-action="navigate" data-value="dashboard"><span class="brand-mark">&lt;/&gt;</span>recall<span>code</span></a><nav aria-label="Main navigation">${[
-    ["dashboard", data.plan ? "Dashboard" : "Home"],
-    ["interviews", "Interviews"],
-    ["design", "Design"],
-    ["behavior", "Behavioral"],
-    ["tracks", "Tracks"],
-    ["catalog", "Explore 250"],
-    ["review", "Daily review"],
-    ["progress", "Progress"],
-  ]
-    .map(
-      ([key, label]) =>
-        `<button class="nav-button ${screen === key ? "active" : ""}" data-action="navigate" data-value="${key}" ${screen === key ? 'aria-current="page"' : ""}>${label}${key === "review" ? `<span class="nav-count">${due}</span>` : ""}</button>`,
-    )
-    .join("")}<details class="tools"><summary>More</summary><div>
-    <button data-action="leetcode">Import LeetCode</button>
-    <button data-action="navigate" data-value="library">Questions</button>
-    <button data-action="navigate" data-value="studio">Card studio</button>
-    <button data-action="navigate" data-value="history">History</button>
-    <button data-action="navigate" data-value="leaderboard">Leaderboard</button>
-    </div></details></nav><button class="quiet account-button" data-action="navigate" data-value="profile" ${screen === "profile" ? 'aria-current="page"' : ""}>${cloudUser ? "Profile" : "Login"}</button><button class="quiet backup-button" data-action="navigate" data-value="settings">Data & backup</button></header><main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>Remember the reasoning.</span><span>${esc(syncLabel())} · ${data.questions.length} questions · ${data.cards.length} cards</span></footer>`;
+  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Coding interview prep</span><span>${esc(syncLabel())} · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
   if (app.querySelector("#design-form"))
     scoreDesign(app.querySelector("#design-form"));
 }
@@ -841,7 +821,55 @@ function rate(rating) {
     render();
   }
 }
+function setMenu(open) {
+  const btn = app.querySelector(".menu-toggle");
+  if (!btn) return;
+  btn.setAttribute("aria-expanded", String(open));
+  app.querySelector("#site-nav").classList.toggle("expanded",open);
+  if(!open) app.querySelector(".tools").open = false;
+  else app.querySelector("#site-nav button").focus();
+}
+document.addEventListener("keydown", e=>{
+ if(e.key!=="Escape" || modal.open) return;
+ const tools=app.querySelector(".tools[open]");
+ if(tools){ tools.open=false; tools.querySelector("summary").focus(); }
+ else if(app.querySelector("#site-nav.expanded")){setMenu(false);app.querySelector(".menu-toggle").focus();}
+});
+document.addEventListener("pointerdown", e=>{
+ if(!e.target.closest("#site-nav,.menu-toggle")) setMenu(false);
+ else if(!e.target.closest(".tools") && app.querySelector(".tools[open]")) app.querySelector(".tools").open=false;
+});
 async function action(name, value, targetId) {
+  if(name==="menu") return setMenu(!app.querySelector("#site-nav.expanded"));
+  if(name==="drill"){
+    const box=app.querySelector(".challenge");
+    box.dataset.index=value;
+    box.innerHTML=drillView(Number(value));
+    box.querySelector("h2").focus({preventScroll:true});
+    return;
+  }
+  if(name==="topic-preview"){
+    const panel=app.querySelector("#topic-preview");
+    panel.innerHTML=topicPreview(Number(value));
+    panel.querySelector("[aria-pressed=true]").focus({preventScroll:true});
+    return;
+  }
+  if(name==="show-lab"){
+    previewCatalog(targetId);
+    const lab=modal.querySelector(".algorithm-lab");
+    if(lab){
+      lab.closest("details").open=true;
+      lab.querySelector("select")?.focus({preventScroll:true});
+      lab.scrollIntoView({block:"center"});
+    }
+    return;
+  }
+  if(name==="open-topic"){
+    catalogSearch=catalogDifficulty="";
+    catalogPage=0;
+    catalogTopic=value;
+    return action("navigate","catalog");
+  }
   if (round || ["plan", "start-round", "random-round", "quiz"].includes(name))
     return interviewAction(name, value, targetId);
   if (name === "leetcode")
@@ -1172,6 +1200,7 @@ app.addEventListener("click", (e) => {
   const b = e.target.closest("[data-action]");
   if (!b) return;
   e.preventDefault();
+  if(b.closest("#site-nav")) setMenu(false);
   action(b.dataset.action, b.dataset.value, b.dataset.id).catch(() =>
     notify("That action could not be completed. Your saved data is unchanged."),
   );

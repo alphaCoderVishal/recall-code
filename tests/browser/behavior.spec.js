@@ -80,6 +80,7 @@ test("mobile resume excerpt opt-in and timed reveal", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 820 });
   await page.clock.install();
   await page.goto("/");
+  await button(page, "Menu").click();
   await button(page, "Behavioral").click();
   await fits(page);
   await button(page, "Use my resume").click();

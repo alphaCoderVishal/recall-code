@@ -1,3 +1,4 @@
+import { landing } from "./launch.js";
 import { editorPanel } from "./runner.js";
 import { interviewPanel } from "./interviewer.js";
 import {
@@ -47,56 +48,6 @@ export function planForm(p) {
   <label>Daily coding time<select name="minutes">${choose(budgets, p?.minutes ?? 45, " minutes")}</select></label></div>
   <p class="muted small">Your role guides topic selection. Your experience sets the starting difficulty. In the final ten days, the plan shifts toward timed mock interviews.</p>`;
 }
-export function landing() {
-  return `<div class="prep landing"><section class="intro">
-  <div><div class="eyebrow kicker">SDE INTERVIEW PREP</div>
-  <h1>Stop forgetting the problems <em>you solve.</em></h1>
-  <p>Practice coding interviews against the clock. RecallCode brings back the problems you missed and tracks what you can solve on your own.</p>
-  <div class="actions"><button class="primary" data-action="plan">Build my plan <span aria-hidden="true">→</span></button>${start(catalogById.get("lc-121"), 5, "Try a 5-minute interview", "")}</div>
-  <small>Start as a guest. No sign-up required.</small></div>
-  <article class="challenge">
-  <div class="split"><span class="eyebrow">QUICK CHALLENGE</span><span class="terminal-dots" aria-hidden="true">● ● ●</span></div>
-  <h2>Can you spot the bug?</h2>
-  <p>Find two distinct indices whose values add up to 6.</p>
-  <div class="array" aria-label="Input array 3, 3, 7, 9">${[3, 3, 7, 9].map((n, i) => `<span>${n}<small>${i}</small></span>`).join("")}</div>
-  <pre><span>01</span>  <b>for</b> i, x in enumerate(nums):
-<span>02</span>    seen[x] = i
-<span>03</span>    <b>if</b> 6 - x in seen:
-<span>04</span>      <b>return</b> [seen[6 - x], i]</pre>
-  <p>Starting with an empty map, what does this return?</p>
-  <div class="answers">${["[0, 1]", "[0, 0]", "[1, 2]"].map((a, i) => `<button data-action="quiz" data-value="${i}">${a}</button>`).join("")}</div>
-  <div class="quiz-note" aria-live="polite"></div></article></section>
-  <section class="benefits">${[
-    [
-      "01",
-      "Plan around your interview",
-      "Pick a role, date and daily time budget. Start each day with a short list.",
-    ],
-    [
-      "02",
-      "Solve without clues",
-      "Write Java, Python or C++ in a timed round. Run test cases and explain your decisions.",
-    ],
-    [
-      "03",
-      "Revisit weak spots",
-      "Retry missed problems tomorrow. Check your recall again after 3, 7, 14 and 30 days.",
-    ],
-  ]
-    .map(
-      ([num, title, copy]) =>
-        `<article><span>${num}</span><h2>${title}</h2><p>${copy}</p></article>`,
-    )
-    .join("")}</section></div>`;
-}
-export function quiz(button) {
-  const box = button.closest(".challenge");
-  for (const b of box.querySelectorAll("button"))
-    b.setAttribute("aria-pressed", String(b === button));
-  box.querySelector(".quiz-note").textContent =
-    (button.dataset.value === "1" ? "Correct! " : "It returns [0, 0]. ") +
-    "The first 3 finds itself. Look up the complement before inserting the current index.";
-}
 const pct = (count, total) =>
   total ? Math.round((count * 100) / total) + "%" : "—";
 export function metrics(stats) {
@@ -144,19 +95,19 @@ export function dashboard(data, due) {
   if (!data.plan) return landing();
   const p = data.plan,
     { days, phase, done, stats, tasks, used, focus, target } = dailyPlan(data);
-  return `<div class="prep"><div class="page-heading"><div><div class="eyebrow kicker">${p.role} · ${p.experience}</div>
+  return `<div class="prep dashboard"><div class="page-heading"><div><div class="eyebrow kicker">${p.role} · ${p.experience}</div>
     <h1>${days < 0 ? "Set your next interview" : days === 0 ? "Interview day" : `${days} day${days === 1 ? "" : "s"} until your interview`}</h1>
     <p class="muted">${shortDate(p.date)} · ${p.minutes} min/day · ${days < 0 ? "Plan ended" : phase}</p></div>${editPlan}</div>
-    ${metrics(stats)}<div class="prep-grid"><div class="stacked"><section class="sheet">
+    <div class="prep-grid"><div class="stacked"><section class="sheet agenda">
     <div class="split"><h2>Today’s coding plan</h2><span class="badge">${Math.min(used, p.minutes)} / ${p.minutes} min</span></div>
-    <p class="muted small">Each completed round counts its full time slot.</p>
+    <progress class="plan-progress" aria-label="Planned minutes completed" max="${p.minutes}" value="${Math.min(used,p.minutes)}"></progress><p class="muted small">Each completed round counts its full time slot.</p>
     ${done.map((a) => `<div class="task done"><div>✓ ${escapeHTML(catalogById.get(a.id).title)}<small>${outcomes[a.outcome]}</small></div><span>${a.minutes} min</span></div>`).join("")}
-    ${tasks.map(({ q, reason, minutes }, i) => `<div class="task"><div><strong>${reason}</strong><small>${q.difficulty} · ${minutes} min</small></div>${start(q, minutes, i ? "Start round" : "Start practice")}</div>`).join("") || `<p>${days < 0 ? "Update your interview date to continue." : used >= p.minutes ? "Daily goal complete. Come back tomorrow for your next round." : "All available problems are scheduled for later review."}</p>`}
+    ${tasks.map(({ q, reason, minutes }, i) => `<div class="task agenda-item"><span class="sequence">${i+done.length+1}</span><div><strong>${reason}</strong><small>${q.difficulty} · ${minutes} min</small></div>${start(q, minutes, i ? "Start round" : "Start practice",i?"":"primary")}</div>`).join("") || `<p>${days < 0 ? "Update your interview date to continue." : used >= p.minutes ? "Daily goal complete. Come back tomorrow for your next round." : "All available problems are scheduled for later review."}</p>`}
     <div class="task"><div>Flashcard warm-up<small>${due} due · Optional, outside coding time</small></div>${navigate("review", "Review cards")}</div>
-    </section><section class="sheet"><h2>Your preparation path</h2><p>${focus.slice(0, 4).join(" · ")}</p>
+    </section>${stats.total ? topicPanel(stats):""}</div><div class="stacked"><section class="sheet path"><h2>Your preparation path</h2><p>${focus.slice(0, 4).join(" · ")}</p>
     <p class="muted small">Aim for ${target} problems. Weak topics and due retries take priority.</p>
     ${["Pattern practice", "Mock interviews", "Final review"].map((label, i) => `<div class="task ${phase === label && days >= 0 ? "current" : ""}"><strong>${label}</strong><small>${["11+ days left", "4–10 days left", "Last 3 days"][i]}</small></div>`).join("")}</section></div>
-    <div class="stacked">${topicPanel(stats)}${revisionPanel(stats)}</div></div>
+    ${stats.total?revisionPanel(stats):""}</div></div>${stats.total?metrics(stats):'<p class="first-practice">After your first round, you’ll see your results and next review date here.</p>'}
     <p class="muted small">Readiness is based on self-assessed timed rounds. View Progress for details.</p></div>`;
 }
 

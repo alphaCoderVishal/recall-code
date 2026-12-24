@@ -111,6 +111,7 @@ test("mobile interview setup, discard and flashcards without spoilers", async ({
     path: "test-results/landing-mobile.png",
     fullPage: true,
   });
+  await button(page, "Menu").click();
   await button(page, "Interviews").click();
   await page.getByLabel("Difficulty").selectOption("Hard");
   await fits(page);
@@ -124,6 +125,7 @@ test("mobile interview setup, discard and flashcards without spoilers", async ({
   await button(page, "End early").click();
   await button(page, "Discard").click();
   expect((await data(page)).attempts).toBeUndefined();
+  await button(page, "Menu").click();
   await page.getByRole("button", { name: /Daily review/ }).click();
   await expect(page.locator("aside")).not.toContainText(
     /hash map|solution|full code/i,
