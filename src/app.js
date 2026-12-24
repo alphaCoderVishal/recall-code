@@ -978,8 +978,11 @@ function syncRoute(replace = false) {
 let paint = 0;
 function render() {
   const ticket = ++paint;
+  // Load the local retrieval corpus before the first reply can be sent.
   const ids = round
-    ? [round.id]
+    ? round.mock
+      ? catalog.map((q) => q.id)
+      : [round.id]
     : ["review", "studio", "history"].includes(screen)
       ? data.questions.map((q) => q.catalogId)
       : [];
@@ -1217,11 +1220,6 @@ async function action(name, value, targetId) {
     const ticket = paint;
     await prepare([targetId]);
     if (ticket !== paint) return;
-  }
-  if (name === "reply" || name === "device-review") {
-    const current = round;
-    await prepare();
-    if (round !== current) return;
   }
   if (["login", "email-login"].includes(name)) await connectCloud();
   if (name === "reminder-settings") {
