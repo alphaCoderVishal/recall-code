@@ -1,1 +1,33 @@
-{"id":"/","name":"RecallCode","short_name":"RecallCode","start_url":"/","scope":"/","display":"standalone","background_color":"#f7f9fa","theme_color":"#08765a","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "id": "/",
+  "name": "RecallCode",
+  "short_name": "RecallCode",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f9fa",
+  "theme_color": "#08765a",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "description": "Practice coding interviews, review flashcards and solve quick quizzes.",
+  "shortcuts": [
+    {
+      "name": "Daily review",
+      "url": "/#/review"
+    },
+    {
+      "name": "Quick quiz",
+      "url": "/#/quiz"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ const screens = new Set([
   "behavior",
   "tracks",
   "review",
+  "quiz",
   "progress",
   "library",
   "studio",

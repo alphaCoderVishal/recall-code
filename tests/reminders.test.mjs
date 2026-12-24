@@ -225,3 +225,27 @@ test("sound defaults are quiet and disabled playback does not construct audio", 
   assert.match(feedbackMessage("Again"), /another try/);
   assert.match(feedbackMessage("Good"), /Nice recall/);
 });
+
+test("daily notifications open review without replacing other practice sessions", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const scope = "https://recall-code.pages.dev/";
+  const review = scope + "#/review";
+  let click, pending, opened, focused = false;
+  const tabs = [{ url: scope + "#/design" }];
+  const self = {
+    registration: { scope },
+    addEventListener(name, listener) { if (name === "notificationclick") click = listener; },
+    clients: { matchAll: async () => tabs, openWindow: async url => { opened = url; } },
+  };
+  runInNewContext(readFileSync("sw.js", "utf8"), { self, URL });
+  const event = { notification: {close() {}}, waitUntil(p) { pending = p; } };
+  click(event);
+  await pending;
+  assert.equal(opened, review);
+  opened = null;
+  tabs.push({url: review, focus() { focused = true; }});
+  click(event);
+  await pending;
+  assert.equal(focused, true);
+  assert.equal(opened, null);
+});

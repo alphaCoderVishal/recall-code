@@ -49,6 +49,7 @@ export function header(screen, hasPlan, loggedIn, due) {
   <details class="tools"><summary>More</summary><div>
     <button data-action="imported">Import solved problems</button>
     ${[
+      ["quiz", "Quick quiz"],
       ["library", "Questions"],
       ["studio", "Card studio"],
       ["history", "History"],
@@ -155,7 +156,8 @@ export function quiz(button) {
   box.querySelector(`[data-line="${d.line}"]`).classList.add("key-line");
   box.querySelector(".quiz-note").innerHTML =
     `<strong>${correct ? "Correct!" : `It prints ${d.answers[d.correct]}.`}</strong> ${d.why}
-    <button data-action="preview-catalog" data-id="${d.id}">See the solution ${icon("arrow")}</button>`;
+    <button data-action="preview-catalog" data-id="${d.id}">See the solution ${icon("arrow")}</button>
+    <button class="continue-quiz" data-action="drill" data-value="${(Number(box.dataset.index) + 1) % drills.length}">Continue quiz</button>`;
 }
 
 const guides = catalog.filter((q) => labs[q.id]).length;

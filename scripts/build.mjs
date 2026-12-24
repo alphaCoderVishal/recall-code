@@ -118,3 +118,17 @@ await writeFile(
 console.log(
   `Built ${questions.length} catalog questions. Cloud login: ${url ? "configured" : "not configured (local mode)"}.`,
 );
+
+import { createHash } from "node:crypto";
+const paths = [
+  "/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/favicon.svg",
+  ...["theme.js","inter.woff2","styles.css","prep.css","diagram.css","practice.css","launch.css","theme.css"].map(file => "/src/" + file),
+  ...Object.keys(metafile.outputs)
+    .filter(file => initial.has(file) || file.includes("/question-group-"))
+    .map(file => file.slice("dist".length)),
+];
+const digest = createHash("sha256").update(JSON.stringify(paths));
+for (const path of paths)
+  digest.update(await readFile(path === "/" ? "dist/index.html" : "dist" + path));
+const shell = { name: "recall-shell-" + digest.digest("hex").slice(0,20), paths };
+await writeFile("dist/sw.js", "self.RECALL_SHELL=" + JSON.stringify(shell) + ";\n" + await readFile("sw.js","utf8"));

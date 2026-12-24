@@ -1370,3 +1370,42 @@ main:has(.landing) .habit {
 .founder-invite .text-link { min-height: 36px; padding: 0; }
 
 .policy > img { display: block; width: 100%; height: auto; border-radius: 16px; }
+
+.mobile-practice { display: none; }
+.solo-quiz { max-width: 620px; margin: auto; }
+.solo-quiz .challenge { margin: 16px 0; border: 1px solid var(--line); border-radius: 16px; padding: 16px; min-width: 0; }
+#install-help summary { font-size: 17px; font-weight: 700; padding: 12px 0; }
+@media (max-width: 760px) {
+  .mobile-practice {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px;
+    margin: 16px 0;
+  }
+  .mobile-practice button, .challenge button, .review button, #install-now, .settings-panel button {
+    min-height: 46px;
+    touch-action: manipulation;
+  }
+  .mobile-practice button { font-size: 14px; padding: 8px; }
+  .challenge .cycle button { min-width: 44px; min-height: 44px; }
+  .challenge .answers { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .challenge .answers button { justify-content: flex-start; font-size: 16px; }
+  .challenge .snippet pre { max-width: 100%; overflow-x: auto; }
+  .challenge .quiz-note button { display: flex; width: 100%; justify-content: center; }
+  .review .flash { min-height: 0; padding: 18px; }
+  .review .question-label { margin-top: 16px; overflow-wrap: anywhere; }
+  .review .prompt { font-size: 21px; margin-bottom: 10px; }
+  .review .recall-space { padding: 10px 0; }
+  .review .flash-footer { display: grid; gap: 8px; padding-top: 12px; }
+  .review .flash-footer button { width: 100%; }
+  .review .keyboard-tip, .review .ratings kbd { display: none; }
+  .review .ratings { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .review .ratings button { font-size: 16px; min-height: 64px; }
+  .review .answer { padding: 14px; }
+  .settings-panel input { font-size: 16px; min-width: 0; }
+  footer { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+}
+@media (display-mode: standalone) {
+  .mobile-practice [data-action="install-help"] { display: none; }
+  .mobile-practice [data-action="reminder-settings"] { grid-column: 1/-1; }
+}

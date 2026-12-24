@@ -116,3 +116,9 @@ The server stores a push subscription and local reminder time/timezone under a h
 Backend configuration: `worker/wrangler.toml`, schema: `worker/schema.sql`. Deploy using `wrangler deploy --config worker/wrangler.toml`. `VAPID_PRIVATE_KEY` is a Cloudflare secret; do not rotate it casually because existing subscriptions use its public key. `scripts/setup-push-keys.mjs` refuses to replace existing keys. Frontend `REMINDERS_URL` is a public Worker origin. Scheduled Worker changes and static Pages changes are separate deployments.
 
 References: [MDN Push API](https://developer.mozilla.org/en-US/docs/Web/API/Push_API), [MDN notifications](https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API/Using_the_Notifications_API), [WebCrypto Web Push](https://github.com/block65/webcrypto-web-push), [Cloudflare free-plan limits](https://developers.cloudflare.com/workers/platform/limits/).
+
+### Mobile practice
+
+On a phone, open **Install app** on the dashboard or **Install RecallCode** in Data & backup. On iOS use Safari → Share → Add to Home Screen. Launch from the Home Screen before enabling daily notifications. Choose **Daily reminder** to set a local time. Notification clicks open daily review.
+
+After the service worker finishes installing online, the public app shell, quiz and question material are available offline. The worker excludes API calls, account data and URLs with query strings. Guest progress stays in browser storage. Use a connection for account sync, code execution and reminder delivery. Run the production build to generate the offline asset list.
