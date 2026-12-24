@@ -15,6 +15,9 @@ test("traffic counts browsers, repeat visits and views without granting access t
     await db.exec(
       await readFile("supabase/migrations/202612240004_traffic.sql", "utf8"),
     );
+    await db.exec(`alter table auth.users add created_at timestamptz default now()-interval '2 days',
+      add deleted_at timestamptz, add email_confirmed_at timestamptz default now(), add is_anonymous boolean default false;`);
+    await db.exec(await readFile("supabase/migrations/202612250001_attribution.sql","utf8"));
     await db.exec(`insert into public.traffic_admins values ('${owner}');
     insert into public.traffic_views values ((now() at time zone 'UTC')::date-30,gen_random_uuid(),gen_random_uuid(),'progress',true,1);
     set role anon`);
@@ -64,6 +67,18 @@ test("traffic counts browsers, repeat visits and views without granting access t
     assert.equal(data.pages.length, 2);
     assert.ok(!JSON.stringify(data).includes(owner));
     await db.exec("reset role");
+    await db.exec(`set role anon;select public.record_landing('${owner}','${owner}','dashboard',true,'youtube'); reset role;
+      update auth.users set created_at=clock_timestamp() where id='${member}';set role authenticated;`);
+    const assign=()=>db.query("select public.attribute_signup($1,$2)",[owner,owner]);
+    await assign();
+    await db.exec(`select set_config('request.jwt.claim.sub','${member}',false)`);
+    await assign(); await assign();
+    await assert.rejects(db.query("select * from public.signup_sources"),/permission denied/);
+    await db.exec(`select set_config('request.jwt.claim.sub','${owner}',false)`);
+    const channels=(await read()).sources;
+    assert.deepEqual(channels.find(c=>c.source==="youtube"),{source:"youtube",browsers:1,visits:1,signups:1});
+    assert.equal(channels.find(c=>c.source==="unknown").signups,1);
+    await db.exec("reset role");
     assert.equal(
       (await db.query("select * from public.traffic_views")).rows.length,
       3,
@@ -98,7 +113,7 @@ test("traffic collection respects browser choices and filters repeated screen re
       removeItem: (k) => storage.delete(k),
     },
     document: { querySelector: () => checkbox },
-    location: { pathname: "/", search: "?q=private" },
+    location: { pathname: "/", search: "?utm_source=youtube&q=private" },
     navigator: {},
     innerWidth: 380,
     URL,
@@ -111,6 +126,7 @@ test("traffic collection respects browser choices and filters repeated screen re
   track("dashboard");
   track("dashboard");
   track("review");
+  assert.equal(events[0].p_source,"youtube");
   assert.equal(events.length, 2);
   assert.equal(events[0].p_visit, events[1].p_visit);
   assert.equal(events[0].p_mobile, true);

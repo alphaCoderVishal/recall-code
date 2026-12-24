@@ -3,29 +3,62 @@ const key = typeof __SUPABASE_KEY__ === "undefined" ? "" : __SUPABASE_KEY__;
 const storageKey = "recallcode.traffic.v1";
 const preference = "recallcode.skipTraffic";
 let lastPage;
+const sources = {
+  youtube: ["youtube.com","youtu.be"],
+  instagram: ["instagram.com"],
+  x: ["x.com","twitter.com","t.co"],
+  reddit: ["reddit.com","redd.it"],
+  upwork: ["upwork.com"],
+};
+function landing() {
+  const tag = new URL(location.search || "/", "https://recall-code.pages.dev").searchParams.get("utm_source")?.toLowerCase();
+  if (Object.hasOwn(sources,tag)) return tag;
+  if (document.referrer) {
+    try {
+      const host = new URL(document.referrer).hostname;
+      return Object.keys(sources).find(k=>sources[k].some(d=>host===d || host.endsWith("."+d)));
+    } catch { return; }
+  }
+}
+const entry = landing();
+function excluded() {
+  return navigator.doNotTrack === "1" || navigator.globalPrivacyControl || navigator.webdriver || localStorage.getItem(preference);
+}
+export async function attributeSignup(client) {
+  try {
+    if (excluded()) return;
+    const state = JSON.parse(localStorage.getItem(storageKey) || "null");
+    if (!state?.visit || Date.now() >= state.expires || Date.now()-state.at >= 1800000) return;
+    await client.rpc("attribute_signup",{p_browser:state.browser,p_visit:state.visit});
+  } catch { /* Analytics never block sign-in. */ }
+}
+function beacon() {
+  if (location.hostname !== "recall-code.pages.dev" || /[?&](code|error)=|access_token=/.test(location.search+location.hash)) return;
+  const script = document.createElement("script");
+  script.type = "module";
+  script.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  script.dataset.cfBeacon = JSON.stringify({token:"49d57a26ab1949b194b0a54ab3b3583f",spa:false});
+  document.head.append(script);
+}
 
 export function trackPage(page) {
-  if (
-    !origin ||
-    !key ||
-    navigator.doNotTrack === "1" ||
-    navigator.globalPrivacyControl ||
-    navigator.webdriver
-  )
-    return;
+  if (!origin || !key) return;
   try {
-    if (localStorage.getItem(preference)) return;
+    if (excluded()) return;
     const now = Date.now();
     let state = JSON.parse(localStorage.getItem(storageKey) || "null");
     if (!state || now >= state.expires)
       state = { browser: crypto.randomUUID(), expires: now + 30 * 86400000 };
-    if (!state.visit || now - state.at >= 1800000)
+    if (!state.visit || !state.source || now - state.at >= 1800000 || (!lastPage && entry && entry !== state.source)) {
       state.visit = crypto.randomUUID();
+      state.source = !lastPage && entry || "direct";
+    }
     else if (page === lastPage) return;
     state.at = now;
+    const first = !lastPage;
     lastPage = page;
     localStorage.setItem(storageKey, JSON.stringify(state));
-    void fetch(new URL("/rest/v1/rpc/record_view", origin), {
+    void fetch(new URL("/rest/v1/rpc/record_landing", origin), {
       method: "POST",
       headers: { apikey: key, "Content-Type": "application/json" },
       credentials: "omit",
@@ -35,9 +68,11 @@ export function trackPage(page) {
         p_browser: state.browser,
         p_visit: state.visit,
         p_page: page,
+        p_source: state.source,
         p_mobile: innerWidth <= 760,
       }),
     }).catch(() => {});
+    if (first) beacon();
   } catch {
     // Blocked storage or unavailable metrics must never interrupt practice.
   }

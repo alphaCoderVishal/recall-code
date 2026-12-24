@@ -29,6 +29,9 @@ function draw(data) {
   ];
   const peak = Math.max(1, ...data.daily.map((d) => d.visitors));
   report.innerHTML = `<div class="metrics">${cards.map(([name, value]) => `<article>${name}<strong>${value}</strong></article>`).join("")}</div>
+    <section style="overflow:auto"><h2>Acquisition by platform</h2>
+    <table><thead><tr><th>Source</th><th>Browsers</th><th>Visits</th><th>Signups</th><th>Share</th></tr></thead><tbody id="sources"></tbody></table>
+    <p class="muted">Signups count confirmed accounts created in this UTC period. A tagged or recognized referral starts a new visit when the platform changes. Signups are credited to the active visit. Unmatched signups and older traffic appear under Unknown.</p></section>
     <div class="breakdown"><section><h2>Daily browsers</h2>
     <div class="bars">${data.daily.map((d) => `<div><span>${format(d.visitors)}</span><i style="height:${(100 * d.visitors) / peak}%"></i></div>`).join("")}</div>
     <div class="range"></div>
@@ -38,6 +41,16 @@ function draw(data) {
   function row(id, values) {
     const tr = report.querySelector(id).insertRow();
     for (const value of values) tr.insertCell().textContent = value;
+  }
+  const names = {youtube:"YouTube",instagram:"Instagram",x:"X",reddit:"Reddit",upwork:"Upwork",direct:"Direct / other",unknown:"Unknown"};
+  for (const s of data.sources || []) {
+    row("#sources",[names[s.source], format(s.browsers), format(s.visits),format(s.signups),""]);
+    if (["direct","unknown"].includes(s.source)) continue;
+    const link=document.createElement("a");
+    link.href="https://recall-code.pages.dev/?utm_source="+s.source;
+    link.textContent="Link";
+    link.title="Copy link address for "+names[s.source];
+    report.querySelector("#sources").rows[data.sources.indexOf(s)].cells[4].append(link);
   }
   for (const d of data.daily)
     row("#days", [d.day, format(d.visitors), format(d.views)]);

@@ -1,3 +1,4 @@
+import { attributeSignup } from "./traffic.js";
 import { SyncStore } from "./sync-store.js";
 import { validateData } from "./model.js";
 import { oauthOptions } from "./auth-options.js";
@@ -66,6 +67,8 @@ export async function createCloud({ onData, onStatus, onUser, pack, unpack }) {
     currentId = session?.user.id ?? null;
     queueMicrotask(() => {
       onUser(session?.user ?? null);
+      if (session?.user && Date.now()-Date.parse(session.user.created_at)<86400000)
+        setTimeout(()=>void attributeSignup(client),0);
       if (session?.user)
         void store
           .connect(session.user.id, {
