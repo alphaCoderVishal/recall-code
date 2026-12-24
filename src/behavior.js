@@ -2,55 +2,59 @@ export const topics = {
   ownership: {
     name: "Ownership",
     question:
-      "Tell me about a problem you took on before anyone assigned it to you.",
+      "Tell me about a problem you took on before anyone assigned it to you. What made it worth doing, what did you personally change and what happened?",
     project: "What did you take responsibility for, and why did you step in?",
     probe: "What would have happened if you had left it alone?",
   },
   impact: {
     name: "Customer impact",
-    question: "When did evidence from users change what you built?",
+    question:
+      "Describe a decision you changed after hearing from users. What evidence challenged the original plan, and how did you check the result?",
     project:
       "Which user problem drove this work, and how did you learn about it?",
-    probe: "How did you check that the change helped the people affected?",
+    probe: "What did you do when different users wanted different things?",
   },
   conflict: {
     name: "Disagreement",
     question:
-      "Describe a technical decision where you and a teammate disagreed.",
+      "Tell me about a technical decision where you and a teammate disagreed. What did each of you propose, how was the decision made and how did it turn out?",
     project:
       "Where did opinions differ on this project, and how did you reach a decision?",
     probe: "What was the strongest argument for the other option?",
   },
   failure: {
     name: "Learning from failure",
-    question: "Tell me about a mistake you made that affected a release.",
+    question:
+      "Tell me about a mistake you made that affected a release. Who was affected, how did you respond and what did you change afterwards?",
     project: "What went wrong, and what did you do to help the team recover?",
     probe: "What safeguard did you introduce and how did you test it?",
   },
   ambiguity: {
     name: "Adaptability",
     question:
-      "Walk me through a time requirements shifted midway through a project.",
+      "Walk me through a project that changed direction midway. Which commitments did you revisit, how did you explain your decision and what shipped?",
     project: "What changed during this work, and how did you adjust the plan?",
     probe: "What did you decide to drop and who needed to agree?",
   },
   teamwork: {
     name: "Collaboration",
     question:
-      "How did you help a team deliver work that crossed team boundaries?",
+      "Describe a project that depended on another team. Where did coordination break down, what did you do and how did that affect delivery?",
     project:
       "Who else had to be involved, and how did you coordinate the work?",
     probe: "Which dependency was hardest to manage and why?",
   },
   mentoring: {
     name: "Mentoring",
-    question: "Tell me about a time you helped another engineer grow.",
+    question:
+      "Tell me about a time you helped another engineer develop a skill. How did you decide what support to give, and what could they do on their own afterwards?",
     project: "How did you identify a skill gap and help someone close it?",
-    probe: "What could they do independently afterwards?",
+    probe: "What feedback led you to adjust how you coached them?",
   },
   tradeoff: {
     name: "Engineering judgment",
-    question: "Describe a time you traded one engineering goal for another.",
+    question:
+      "Describe a decision where improving one engineering goal meant compromising another. What options did you compare, which did you choose and how did you assess the outcome?",
     project:
       "Which alternatives did you consider for this project, and why did you choose this approach?",
     probe: "What signal would have made you reverse that decision?",

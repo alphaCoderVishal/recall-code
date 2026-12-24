@@ -1,6 +1,13 @@
+import { briefFor, promptFor } from "../src/briefs.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { catalog, packData, unpackData } from "../src/catalog.js";
+import {
+  practiceCard,
+  catalog,
+  enrollQuestion,
+  packData,
+  unpackData,
+} from "../src/catalog.js";
 import { validateData } from "../src/model.js";
 import {
   casesFor,
@@ -18,12 +25,64 @@ const empty = { version: 1, questions: [], cards: [], history: [] };
 test("all problems include editable standalone examples without mutating the source", () => {
   for (const q of catalog) {
     const tests = casesFor(q.id);
+    const brief = briefFor(q);
+    assert.ok(brief.task.length >= 30 && brief.output.length >= 10, q.title);
+    assert.ok(
+      brief.input.length && brief.input.every((field) => field.trim()),
+      q.title,
+    );
+    assert.match(brief.limits, /\d/, q.title);
+    assert.ok(brief.why.length > 20, q.title);
+    assert.equal(tests.length, 2, q.title);
+    assert.notEqual(tests[0].input, tests[1].input, q.title);
+    const prompt = promptFor(q);
+    assert.ok(
+      prompt.includes(brief.why) && prompt.includes(brief.limits),
+      q.title,
+    );
+    for (const [i, sample] of tests.entries()) {
+      assert.deepEqual(
+        [sample.input, sample.expected],
+        brief.examples[i],
+        q.title,
+      );
+      assert.ok(
+        prompt.includes(sample.input) && prompt.includes(sample.expected),
+        q.title,
+      );
+    }
+    assert.doesNotMatch(
+      prompt,
+      /This solution|the shown|the supplied routine|on LeetCode|the standalone class/i,
+      q.title,
+    );
     assert.ok(
       tests.length && tests.every((t) => t.input && t.expected),
       q.title,
     );
     tests[0].input = "changed";
     assert.notEqual(casesFor(q.id)[0].input, "changed");
+  }
+});
+test("review cards use concrete cases and preserve custom wording, IDs and due dates", () => {
+  for (const q of catalog) {
+    const enrolled = enrollQuestion(empty, q.id, 5);
+    const card = enrolled.cards.find((c) => c.type === "Edge case");
+    const [input, expected] = briefFor(q).examples[1];
+    const shown = practiceCard(card);
+    assert.ok(shown.front.endsWith(input), q.title);
+    assert.ok(shown.back.includes(expected), q.title);
+    assert.equal(shown.due, card.due);
+    assert.equal(shown.id, card.id);
+    assert.deepEqual(practiceCard({ ...card, front: "My own prompt" }), {
+      ...card,
+      front: "My own prompt",
+    });
+    assert.deepEqual(practiceCard({ ...card, back: "My own explanation" }), {
+      ...card,
+      back: "My own explanation",
+    });
+    assert.equal(card.front, q.cards.find((c) => c.type === "Edge case").front);
   }
 });
 test("compiler selection, exact output, empty expectations and diagnostics", async () => {

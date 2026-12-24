@@ -1,3 +1,4 @@
+import { renderBrief } from "./briefs.js";
 import { editorPanel } from "./runner.js";
 import { interviewPanel } from "./interviewer.js";
 import {
@@ -7,7 +8,6 @@ import {
   dateKey,
   dailyPlan,
   readiness,
-  promptFor,
   outcomes,
 } from "./prep.js";
 import { catalogById } from "./catalog.js";
@@ -196,14 +196,14 @@ export function roundView(r) {
   const finished = r.finished != null;
   return `<div class="prep"><div class="page-heading"><div><div class="eyebrow kicker">${finished ? "ROUND REVIEW" : "TIMED INTERVIEW"} · ${q.difficulty}</div><h1>${finished ? escapeHTML(q.title) : "Coding challenge"}</h1></div>
     ${finished ? `<span class="badge">${r.timeout ? "Time expired" : duration(r.seconds) + " elapsed"}</span>` : `<div class="actions"><span role="timer" class="clock">${duration(Math.max(0, Math.ceil((r.end - Date.now()) / 1000)))}</span><button data-action="leave-round">End early</button></div>`}</div>
-    <div class="prep-grid solving"><div class="stacked"><section class="sheet"><h2>Problem</h2><p>${escapeHTML(promptFor(q))}</p>
+    <div class="prep-grid solving"><div class="stacked"><section class="sheet"><h2>Problem</h2>${renderBrief(q, escapeHTML)}
     ${
       finished
         ? `<h3>Worked example</h3><p>${escapeHTML(q.examples)}</p><h3>Approach</h3><p>${escapeHTML(q.solution)}</p>
       <p><strong>Time</strong> ${escapeHTML(q.timeComplexity)} · <strong>Space</strong> ${escapeHTML(q.spaceComplexity)}</p><h3>Common mistake</h3><p>${escapeHTML(q.pitfall)}</p>
-      <details><summary>Reference Java solution</summary><pre class="code">${escapeHTML(q.code)}</pre></details>
+      <details><summary>Reference Java solution</summary><p class="small muted">This shows the core method. Your standalone program also needs input parsing and output formatting.</p><pre class="code">${escapeHTML(q.code)}</pre></details>
       <h3>Interview follow-up</h3><p>${escapeHTML(q.followUp)}</p>`
-        : `<h3>Before you finish</h3><ol><li>Explain your approach.</li><li>Write code in your preferred language.</li><li>Trace a test case and check complexity.</li></ol>
+        : `<h3>Before you finish</h3><ol><li>Restate the task and clarify any assumptions.</li><li>Write a standalone program that reads standard input and prints the requested output.</li><li>Test a boundary case and explain time and space costs.</li></ol>
     ${r.hint ? `<p class="hint">Pattern hint · ${escapeHTML(q.tags)}</p>` : '<button data-action="hint">Reveal hint</button><p class="muted small">Using a hint rules out an independent solve.</p>'}`
     }</section>
     ${r.mock ? interviewPanel(r, escapeHTML) : finished ? "" : '<button data-action="enable-mock">Add mock interviewer</button>'}</div>

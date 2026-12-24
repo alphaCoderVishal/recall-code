@@ -6,6 +6,7 @@ export const exercises = [
     title: "Short links",
     brief:
       "Design a link shortener for 10 million new links and 1 billion redirects daily. Creators may expire links.",
+    goal: "Design the create and redirect flows, including custom expiry and revocation. A redirect should normally take under 100 ms. Explain how you would measure that target and what changes during an outage.",
     steps: [
       [
         "Scope & estimates",
@@ -33,6 +34,7 @@ export const exercises = [
     title: "Notification delivery",
     brief:
       "Send email and push notifications for 20 million users. A campaign may enqueue one million messages in a minute.",
+    goal: "Define how a client submits a message and checks its status. Preserve urgent password resets during a campaign, honor opt-outs and explain what a retry means when delivery is uncertain.",
     steps: [
       [
         "Contract & load",
@@ -60,6 +62,7 @@ export const exercises = [
     title: "Ticket reservations",
     brief:
       "A ticket sale opens for 30,000 seats. Up to 100,000 customers may compete for the same section.",
+    goal: "Design a flow from seat selection through payment and confirmation. A seat can be sold once. Specify when holds expire, what the losing buyer sees and how delayed payments are handled.",
     steps: [
       [
         "State & invariants",
@@ -87,6 +90,7 @@ export const exercises = [
     title: "Parking garage",
     brief:
       "Model a garage with multiple entry gates, car and motorcycle spaces and time-based pricing.",
+    goal: "Show the public operations and a vehicle’s journey from entry to paid exit. Allocate a compatible space once, issue a ticket and explain when that space becomes available again.",
     steps: [
       [
         "Objects & contracts",
@@ -114,6 +118,7 @@ export const exercises = [
     title: "LRU cache",
     brief:
       "Build a capacity-bounded key-value cache with constant-time average lookups and updates.",
+    goal: "Sketch the get and put operations. A successful read or write makes a key the most recently used. When adding a new key to a full cache, evict the least recently used key. Explain your behavior for misses.",
     steps: [
       [
         "Public API",
@@ -141,6 +146,7 @@ export const exercises = [
     title: "Elevator controller",
     brief:
       "Design an elevator bank for a 20-floor building. Hall requests include direction. Cabin requests include destination.",
+    goal: "Walk through a hall call from request to pickup, then a cabin request to arrival. Account for duplicate calls, cars moving in opposite directions and a car leaving service.",
     steps: [
       [
         "Responsibilities",
@@ -204,6 +210,7 @@ export function designExercise(data, id, esc) {
   if (!task) return designList(data);
   const saved = data.designs?.find((x) => x.id === id);
   return `<div class="prep exercise"><div class="page-heading"><div><div class="eyebrow kicker">${task.kind}</div><h1>${task.title}</h1><p>${task.brief}</p></div><button data-action="navigate" data-value="design">All exercises</button></div>
+ <section class="sheet"><h2>What to deliver</h2><p>${esc(task.goal)}</p><p class="muted small">State any assumptions. Use the three prompts below to describe your design, justify one trade-off and test a failure case.</p></section>
  <form id="design-form" data-id="${task.id}">${task.steps
    .map(
      (

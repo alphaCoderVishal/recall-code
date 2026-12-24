@@ -1,3 +1,4 @@
+import { renderBrief } from "./briefs.js";
 import { companyView, practiceSummary } from "./company-views.js";
 import { storyAction, storyBank } from "./story-views.js";
 import { designExercise, scoreDesign, saveDesign } from "./design.js";
@@ -13,7 +14,7 @@ import {
   planForm,
   quiz,
 } from "./prep-views.js";
-import { dateKey, validPlan, readiness, promptFor } from "./prep.js";
+import { dateKey, validPlan, readiness } from "./prep.js";
 import {
   startRound,
   finishRound,
@@ -44,6 +45,7 @@ import {
   catalog,
   catalogById,
   catalogQuestion,
+  practiceCard,
   enrolledQuestion,
   enrollQuestion,
   packData,
@@ -177,20 +179,26 @@ function refreshQueue() {
 function contextPanel(question) {
   if (!contextOpen) return "";
   if (!revealed) contextTab = "problem";
+  const entry =
+    catalogById.get(question.catalogId || question.id) ||
+    catalog.find(
+      (q) =>
+        question.url?.replace(/\/$/, "") ===
+        `https://leetcode.com/problems/${q.slug}`,
+    );
   let content = "";
   if (contextTab === "code")
     content = `<div class="code-head"><span>${esc(question.language || "Code")}</span><button data-action="copy-code" class="quiet">Copy code</button></div><pre class="code"><code>${esc(question.code || "No code saved yet. Add a solution in Edit question.")}</code></pre>`;
   else if (contextTab === "solution") {
-    const entry =
-      catalogById.get(question.catalogId || question.id) ||
-      catalog.find(
-        (q) =>
-          question.url?.replace(/\/$/, "") ===
-          `https://leetcode.com/problems/${q.slug}`,
-      );
     content =
       (entry ? renderLesson(entry) : "") +
       `<details class="guide-section" ${entry ? "" : "open"}><summary>Your saved solution & notes</summary><div class="prose">${esc(question.solution || "Add your explanation in Edit question.")}</div></details>`;
+  } else if (contextTab === "problem" && entry) {
+    const original = catalogQuestion(entry).context;
+    const custom = question.context && question.context !== original;
+    content = custom
+      ? `<div class="prose">${esc(question.context)}</div><details class="guide-section"><summary>Interview brief & examples</summary>${renderBrief(entry, esc, revealed)}</details>`
+      : renderBrief(entry, esc, revealed);
   } else
     content = `<div class="prose">${esc(question[contextTab === "problem" ? "context" : contextTab] || "Nothing here yet. Add it in Edit question.")}</div>`;
   return `<aside class="context"><div class="eyebrow context-head">QUESTION CONTEXT <button class="quiet" data-action="context" aria-label="Close question context">×</button></div><h2>${esc(question.title)}</h2><span class="badge ${question.difficulty.toLowerCase()}">${esc(question.difficulty)}</span> <span class="muted small">${revealed ? esc(question.tags) : ""}</span><div class="tabs" role="group" aria-label="Question context sections">${(revealed
@@ -211,7 +219,7 @@ function contextPanel(question) {
     )}</div>${content}<div class="context-bottom">${question.url ? `<a href="${esc(question.url)}" target="_blank" rel="noopener noreferrer">Open original problem ↗</a>` : ""}<button class="quiet" data-action="edit-question" data-id="${question.id}">Edit question</button></div></aside>`;
 }
 function reviewView() {
-  const card = activeCard(),
+  const card = practiceCard(activeCard()),
     question = card && data.questions.find((q) => q.id === card.questionId);
   if (!card || !question)
     return `<div class="page-heading"><div><div class="eyebrow">DAILY REVIEW</div><h1>${completed ? "A little stronger than before." : "You’re all caught up."}</h1><p class="muted">${completed ? `${completed} cards reviewed this session.` : "No cards are due right now."}</p></div></div><section class="empty"><div class="empty-icon">✓</div><h2>${data.cards.length ? "Give your memory some breathing room." : "Start with a question you’ve solved."}</h2><p>${nextDue()}</p><div class="actions"><button class="primary" data-action="check-due">Check for due cards</button><button data-action="navigate" data-value="library">Browse questions</button></div></section>`;
@@ -291,7 +299,7 @@ function previewCatalog(catalogId) {
   if (!q) return;
   openModal(
     `${q.number}. ${esc(q.title)}`,
-    `<span class="badge">${esc(q.difficulty)}</span> <span class="small muted">${esc(q.tags)}</span><h3>Understand the task</h3><div class="prose">${esc(q.context)}</div><h3>Worked example</h3><div class="prose">${esc(q.examples)}</div><details class="guide-section"><summary>Reveal approach & reasoning</summary>${renderLesson(q)}</details><details class="guide-section"><summary>Reveal full Java solution</summary><pre class="code"><code>${esc(q.code)}</code></pre></details><details class="guide-section"><summary>${q.cards.length} recall prompts</summary><ol>${q.cards.map((c) => `<li>${esc(c.front)}</li>`).join("")}</ol></details><p class="small"><a href="https://leetcode.com/problems/${q.slug}/" target="_blank" rel="noopener">Open original problem ↗</a></p>`,
+    `<span class="badge">${esc(q.difficulty)}</span> <span class="small muted">${esc(q.tags)}</span><h3>Understand the task</h3>${renderBrief(q, esc)}<details class="guide-section"><summary>Worked example</summary><div class="prose">${esc(q.examples)}</div></details><details class="guide-section"><summary>Reveal approach & reasoning</summary>${renderLesson(q)}</details><details class="guide-section"><summary>Reveal full Java solution</summary><pre class="code"><code>${esc(q.code)}</code></pre></details><details class="guide-section"><summary>${q.cards.length} recall prompts</summary><ol>${q.cards.map((c) => `<li class="prose">${esc(practiceCard(c, q).front)}</li>`).join("")}</ol></details><p class="small"><a href="https://leetcode.com/problems/${q.slug}/" target="_blank" rel="noopener">Open original problem ↗</a></p>`,
     () => {
       const existing = enrolledQuestion(data, q);
       if (existing) {
@@ -347,7 +355,9 @@ function studioView() {
   if (!question)
     return `<div class="empty"><h1>Your card studio starts with a question.</h1><button class="primary" data-action="new-question">+ Add question</button></div>`;
   selected = question.id;
-  const cards = data.cards.filter((c) => c.questionId === selected);
+  const cards = data.cards
+    .filter((c) => c.questionId === selected)
+    .map((c) => practiceCard(c));
   return `<div class="page-heading"><div><div class="eyebrow">CARD STUDIO</div><h1>Break the solution into ideas.</h1><p class="muted">Each card has its own review schedule.</p></div><button class="primary" data-action="new-card">+ New flashcard</button></div><div class="studio-toolbar"><label>Question<select id="question-select" aria-label="Question">${data.questions.map((q) => `<option value="${q.id}" ${q.id === selected ? "selected" : ""}>${esc(q.title)}</option>`).join("")}</select></label><button data-action="edit-question" data-id="${selected}">Edit question & code</button><button class="danger quiet" data-action="delete-question" data-id="${selected}">Delete question</button></div><div class="card-grid">${cards.length ? cards.map((c) => `<article class="study-card"><div class="flash-meta"><span class="badge">${esc(c.type)}</span><span class="small muted">${c.suspended ? "Paused" : c.due <= Date.now() ? "Due now" : "Scheduled"}</span></div><h2>${esc(c.front)}</h2><details><summary>Show answer</summary><div class="prose">${esc(c.back)}</div></details><div class="small muted card-schedule">${c.reviews} reviews · ${c.lapses} lapses<br>Next: ${date(c.due)}</div><div class="actions"><button data-action="edit-card" data-id="${c.id}">Edit</button><button data-action="suspend-card" data-id="${c.id}">${c.suspended ? "Resume" : "Pause"}</button><button class="quiet danger" data-action="delete-card" data-id="${c.id}">Delete</button></div></article>`).join("") : '<div class="empty"><h2>No flashcards yet</h2><p>Start with the key insight that made this problem click.</p></div>'}</div>`;
 }
 function historyView() {
@@ -357,7 +367,7 @@ function historyView() {
       ? history
           .slice(0, 100)
           .map((r) => {
-            const c = data.cards.find((c) => c.id === r.cardId),
+            const c = practiceCard(data.cards.find((c) => c.id === r.cardId)),
               q = data.questions.find((q) => q.id === c.questionId);
             return `<div class="history-row"><div><strong>${esc(q.title)}</strong><div class="muted small">${esc(c.front)}</div></div><span class="badge">${r.rating}</span><time class="muted small">${date(r.at)}</time></div>`;
           })
@@ -781,7 +791,7 @@ function editQuestion(questionId) {
   );
 }
 function editCard(cardId) {
-  const card = data.cards.find((c) => c.id === cardId),
+  const card = practiceCard(data.cards.find((c) => c.id === cardId)),
     questionId = card?.questionId || selected;
   if (!questionId) return editQuestion();
   openModal(

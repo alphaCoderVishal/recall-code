@@ -264,3 +264,75 @@
     grid-template-columns: 1fr;
   }
 }
+.interview-brief {
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  margin-bottom: 16px;
+}
+.interview-brief .brief-task {
+  font-size: 16px;
+}
+.interview-brief h3 {
+  font-size: 15px;
+  margin: 17px 0 4px;
+}
+.interview-brief p,
+.interview-brief ol {
+  margin: 0;
+}
+.interview-brief ol {
+  padding-left: 1.4em;
+}
+.interview-brief li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+.sample-io {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.sample-io > div {
+  min-width: 0;
+  padding: 12px 14px;
+  background: #f4f7fd;
+  border-radius: 10px;
+}
+.sample-io span {
+  font-size: 12px;
+  color: #465678;
+  font-weight: 600;
+}
+.sample-io samp {
+  display: block;
+  white-space: pre-wrap;
+  font:
+    15px/1.5 Consolas,
+    monospace;
+}
+.interview-brief .line-order,
+.interview-brief .sample-reason {
+  font-size: 14px;
+  color: #405173;
+}
+.interview-brief summary {
+  color: var(--accent);
+  font-size: 14px;
+  margin-top: 10px;
+}
+@media (min-width: 1000px) and (min-height: 720px) {
+  .solving > .stacked:has(.workbench) {
+    position: sticky;
+    top: 12px;
+  }
+}
+.flash .prompt,
+.study-card h2,
+.history-row .muted {
+  white-space: pre-line;
+}
+.flash .prompt {
+  font-size: clamp(19px, 2vw, 25px);
+}

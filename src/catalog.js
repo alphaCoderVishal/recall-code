@@ -1,8 +1,51 @@
+import { briefFor } from "./briefs.js";
 import catalogData from "./catalog-data.js";
 import { newCard, validateData } from "./model.js";
 export const CATALOG_VERSION = "2026-10-20";
 export const catalog = catalogData;
 export const catalogById = new Map(catalog.map((q) => [q.id, q]));
+
+// Only rephrase unedited curriculum cards. The stored front, back and schedule
+// remain available to old backups and to users who customize either side.
+export function practiceCard(card, entry) {
+  if (!card) return card;
+  const [id, index] = card.catalogCard?.split(":") ?? [];
+  const q = entry ?? catalogById.get(id);
+  const original = entry ? card : q?.cards[Number(index)];
+  if (
+    !original ||
+    original.type !== card.type ||
+    original.front !== card.front ||
+    original.back !== card.back
+  )
+    return card;
+  const { task, examples, limits } = briefFor(q);
+  if (card.type === "Edge case") {
+    const [input, expected] = examples[1];
+    return {
+      ...card,
+      front: `What should the program print for this input? What mistake would you check for?\n\n${input}`,
+      back: `One valid output\n${expected}\n\nWhat to check\n${card.back}`,
+    };
+  }
+  if (card.type === "Key insight")
+    return {
+      ...card,
+      front: `${task}\n\nHow would you solve this, and why does your approach work?`,
+    };
+  if (card.type === "Algorithm steps")
+    return {
+      ...card,
+      front: `Trace the main steps on this input. What changes after each step, and what is the final output?\n\n${examples[0][0]}`,
+      back: `${q.solution}\n\nOne valid output\n${examples[0][1]}\n\nTrace\n${card.back}`,
+    };
+  if (card.type === "Complexity")
+    return {
+      ...card,
+      front: `${limits}\n\nFor ${q.title}, how do runtime and extra memory grow as the input grows? Which operation or data structure sets each cost?`,
+    };
+  return card;
+}
 export function catalogQuestion(entry) {
   return {
     id: entry.id,

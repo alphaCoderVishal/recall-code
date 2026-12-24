@@ -80,19 +80,7 @@ export function validAttempt(a) {
     !(a.hint && a.outcome === "solo")
   );
 }
-// The study guide contains worked steps and, in a few statements, author notes.
-export function promptFor(q) {
-  return q.context
-    .replace(
-      / The standalone class.*| This implementation consumes.*| This solution marks.*/,
-      "",
-    )
-    .replace("; the shown top-down merge sort uses recursion space.", ".")
-    .replace(
-      "The solution restores the original links before returning.",
-      "Restore the original links before returning.",
-    );
-}
+export { promptFor } from "./briefs.js";
 const tags = (q) => q.tags.split(", ");
 const topic = (q) => tags(q)[0];
 export function readiness(attempts = [], now = Date.now()) {
