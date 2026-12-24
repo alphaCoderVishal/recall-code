@@ -172,7 +172,26 @@ const patterns = [
 export function codeQuestion(r) {
   if (!r.draft?.trim()) return null;
   const source = r.draft.split("\n");
-  const lines = source.map((s) => {
+  const marker = source.findIndex((line) =>
+    /^\s*(?:#|\/\/) RC solution/.test(line),
+  );
+  const generated = marker >= 0 || r.draft.includes("RC_METRICS");
+  const solve = source.findIndex((line) =>
+    /^\s*(?:def|static String|string) solve\(/.test(line),
+  );
+  const main = source.findIndex((line) =>
+    /^\s*(?:public static void main|int main\(|if __name__ ==)/.test(line),
+  );
+  const lines = source.map((s, i) => {
+    if (
+      generated &&
+      solve >= 0 &&
+      (i <= (marker >= 0 ? marker : solve) ||
+        i === solve ||
+        (main >= 0 && i >= main) ||
+        /^\s*return "";?\s*$/.test(s))
+    )
+      return "";
     const clean = s.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, "");
     if (
       /^\s*(?:#include\b|import\b|from\s+\S+\s+import\b|if __name__\b)/.test(
@@ -208,7 +227,14 @@ export function codeQuestion(r) {
         question: prefix + prompts[kind],
       };
   }
-  return { kind: "general", question: prefix + prompts.general };
+  return {
+    kind: "general",
+    question:
+      prefix +
+      (generated
+        ? "Describe your algorithm. What invariant makes it correct?"
+        : prompts.general),
+  };
 }
 
 // Preserve the actual matches only while displaying this tab's draft.

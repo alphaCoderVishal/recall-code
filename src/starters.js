@@ -122,6 +122,7 @@ export function starter(q, language) {
 
 ${helper}
 ${guide}
+# RC solution
 def solve(${args}) -> str:
     # Implement your solution here
     return ""
@@ -140,6 +141,7 @@ ${parse}    start = time.perf_counter_ns()
 ${guide}
 class Main {
 ${helper}
+    // RC solution
     static String solve(${args}) {
         // Implement your solution here
         return "";
@@ -162,6 +164,7 @@ using namespace std;
 
 ${helper}
 ${guide}
+// RC solution
 string solve(${args}) {
     // Implement your solution here
     return "";

@@ -159,3 +159,13 @@ delete from public.traffic_admins where user_id = '<owner-auth-uuid>';
 ```
 
 Counts start after activation. Visits are grouped by a browser ID and a 30-minute inactivity window. The dashboard excludes itself. Disabled storage, opt-outs, automation, blocked requests and offline use can undercount traffic. Counts are client-reported estimates. Public writes can be spoofed. Use upstream rate limits for high traffic. Each page is capped at 1,000 views per visit, date and screen category. Rows older than the 30 UTC dates are removed on the next view.
+
+### Assessment and coaching checks
+
+Run npm test, node scripts/parser-check.mjs (Linux, Java 17, g++17 and Python 3), then npm run test:parity. The parser job executes generated stubs separately from reference solutions. The ordered-group regression tests report surviving mutations separately from the seeded assessment pilot. The compatibility suite runs with npx playwright test --config playwright.compat.js after building.
+
+Progress reports first observations in the last 28 days. scripts/backtest.mjs exports backtest(data) for chronological evaluation on unseen questions within a fixed target and difficulty. Lower Brier scores mean smaller squared errors. Synthetic tests validate the calculation only. Recommended practice records a boolean on the usual saved attempt. The first later-day retry is observational and subject to selection bias. Establish a baseline with consenting learners before testing impact with randomized recommendations. Never infer hiring odds.
+
+For manual review, two engineers should independently score blank, edited, helper and custom programs and sample project interviews. Check that each prompt refers to learner work, elicits a trade-off, exercises failure recovery and requests measurable evidence. Record disagreements before changing the rubric. Test direct peer sessions across home, cellular and managed networks with consent, recording only network category, setup time, success, timeout and fallback. Evaluate relay cost and privacy before adding TURN. Check installed device models separately from the simulated provider. Never record project text, code, invitations or addresses.
+
+Device summaries are optional per completed simulation. They keep up to 20 dates, completion counts and gap labels in this browser per account. Use Delete summaries in the debrief to remove them. Full simulation responses stay in tab storage until cleared. Browser counters represent device activity and cannot identify unique learners.

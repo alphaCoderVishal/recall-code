@@ -1,7 +1,20 @@
-const questions = [
+const standard = [
   "Design a rate limiter for a public API. Clarify the limit, burst behavior and failure policy.",
   "Traffic doubles and one region loses connectivity. What would you change? Explain one trade-off.",
   "Describe a time you changed a technical decision after feedback. What was the outcome?",
+];
+const banks = [
+  standard,
+  [
+    "Design an inventory reservation API. What must be atomic?",
+    "The payment provider times out after charging. How do you reconcile?",
+    "Describe a production incident you helped resolve.",
+  ],
+  [
+    "Trace a search query through the UI and backend.",
+    "Results arrive out of order. How do you keep the UI consistent?",
+    "Describe a performance trade-off you defended.",
+  ],
 ];
 export function readSignal(raw, type) {
   if (raw.length > 32000) throw Error();
@@ -35,7 +48,7 @@ export function mountPeer(root) {
  <p class="small muted">Direct WebRTC connections may expose network addresses to your partner. Only messages you send are shared. No microphone, camera, account or recording. Keep this screen open. Restricted networks may prevent a connection.</p>
  <div class="pair-setup stacked">
  <label class="check"><input type="checkbox">Use Google’s STUN service to help connect across networks. It sees your IP address. Otherwise try the same network.</label>
- <button data-peer="host">Create interviewer invitation</button>
+ <label>Interviewer prompts<select><option>Rate limits</option><option>Reservations</option><option>Search</option></select></label><button data-peer="host">Create interviewer invitation</button>
  <label>Partner code<textarea maxlength="32000" rows="3" autocomplete="off"></textarea></label>
  <button data-peer="join">Join as candidate</button><button data-peer="accept" hidden>Connect candidate</button>
  <div class="outgoing" hidden><label>Your code to share<textarea readonly rows="3"></textarea></label><button data-peer="copy">Copy connection code</button></div></div>
@@ -43,12 +56,16 @@ export function mountPeer(root) {
  <div class="conversation" hidden><h3></h3><div class="messages prose" role="log"></div>
  <label>Your message<textarea rows="3" maxlength="1800"></textarea></label><div class="actions"><button data-peer="send">Send message</button><button data-peer="next">Next question</button></div>
  <p class="small">Interviewer · Ask a follow-up and send feedback on clarity, correctness and trade-offs before moving on.</p></div>
- <button data-peer="leave">Disconnect and clear</button></div>`;
+ <button data-peer="local">Practice on one device</button><button data-peer="retry">Retry connection</button><button data-peer="leave">Disconnect and clear</button></div>`;
   const get = (s) => root.querySelector(s),
     btn = (name) => get('[data-peer="' + name + '"]');
   const status = get(".peer-state"),
     [input, output, message] = root.querySelectorAll("textarea");
-  let pc,
+  let questions = standard,
+    deadline,
+    replacement,
+    local = false,
+    pc,
     channel,
     host = false,
     index = -1,
@@ -81,13 +98,28 @@ export function mountPeer(root) {
       status.textContent = host
         ? "Connected as interviewer"
         : "Connected as candidate";
-      show(0);
+      clearTimeout(deadline);
+      btn("local").hidden = true;
+      if (host) {
+        dc.send(JSON.stringify({ bank: banks.indexOf(questions) }));
+        show(0);
+      }
     };
     dc.onmessage = (event) => {
       if (closed || typeof event.data !== "string" || event.data.length > 20000)
         return;
       try {
         const packet = JSON.parse(event.data);
+        if (
+          !host &&
+          index === -1 &&
+          Number.isInteger(packet.bank) &&
+          banks[packet.bank]
+        ) {
+          questions = banks[packet.bank];
+          show(0);
+          return;
+        }
         if (typeof packet.text === "string" && packet.text.length <= 1800)
           log("Partner · " + packet.text);
         else if (
@@ -106,6 +138,8 @@ export function mountPeer(root) {
     };
   }
   function stop() {
+    replacement?.();
+    clearTimeout(deadline);
     closed = true;
     channel?.close();
     pc?.close();
@@ -115,6 +149,22 @@ export function mountPeer(root) {
   root.onclick = async (e) => {
     const action = e.target.dataset.peer;
     if (!action) return;
+    if (action === "retry") {
+      stop();
+      replacement = mountPeer(root);
+      return;
+    }
+    if (action === "local") {
+      stop();
+      host = local = true;
+      questions = banks[get("select").selectedIndex];
+      get(".pair-setup").hidden = btn("local").hidden = true;
+      get(".conversation").hidden = false;
+      status.textContent =
+        "Pass the device after each response. Messages stay here.";
+      show(0);
+      return;
+    }
     if (action === "leave") {
       stop();
       root.onclick = null;
@@ -128,14 +178,14 @@ export function mountPeer(root) {
         return;
       }
       if (action === "send" || action === "next") {
-        if (channel?.readyState !== "open") throw Error();
+        if (!local && channel?.readyState !== "open") throw Error();
         if (action === "send") {
           if (!message.value.trim()) return;
-          channel.send(JSON.stringify({ text: message.value }));
+          if (!local) channel.send(JSON.stringify({ text: message.value }));
           log("You · " + message.value);
           message.value = "";
         } else if (host && index < questions.length) {
-          channel.send(JSON.stringify({ step: index + 1 }));
+          if (!local) channel.send(JSON.stringify({ step: index + 1 }));
           show(index + 1);
         }
         return;
@@ -153,8 +203,15 @@ export function mountPeer(root) {
           ? [{ urls: "stun:stun.l.google.com:19302" }]
           : [],
       });
+      questions = banks[get("select").selectedIndex];
+      get("select").disabled = true;
+      deadline = setTimeout(() => {
+        stop();
+        status.textContent =
+          "Connection timed out. Retry or practice on one device.";
+      }, 90000);
       pc.onconnectionstatechange = () => {
-        if (pc.connectionState === "failed")
+        if (!closed && pc.connectionState === "failed")
           status.textContent =
             "Connection failed. Clear and try another network.";
       };
@@ -169,6 +226,7 @@ export function mountPeer(root) {
         pc,
         await (host ? pc.createOffer() : pc.createAnswer()),
       );
+      if (closed) return;
       get(".outgoing").hidden = false;
       input.value = "";
       btn("accept").hidden = !host;
@@ -176,6 +234,7 @@ export function mountPeer(root) {
         ? "Share your invitation, then paste the candidate’s reply."
         : "Send your reply to the interviewer.";
     } catch {
+      if (closed) return;
       status.textContent =
         "Could not complete this step. Check the code and browser support, or clear and try again.";
     }

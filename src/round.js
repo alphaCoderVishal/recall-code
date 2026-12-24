@@ -1,5 +1,10 @@
 import { count } from "./reliability.js";
-import { creditFor, verdictFor } from "./evidence.js";
+import {
+  creditFor,
+  verdictFor,
+  orderedGroups,
+  suiteVersion,
+} from "./evidence.js";
 import { results, summary } from "./mock-coach.js";
 import { restoreTools } from "./runner.js";
 import { currentId } from "./migration.js";
@@ -10,7 +15,7 @@ export function startRound(
   id,
   minutes,
   now = Date.now(),
-  { mode = "practice", limitSeconds = minutes * 60 } = {},
+  { mode = "practice", recommended = false, limitSeconds = minutes * 60 } = {},
 ) {
   if (
     !catalogById.has(id) ||
@@ -26,6 +31,7 @@ export function startRound(
     {
       id,
       minutes,
+      ...(recommended === true ? { recommended: true } : {}),
       start: now,
       end: now + limitSeconds * 1000,
       ...(limitSeconds === minutes * 60 ? {} : { limitSeconds }),
@@ -51,6 +57,8 @@ export function assessment(r, outcome) {
     hint: r.hint,
     outcome,
   };
+  if (r.recommended) a.recommended = true;
+  if (orderedGroups(r.id)) a.gradingVersion = suiteVersion;
   if (r.mock) a.mockReport = summary(r);
   else if (r.evidence) a.verdict = verdictFor(r);
   if (
@@ -87,10 +95,11 @@ export function loadRound(account) {
     )
       throw Error("Invalid saved round");
     const r = startRound(currentId(saved.id), saved.minutes, saved.start, {
+      recommended: saved.recommended,
       limitSeconds: saved.limitSeconds,
     });
     restoreTools(r, saved);
-    if (saved.simulation === true && r.mock) r.simulation = true;
+    if (saved.simulation && r.mock) r.simulation = saved.simulation;
     if (saved.fromTrack === true) r.fromTrack = true;
     r.draft = saved.draft;
     r.hint = saved.hint;

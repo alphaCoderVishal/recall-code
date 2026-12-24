@@ -36,6 +36,7 @@ export async function reviewSubmission(q, record, signal, download = false) {
 }
 
 export function offerReview(host, q, record) {
+  host.dispatchEvent(new Event("cancel-review"));
   const local = codeQuestion({ draft: record.code, language: record.language });
   host.innerHTML = `<section class="code-prompt"><h3>Review this submission</h3>
  <p>Local check · <span></span></p>
@@ -58,6 +59,9 @@ export function offerReview(host, q, record) {
   run.onclick = async () => {
     if (!consent.checked || run.disabled) return;
     active = new AbortController();
+    const cancel = () => active.abort();
+    host.addEventListener("cancel-review", cancel);
+    window.addEventListener("pagehide", cancel);
     run.disabled = consent.disabled = true;
     output.textContent = "Preparing device feedback…";
     const timer = setTimeout(() => active.abort(), 90000);
@@ -70,6 +74,8 @@ export function offerReview(host, q, record) {
         ? "The model needs a download. Continue only if you want to install it."
         : "Device review unavailable. Use the local check above and compare with the study guide.";
     } finally {
+      host.removeEventListener("cancel-review", cancel);
+      window.removeEventListener("pagehide", cancel);
       clearTimeout(timer);
       consent.checked = false;
       consent.disabled = false;

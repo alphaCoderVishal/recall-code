@@ -1,3 +1,4 @@
+import {orderedGroups,suiteVersion} from "./evidence.js";
 import { reliabilityPanel } from "./reliability.js";
 import { companies } from "./companies.js";
 import {
@@ -233,7 +234,7 @@ export function report(data) {
       .reverse()
       .map(
         (a) =>
-          `<div class="task"><div><strong>${escapeHTML(catalogById.get(a.id).title)}</strong><small>${outcomes[a.outcome]}${(a.verdict ?? a.mockReport?.verdict) === "hidden" ? " · Hidden check failed" : ""} · ${duration(a.seconds)} · ${shortDate(dateKey(a.at))}</small></div><button data-action="preview-catalog" data-id="${a.id}">Study guide</button></div>${a.mockReport ? `<details class="saved-report"><summary>Mock interview report · ${escapeHTML(catalogById.get(a.id).title)}</summary>${renderReport(a.mockReport, catalogById.get(a.id), escapeHTML)}</details>` : ""}`,
+          `<div class="task"><div><strong>${escapeHTML(catalogById.get(a.id).title)}</strong><small>${outcomes[a.outcome]}${orderedGroups(a.id) && a.gradingVersion !== suiteVersion ? " · Earlier grading rules" : ""}${(a.verdict ?? a.mockReport?.verdict) === "hidden" ? " · Hidden check failed" : ""} · ${duration(a.seconds)} · ${shortDate(dateKey(a.at))}</small></div><button data-action="preview-catalog" data-id="${a.id}">Study guide</button></div>${a.mockReport ? `<details class="saved-report"><summary>Mock interview report · ${escapeHTML(catalogById.get(a.id).title)}</summary>${renderReport(a.mockReport, catalogById.get(a.id), escapeHTML)}</details>` : ""}`,
       )
       .join("") || "No timed rounds yet."
   }</section></div></div>`;

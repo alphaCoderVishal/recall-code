@@ -50,3 +50,6 @@ jobs:
             exit 1
           fi
           ./node_modules/.bin/wrangler pages deploy dist --project-name recall-code --branch main
+      - name: Verify public revision and browser entry point
+        if: steps.head.outputs.current == 'true'
+        run: node scripts/verify-live.mjs

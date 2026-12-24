@@ -4,6 +4,8 @@ import { dateKey } from "./prep.js";
 // Browser-wide counters only. Never persist an event payload or a learner identifier.
 const key = "recallcode.health.v1";
 const names = [
+  "modelReady",
+  "modelUnavailable",
   "starts",
   "reports",
   "startupMs",
@@ -13,6 +15,10 @@ const names = [
   "save",
   "restore",
   "load",
+  "simulationSave",
+  "simulationRestore",
+  "simulationStart",
+  "simulationComplete",
 ];
 export function counters() {
   let saved;
@@ -74,10 +80,13 @@ export function reliabilityPanel(data) {
     d ? Math.round((100 * n) / d) + "% (" + n + "/" + d + ")" : "—";
   return `<section class="sheet"><h2>Seven-day recovery</h2>
  <p>First later-day retry after each problem’s first missed, assisted or expired round. Only complete seven-day windows count.</p>
+ <p>Independent recovery across all eligible misses · ${rate(samples + accepted, eligible)}</p>
  <p>Returned to retry · ${rate(retried, eligible)} · No retry · ${eligible - retried}</p>
  <p>Independent solves among retries · ${rate(samples + accepted, retried)} · Samples only · ${samples} · Hidden accepted · ${accepted}</p>
  <details><summary>Practice reliability on this browser</summary>
  <p>All sessions on this device since tracking began. Mock reports saved · ${h.reports} of ${h.starts} starts · Mean mock startup · ${h.starts ? Math.round(h.startupMs / h.starts) + " ms" : "—"}</p>
  <p>Interrupted runs · ${rate(h.wandbox + h.judge, h.runs)} · Wandbox · ${h.wandbox} · Hidden judge · ${h.judge}</p>
+ <p>Simulations · ${h.simulationStart} started · ${h.simulationComplete} completed · ${h.simulationSave} save errors · ${h.simulationRestore} restore errors</p>
+ <p>On-device feedback · ${h.modelReady} completed · ${h.modelUnavailable} unavailable or download required</p>
  <p>Material load errors · ${h.load} · Save errors · ${h.save} · Restore errors · ${h.restore}</p></details></section>`;
 }

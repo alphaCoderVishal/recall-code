@@ -1,7 +1,9 @@
 import { casesFor } from "./briefs.js";
 
 // Increment when the published examples, hidden suite or grading rules change.
-export const suiteVersion = 1;
+export const suiteVersion = 2;
+export const orderedGroups = (id) =>
+  ["rc-198", "rc-201", "rc-208"].includes(id);
 export const results = [
   "unchecked",
   "custom",
@@ -43,13 +45,14 @@ function evidence(r) {
   if (e !== undefined) {
     if (
       !sameDraft(r, e) ||
-      e.suite !== suiteVersion ||
+      (e.suite !== suiteVersion && !(e.suite === 1 && !orderedGroups(r.id))) ||
       (e.examples !== undefined && !publicResults.includes(e.examples)) ||
       (e.hidden !== undefined && !hiddenResults.includes(e.hidden))
     )
       return;
     return e;
   }
+  if (orderedGroups(r.id)) return;
   // Rounds opened before versioned evidence used a single check and verdict.
   if (r.verdict === "hidden") return { examples: "examples", hidden: "hidden" };
   if (sameDraft(r, r.sampleCheck))

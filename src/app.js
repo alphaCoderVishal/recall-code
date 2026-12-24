@@ -1,5 +1,5 @@
 import { beginDesign, clearSimulation } from "./simulation.js";
-import { insights, downloadReport } from "./insights.js";
+
 import {openPlanner} from "./planner.js";
 import {queueRound,editorReady,remainingTime,roundResult,returnScreen} from "./round-lifecycle.js";
 import {count} from "./reliability.js";
@@ -662,6 +662,7 @@ async function askDevice() {
       controller.signal,
       download,
     );
+    count("modelReady");
     if (output.isConnected && round === current) {
       if (result.question && current.finished == null) {
         Object.assign(current.turns.at(-1), result);
@@ -676,6 +677,7 @@ async function askDevice() {
       persistRound();
     }
   } catch (error) {
+    if(!controller.signal.aborted) count("modelUnavailable");
     if (output.isConnected && error.message === "download") {
       button.dataset.download = "yes";
       button.textContent = "Download model and review";
@@ -869,10 +871,10 @@ function interviewAction(name, value, targetId, roundOptions) {
     const { updated, due, at } = roundResult(data, round, value);
     if (!commitPractice(updated, `Result saved. Next review on ${due}.`, at)) return;
     if (round.mock) count("reports");
-    const simulate = round.simulation && beginDesign(cloudUser?.id, {
+    const simulate = round.simulation;
+    if(simulate && !beginDesign(cloudUser?.id, {
       id: round.id, outcome: value, seconds: round.seconds,
-    });
-    if (round.simulation && !simulate)
+    },simulate))
       notify("Coding saved. Could not start design because tab storage is full.");
     endRound();
     if (simulate) screen = "coach";
@@ -1042,6 +1044,7 @@ function refreshInvitation() {
 
 let releaseCoach;
 function render() {
+  app.querySelectorAll(".review-host").forEach(h=>h.dispatchEvent(new Event("cancel-review")));
   releaseCoach?.();
   releaseCoach = null;
   const ticket = ++paint;
@@ -1120,7 +1123,9 @@ function render() {
           data.attempts?.length)) ||
       (screen === "interviews" && data.attempts?.length) ||
       (screen === "review" && !activeCard() && completed));
-  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "coach" ? '<div id="coach">Loading interview studio…</div>' : screen === "submissions" ? submissionPanel() : screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc, restoreDesign()) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection(), founder) : screen === "quiz" ? `<section class="prep solo-quiz"><h1>Quick quiz</h1><article class="challenge" data-index="0">${drillView()}</article><button data-action="navigate" data-value="review">Review flashcards</button></section>` : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + insights(data, esc) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Independent interview practice</span><span class="legal-links"><a href="/terms" target="_blank" rel="noopener">Terms of Service</a><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a><a href="/contact" target="_blank" rel="noopener">Contact</a></span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
+  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "coach" ? '<div id="coach">Loading interview studio…</div>' : screen === "submissions" ? submissionPanel() : screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc, restoreDesign()) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection(), founder) : screen === "quiz" ? `<section class="prep solo-quiz"><h1>Quick quiz</h1><article class="challenge" data-index="0">${drillView()}</article><button data-action="navigate" data-value="review">Review flashcards</button></section>` : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + '<div id=insights></div>' + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Independent interview practice</span><span class="legal-links"><a href="/terms" target="_blank" rel="noopener">Terms of Service</a><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a><a href="/contact" target="_blank" rel="noopener">Contact</a></span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
+  const panel=app.querySelector("#insights");
+  if(panel)import("./insights.js").then(m=>{if(panel.isConnected)panel.innerHTML=m.insights(data,esc)}).catch(()=>{panel.textContent="Report unavailable. Reload to retry."});
   if (screen === "dashboard") {
     const quick = '<section class="mobile-practice" aria-label="Mobile practice"><button data-action="navigate" data-value="review">Flashcards</button><button data-action="navigate" data-value="quiz">Quick quiz</button><button data-action="reminder-settings">Daily reminder</button><button data-action="install-help">Install app</button></section>';
     (app.querySelector(".pitch") || app.querySelector("main")).insertAdjacentHTML(data.plan ? "afterbegin" : "beforeend", quick);
@@ -1130,10 +1135,10 @@ function render() {
     const host = app.querySelector("#coach");
     import("./coach.js").then(({ mountCoach }) => {
       if (!host.isConnected) return;
-      releaseCoach = mountCoach(host, data, cloudUser?.id, (id) => {
+      releaseCoach = mountCoach(host, data, cloudUser?.id, (id,selection) => {
         if (blocked) return notify("Resolve the storage issue before starting.");
         round = queueRound(id, 30, { mode: "mock" }, false);
-        round.simulation = true;
+        round.simulation = selection; count("simulationStart");
         persistRound();
         render();
         window.scrollTo(0, 0);
@@ -1347,7 +1352,7 @@ async function editMistake(id) {
 }
 
 async function action(name, value, targetId, roundOptions) {
-  if (name === "weekly-export") return downloadReport(data);
+  if (name === "weekly-export") return import("./insights.js").then(m=>m.downloadReport(data));
   if (name === "mistake") return editMistake(targetId);
   if (name === "delete-submission") {
     const account = cloudUser?.id;
@@ -1801,6 +1806,7 @@ app.addEventListener("click", (e) => {
   }
   if (b.closest("#site-nav")) setMenu(false);
   action(b.dataset.action, b.dataset.value, b.dataset.id, {
+    recommended: b.dataset.recommended==='yes',
     mode: b.dataset.mode,
     limitSeconds: b.dataset.seconds ? Number(b.dataset.seconds) : undefined,
   }).catch(() =>

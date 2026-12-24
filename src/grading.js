@@ -54,7 +54,20 @@ function rows(id, s) {
   if (!Array.isArray(table) || !table.every(Array.isArray))
     throw Error("Expected rows");
   if (ordered.includes(id)) return table;
-  if (combinations.includes(id)) for (const row of table) row.sort();
+  if (["rc-198", "rc-201", "rc-208"].includes(id)) {
+    const strict = id !== "rc-198";
+    for (const row of table)
+      if (
+        row.some(
+          (value, i) =>
+            !Number.isInteger(value) ||
+            (i && (strict ? row[i - 1] >= value : row[i - 1] > value)),
+        )
+      )
+        throw Error("Invalid group order");
+  } else if (combinations.includes(id)) {
+    for (const row of table) row.sort();
+  }
   if (id === "rc-136") {
     const sum = (pair) => pair[0] + pair[1];
     if (
@@ -126,7 +139,7 @@ export function matchesOutput(id, input, output, expected) {
   const normalize = (s) => s.replace(/\r\n/g, "\n").trimEnd();
   const a = normalize(output),
     b = normalize(expected);
-  if (a === b) return true;
+  if (a === b && !["rc-198", "rc-201", "rc-208"].includes(id)) return true;
   if (!a || !b || a.length > 50000) return false;
   try {
     if (["rc-065", "rc-249", "rc-134", "rc-173", "rc-049"].includes(id))

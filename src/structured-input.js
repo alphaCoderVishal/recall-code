@@ -183,7 +183,7 @@ ListNode* chain(string line) {
 def tree(line):
     tokens = iter(line.split())
     first = next(tokens, "null")
-    if first == "null":
+    if first in ("null", "[]"):
         return None
     root = TreeNode(int(first))
     queue = [root]

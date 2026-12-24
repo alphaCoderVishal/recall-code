@@ -104,6 +104,11 @@ function include(path) {
   }
 }
 include("dist/src/app.js");
+import {gzipSync} from "node:zlib";
+async function compressed(files){
+ let total=0;for(const f of files)total+=gzipSync(await readFile(f)).length;return total;
+}
+console.log("Initial JS gzip bytes",await compressed(initial));
 const bytes = [...initial].reduce(
   (sum, path) => sum + metafile.outputs[path].bytes,
   0,
@@ -137,3 +142,6 @@ for (const path of paths)
   digest.update(await readFile(path === "/" ? "dist/index.html" : "dist" + path));
 const shell = { name: "recall-shell-" + digest.digest("hex").slice(0,20), paths };
 await writeFile("dist/sw.js", "self.RECALL_SHELL=" + JSON.stringify(shell) + ";\n" + await readFile("sw.js","utf8"));
+
+console.log("Offline shell gzip bytes including initial assets",await compressed(paths.map(p=>p==="/"?"dist/index.html":"dist"+p)));
+await writeFile("dist/version.json",JSON.stringify({revision:process.env.GITHUB_SHA||"local",app:createHash("sha256").update(await readFile("dist/src/app.js")).digest("hex")}));

@@ -23,6 +23,11 @@ while head:
 return " ".join(reversed(a))`,
     'string out;for(;head;head=head->next)out=to_string(head->val)+" "+out;return out;',
   ],
+  145: [
+    'if(first==null||second==null)return String.valueOf(first==second);return String.valueOf(first.val==second.val&&solve(first.left,second.left).equals("true")&&solve(first.right,second.right).equals("true"));',
+    'if first is None or second is None: return str(first is second).lower()\nreturn str(first.val == second.val and solve(first.left,second.left) == "true" and solve(first.right,second.right) == "true").lower()',
+    'if(!first||!second)return first==second?"true":"false";return first->val==second->val&&solve(first->left,second->left)=="true"&&solve(first->right,second->right)=="true"?"true":"false";',
+  ],
   149: [
     `int d=0;
 Queue<TreeNode> q=new ArrayDeque<>();
@@ -67,6 +72,19 @@ for (const q of await readCatalog()) {
   if (!refs) continue;
   const cases = [
     ...briefFor(q).examples,
+    ...(q.number === 145
+      ? [
+          ["[]\n1", "false"],
+          ["[]\n[]", "true"],
+        ]
+      : []),
+    ...(q.number === 149
+      ? [
+          ["[]", "0"],
+          ["-7", "1"],
+          ["8 null 2 -1", "3"],
+        ]
+      : []),
     ...(extra.get(q.number)?.cases ?? []),
   ];
   for (const [i, language] of ["Java", "Python", "C++"].entries()) {

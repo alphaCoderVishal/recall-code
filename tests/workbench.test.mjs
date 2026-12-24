@@ -5,7 +5,7 @@ import bank from "../judge/cases.json" with { type: "json" };
 import { judge } from "../judge/check.js";
 import { starter } from "../src/starters.js";
 import { submit } from "../src/submit.js";
-import { casesFor, languages, resultsText } from "../src/runner.js";
+import { verdict, casesFor, languages, resultsText } from "../src/runner.js";
 import { assessment, startRound, finishRound } from "../src/round.js";
 import { readiness } from "../src/prep.js";
 import { readRoute } from "../src/routes.js";
@@ -153,4 +153,62 @@ test("judge uses Workers-compatible manual redirects and stops on a 3xx", async 
     ["/api/list.json", "manual"],
     ["/api/compile.json", "manual"],
   ]);
+});
+
+test("ordered group mutations agree through sample runner and hidden judge", async () => {
+  let changed = 0,
+    mutants = 0,
+    missed = 0;
+  for (const id of ["rc-198", "rc-201", "rc-208"]) {
+    const cases = [
+      ...bank[id],
+      ...casesFor(id).map((c) => [c.input, c.expected]),
+    ];
+    for (const [input, expected] of cases) {
+      const a = JSON.parse(expected);
+      if (a.some((g) => new Set(g).size > 1)) changed++;
+      const i = a.findIndex((g) => new Set(g).size > 1);
+      const faults = [
+        a.slice(1),
+        [...a, a[0]],
+        ...(i < 0 ? [] : [a.map((g, j) => (j === i ? [...g].reverse() : g))]),
+      ];
+      if (!a.length) faults.splice(0, 1);
+      for (const [rows, pass] of [
+        [[...a].reverse(), true],
+        ...faults.map((r) => [r, false]),
+      ]) {
+        const output = JSON.stringify(rows);
+        const ok =
+          verdict(
+            { status: "0", program_output: output },
+            expected,
+            id,
+            input,
+            "Python",
+          ).state === "Passed";
+        if (!pass) {
+          mutants++;
+          if (ok) missed++;
+        }
+        assert.equal(ok, pass, id);
+        if (!bank[id].some(([x]) => x === input)) continue;
+        const res = await judge(request({ ...body, id }), async (url, opts) => {
+          if (url.endsWith("list.json")) return Response.json(list);
+          const { stdin } = JSON.parse(opts.body);
+          return Response.json({
+            status: "0",
+            program_output:
+              stdin === input ? output : bank[id].find(([x]) => x === stdin)[1],
+          });
+        });
+        assert.equal(
+          (await res.json()).state,
+          pass ? "Accepted" : "Wrong answer",
+        );
+      }
+    }
+  }
+  console.log("Ordered group faults", mutants, "missed", missed);
+  assert.equal(changed, 7);
 });
