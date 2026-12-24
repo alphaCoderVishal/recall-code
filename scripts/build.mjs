@@ -57,6 +57,7 @@ for (const file of [
 await mkdir("dist/src", { recursive: true });
 await copyFile("src/styles.css", "dist/src/styles.css");
 await copyFile("src/prep.css", "dist/src/prep.css");
+await copyFile("src/diagram.css","dist/src/diagram.css");
 await copyFile("src/practice.css", "dist/src/practice.css");
 await copyFile("src/launch.css", "dist/src/launch.css");
 await copyFile("src/theme.js", "dist/src/theme.js");

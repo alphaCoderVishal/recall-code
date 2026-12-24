@@ -1,3 +1,4 @@
+import { validDiagram } from "./diagram.js";
 // Each checkpoint includes a follow-up constraint and a concrete review criterion.
 export const exercises = [
   {
@@ -178,6 +179,7 @@ export function validDesign(records) {
       const task = exercises.find((t) => t.id === r?.id);
       return (
         task &&
+        (r.diagram === undefined || validDiagram(r.diagram)) &&
         Array.isArray(r.answers) &&
         r.answers.length === task.steps.length &&
         r.answers.every((a) => typeof a === "string" && a.length <= 4000) &&
@@ -211,7 +213,13 @@ export function designExercise(data, id, esc, draft) {
   const saved = draft ?? data.designs?.find((x) => x.id === id);
   return `<div class="prep exercise"><div class="page-heading"><div><div class="eyebrow kicker">${task.kind}</div><h1>${task.title}</h1><p>${task.brief}</p></div><button data-action="navigate" data-value="design">All exercises</button></div>
  <section class="sheet"><h2>What to deliver</h2><p>${esc(task.goal)}</p><p class="muted small">State any assumptions. Use the three prompts below to describe your design, justify one trade-off and test a failure case.</p></section>
- <form id="design-form" data-id="${task.id}">${task.steps
+ <form id="design-form" data-id="${task.id}" data-diagram="${esc(JSON.stringify(saved?.diagram ?? null))}">
+ <section class="sheet diagram-panel">
+ <div class="diagram-heading"><span class="diagram-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="2" width="8" height="6" rx="1.5"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="1.5" y="16" width="7" height="6" rx="1.5"/><rect x="15.5" y="16" width="7" height="6" rx="1.5"/></svg></span>
+ <div><h2>Architecture diagram</h2><span class="muted small" id="diagram-info">Connect components and explain how they work together.</span></div>
+ <button type="button" data-action="diagram-open">${saved?.diagram ? "Edit diagram" : "Draw diagram"}</button></div>
+ <div id="diagram-preview"></div></section>
+ ${task.steps
    .map(
      (
        [title, prompt, criterion, example],
@@ -233,6 +241,9 @@ export function scoreDesign(form) {
 export function readDesign(form, complete = false) {
   const result = {
     id: form.dataset.id,
+    ...(form.dataset.diagram && form.dataset.diagram !== "null"
+      ? { diagram: JSON.parse(form.dataset.diagram) }
+      : {}),
     answers: [...form.querySelectorAll("textarea")].map((t) => t.value),
     checks: [...form.querySelectorAll("input")].map((t) => t.checked),
     complete,
