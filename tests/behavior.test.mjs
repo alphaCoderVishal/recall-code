@@ -110,6 +110,8 @@ test("track completion uses saved evidence and carries between targets", () => {
   for (const step of [coding, design, behavior])
     assert.equal(stepDone(data, step), false);
   data.attempts.push({ id: coding.id, outcome: "solo" });
+  assert.equal(stepDone(data, coding), false);
+  data.attempts.push({ id: coding.id, outcome: "verified" });
   data.designs[0].complete = true;
   data.stories = [story];
   for (const step of [coding, design, behavior, companies.spotify.steps[0]])

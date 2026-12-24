@@ -1,6 +1,6 @@
 import { renderBrief } from "./briefs.js";
 import { landing } from "./launch.js";
-import { editorPanel } from "./runner.js";
+import { editorPanel, sampleVerified } from "./runner.js";
 import { interviewPanel } from "./interviewer.js";
 import {
   tracks,
@@ -70,30 +70,30 @@ const pct = (count, total) =>
 export function metrics(stats) {
   const items = [
     [
-      "Independent solves",
+      "Verified solves",
       stats.independent,
-      "Problems solved solo on the latest try",
+      "Passed original examples without hints on the latest try",
     ],
     [
-      "Solo rate",
+      "Sample pass rate",
       pct(stats.solved, stats.total),
-      `${stats.solved} of ${stats.total} timed attempts`,
+      `${stats.solved} of ${stats.total} timed attempts · ${stats.selfAssessed} self-assessed solves`,
     ],
     [
       "Retention",
       pct(stats.kept, stats.retests),
-      `${stats.kept} of ${stats.retests} later-day retests after a solo solve`,
+      `${stats.kept} of ${stats.retests} later-day retests after a verified solve`,
     ],
     [
       "Average solve time",
       stats.average === null ? "—" : duration(stats.average),
-      "Independent attempts · mm:ss",
+      "Verified solves · mm:ss",
     ],
   ];
   return `<div class="metrics">${items.map(([title, value, note]) => `<article><div>${title}</div><strong>${value}</strong><small>${note}</small></article>`).join("")}</div>`;
 }
 function topicPanel(stats) {
-  return `<section class="sheet"><h2>Topic performance</h2><p class="muted small">Independent solves by primary topic, weakest first.</p>
+  return `<section class="sheet"><h2>Topic performance</h2><p class="muted small">Sample-verified solves by primary topic, weakest first.</p>
     ${stats.groups.map((g) => `<div class="topic-line"><div class="split"><strong>${g.name}</strong><span>${g.solved}/${g.total} · ${pct(g.solved, g.total)}</span></div><progress aria-label="${g.name}" value="${g.solved}" max="${g.total}"></progress></div>`).join("") || `<p>Finish a round to see where you need more practice.</p>`}</section>`;
 }
 function revisionPanel(stats) {
@@ -125,7 +125,7 @@ export function dashboard(data, due) {
     <p class="muted small">Aim for ${target} problems. Weak topics and due retries take priority.</p>
     ${["Pattern practice", "Mock interviews", "Final review"].map((label, i) => `<div class="task ${phase === label && days >= 0 ? "current" : ""}"><strong>${label}</strong><small>${["11+ days left", "4–10 days left", "Last 3 days"][i]}</small></div>`).join("")}</section></div>
     ${stats.total ? revisionPanel(stats) : ""}</div></div>${stats.total ? metrics(stats) : '<p class="first-practice">After your first round, you’ll see your results and next review date here.</p>'}
-    <p class="muted small">Readiness is based on self-assessed timed rounds. View Progress for details.</p></div>`;
+    <p class="muted small">Solve credit requires both original examples to pass without hints. View Progress for details.</p></div>`;
 }
 
 export function interviewLobby(data) {
@@ -146,7 +146,7 @@ export function interviewLobby(data) {
 export function report(data) {
   const stats = readiness(data.attempts);
   return `<div class="prep report"><div class="page-heading"><div><div class="eyebrow kicker">TIMED INTERVIEWS</div><h1>Interview readiness</h1>
-  <p class="muted">Based on self-assessed coding rounds, separate from flashcard ratings.</p></div>${navigate("interviews", "Take an interview", "primary")}</div>
+  <p class="muted">Verification covers the two original examples only. Self-assessments, including earlier solves, count as practice.</p></div>${navigate("interviews", "Take an interview", "primary")}</div>
   ${metrics(stats)}<div class="prep-grid">${topicPanel(stats)}<section class="sheet"><h2>Recent rounds</h2>
   ${
     (data.attempts ?? [])
@@ -172,15 +172,15 @@ export function roundView(r) {
       <details><summary>Reference Java solution</summary><p class="small muted">This shows the core method. Your standalone program also needs input parsing and output formatting.</p><pre class="code">${escapeHTML(q.code)}</pre></details>
       <h3>Interview follow-up</h3><p>${escapeHTML(q.followUp)}</p>`
         : `<h3>Before you finish</h3><ol><li>Restate the task and clarify any assumptions.</li><li>Write a standalone program that reads standard input and prints the requested output.</li><li>Test a boundary case and explain time and space costs.</li></ol>
-    ${r.hint ? `<p class="hint">Pattern hint · ${escapeHTML(q.tags)}</p>` : '<button data-action="hint">Reveal hint</button><p class="muted small">Using a hint rules out an independent solve.</p>'}`
+    ${r.hint ? `<p class="hint">Pattern hint · ${escapeHTML(q.tags)}</p>` : '<button data-action="hint">Reveal hint</button><p class="muted small">Using a hint rules out sample verification.</p>'}`
     }</section>
     ${r.mock ? interviewPanel(r, escapeHTML) : finished ? "" : '<button data-action="enable-mock">Add mock interviewer</button>'}</div>
     <div class="stacked">${finished ? `<section class="sheet"><label>Your answer · ${escapeHTML(r.language)}<textarea id="draft" readonly>${escapeHTML(r.draft)}</textarea></label></section>` : editorPanel(r, escapeHTML)}
     ${
       finished
         ? `<section class="sheet"><h2>${r.timeout ? "Time’s up" : "How did you do?"}</h2><p>${r.timeout ? "Save this timeout to schedule a retry tomorrow." : "Compare your answer with the guide. Check correctness, complexity and edge cases before rating yourself."}</p>
-    <div class="actions">${(r.timeout ? ["timeout"] : r.hint ? ["helped", "missed"] : r.draft.trim() ? ["solo", "helped", "missed"] : ["missed"]).map((key, i) => `<button class="${i === 0 ? "primary" : ""}" data-action="assess" data-value="${key}">${key === "timeout" ? "Save timeout" : outcomes[key]}</button>`).join("")}</div>
-    <p class="muted small">Only your result and timing are saved. Saving closes the draft.</p><button class="quiet" data-action="leave-round">Discard round</button></section>`
+    <div class="actions">${(r.timeout ? ["timeout"] : r.hint ? ["helped", "missed"] : r.draft.trim() ? [sampleVerified(r) ? "verified" : "solo", "helped", "missed"] : ["missed"]).map((key, i) => `<button class="${i === 0 ? "primary" : ""}" data-action="assess" data-value="${key}">${key === "timeout" ? "Save timeout" : outcomes[key]}</button>`).join("")}</div>
+    <p class="muted small">${sampleVerified(r) ? "Both original examples passed. Hidden cases were not tested." : "Only hint-free runs that pass both original examples earn verified credit."} Only your result and timing are saved. Saving closes the draft.</p><button class="quiet" data-action="leave-round">Discard round</button></section>`
         : ""
     }</div></div></div>`;
 }

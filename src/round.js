@@ -1,4 +1,4 @@
-import { restoreTools } from "./runner.js";
+import { restoreTools, sampleVerified } from "./runner.js";
 import { catalogById } from "./catalog.js";
 import { validAttempt } from "./prep.js";
 const key = (account) => `recallcode.round.${account ?? "guest"}`;
@@ -40,6 +40,7 @@ export function assessment(r, outcome) {
   if (
     !validAttempt(a) ||
     r.timeout !== (outcome === "timeout") ||
+    (outcome === "verified" && !sampleVerified(r)) ||
     (!r.draft.trim() && outcome === "solo")
   )
     throw new Error("Invalid assessment");

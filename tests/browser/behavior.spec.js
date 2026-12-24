@@ -1,3 +1,4 @@
+import { casesFor } from "../../src/briefs.js";
 import { expect, test } from "@playwright/test";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const state = (page) =>
@@ -24,15 +25,13 @@ test("resume questions stay private by default and drafts become rehearsal cards
   await expect(page.locator("#resume-results")).toContainText(
     "specific achievement",
   );
-  await page
-    .locator("#resume-file")
-    .setInputFiles({
-      name: "notes.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from(
-        "private@example.test\nBuilt <img src=x> cache that cut latency by 36%\nLed the secret dashboard project",
-      ),
-    });
+  await page.locator("#resume-file").setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(
+      "private@example.test\nBuilt <img src=x> cache that cut latency by 36%\nLed the secret dashboard project",
+    ),
+  });
   await expect(page.getByLabel("Resume text")).toHaveValue(/private@/);
   await button(page, "Generate questions").click();
   await expect(page.locator("#resume-results img")).toHaveCount(0);
@@ -119,10 +118,38 @@ test("company plans launch rounds, designs and stories and preserve shared progr
   await expect(active.getByRole("link")).toHaveAttribute("href", /atoz.amazon/);
   await page.screenshot({ path: "test-results/tracks.png", fullPage: true });
   await button(page, "Start round").first().click();
-  await page.getByLabel("Coding scratchpad").fill("return result;");
+  await page.route("https://wandbox.org/api/**", (route) => {
+    if (route.request().url().endsWith("list.json"))
+      return route.fulfill({
+        json: [{ name: "openjdk-jdk-21+35", language: "Java" }],
+      });
+    const stdin = route.request().postDataJSON().stdin;
+    const example = casesFor("lc-56").find((c) => c.input === stdin);
+    return route.fulfill({
+      json: { status: "0", program_output: example?.expected ?? "custom" },
+    });
+  });
+  const editor = page.getByLabel("Coding scratchpad");
+  await editor.fill("class Main {}");
+  const run = button(page, "Run on Wandbox"),
+    status = page.locator("#check-status");
+  await run.click();
+  await expect(status).toContainText("Verified on samples");
+  await editor.fill("class Main { }");
+  await expect(status).toBeEmpty();
+  await page.locator(".cases summary").click();
+  await page.getByLabel("Input 1").fill("custom");
+  await page.getByLabel("Expected output 1").fill("custom");
+  await run.click();
+  await expect(page.locator("#run-output")).toContainText("Case 2 · Passed");
+  await expect(status).toContainText("Practice only");
+  await button(page, "Restore original examples").click();
+  await run.click();
+  await expect(status).toContainText("Verified on samples");
   await page.reload();
   await button(page, "Finish round").click();
-  await button(page, "Solved independently").click();
+  await button(page, "Verified on samples").click();
+  expect((await state(page)).attempts[0].outcome).toBe("verified");
   await expect(active).toContainText("✓ Done");
   await button(page, "Open design").click();
   for (const part of await page.locator("#design-form textarea").all())

@@ -86,7 +86,7 @@ export function companyView(data) {
         ? `<section class="sheet" id="active-company">
       <div class="split"><h2>${current.name} · ${current.role}</h2><a href="${current.url}" target="_blank" rel="noopener noreferrer">Official hiring guide ↗</a></div>
       <p>${current.format}</p>
-      <p class="small muted">Progress carries across tracks. Each step needs an independent solve, a finished design or a saved story with all four STAR parts. Coding rounds also count toward your daily plan.</p>
+      <p class="small muted">Progress carries across tracks. Each step needs a hint-free solve verified on both original examples, a finished design or a saved story with all four STAR parts. Coding rounds also count toward your daily plan.</p>
       ${current.steps
         .map((step, i) => {
           const item = describe(data, step),

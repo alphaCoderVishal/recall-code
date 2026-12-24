@@ -47,14 +47,17 @@ test("interactive homepage and personalized plan survive reload and edits", asyn
   await page.getByLabel("Coding scratchpad").fill("return result;");
   await button(page, "Finish round").click();
   await expect(page.getByText("Reference Java solution")).toBeVisible();
-  await button(page, "Solved independently").click();
+  await expect(button(page, "Verified on samples")).toHaveCount(0);
+  await button(page, "Self-assessed solve").click();
   await expect(page.getByText(/Daily goal complete/)).toBeVisible();
   await page.reload();
-  await expect(page.locator(".metrics")).toContainText("100%");
+  await expect(page.locator(".metrics")).toContainText(
+    "0 of 1 timed attempts · 1 self-assessed",
+  );
   expect((await data(page)).attempts[0].outcome).toBe("solo");
   await button(page, "Progress").click();
   await expect(page.getByText("Recent rounds")).toBeVisible();
-  await expect(page.locator(".report")).toContainText("Solved independently");
+  await expect(page.locator(".report")).toContainText("Self-assessed solve");
 });
 test("blind round hides clues, retains a tab draft and records an assisted result", async ({
   page,
@@ -74,7 +77,7 @@ test("blind round hides clues, retains a tab draft and records an assisted resul
   await button(page, "Reveal hint").click();
   await expect(page.getByText(/Pattern hint/)).toBeVisible();
   await button(page, "Finish round").click();
-  await expect(button(page, "Solved independently")).toHaveCount(0);
+  await expect(button(page, "Verified on samples")).toHaveCount(0);
   await button(page, "Needed help").click();
   await expect(page.locator("main")).toContainText("Smart revision");
   const state = await data(page);

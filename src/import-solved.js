@@ -166,7 +166,7 @@ export function openSolvedImport({ openModal, modal, getData, save }) {
         submit.textContent = "Import matched problems";
         result.append(document.createElement("p"));
         result.lastChild.textContent =
-          "Existing cards and schedules stay intact. Imported solves are available for retesting and do not count toward your solo rate.";
+          "Existing cards and schedules stay intact. Imported solves are available for retesting and do not count toward your sample pass rate.";
       }
     },
   );

@@ -9,9 +9,22 @@ import {
   drillView,
   topicPreview,
 } from "./launch.js";
-import { designExercise, scoreDesign, saveDesign } from "./design.js";
+import {
+  designExercise,
+  scoreDesign,
+  saveDesign,
+  exercises,
+  readDesign,
+  validDesign,
+} from "./design.js";
 import { openSolvedImport } from "./import-solved.js";
-import { starters, runCases, resultsText } from "./runner.js";
+import {
+  starters,
+  runCases,
+  resultsText,
+  casesFor,
+  sampleVerified,
+} from "./runner.js";
 import { interviewTurn, deviceReview } from "./interviewer.js";
 import {
   dashboard,
@@ -171,7 +184,11 @@ function commit(next) {
     else saveData(localStorage, next);
     data = next;
     return true;
-  } catch {
+  } catch (error) {
+    if (error.code === "STALE_TAB") {
+      notify(error.message);
+      return false;
+    }
     notify(
       "Could not save. Browser storage may be full or unavailable. Export a backup before continuing.",
     );
@@ -456,9 +473,15 @@ function clearRun() {
   if (output) output.textContent = "";
   if (button) button.disabled = false;
 }
+function invalidateCheck() {
+  clearRun();
+  delete round.sampleCheck;
+  const status = app.querySelector("#check-status");
+  if (status) status.textContent = "";
+}
 function changeDraft(draft) {
   if (!round || round.finished != null || Date.now() >= round.end) return;
-  clearRun();
+  invalidateCheck();
   round.draft = draft;
   persistRound();
 }
@@ -486,7 +509,8 @@ async function attachEditor(current) {
 async function executeRound() {
   if (!round.draft.trim())
     return notify("Write a program before running tests.");
-  clearRun();
+  invalidateCheck();
+  persistRound();
   const controller = (execution = new AbortController());
   const output = app.querySelector("#run-output"),
     button = app.querySelector('[data-action="run"]');
@@ -495,7 +519,18 @@ async function executeRound() {
   const timeout = setTimeout(() => controller.abort(), 45000);
   try {
     const result = await runCases(round, controller.signal);
-    if (execution === controller) output.textContent = resultsText(result);
+    if (
+      execution === controller &&
+      !controller.signal.aborted &&
+      Date.now() < round.end
+    ) {
+      output.textContent = resultsText(result);
+      round.sampleCheck = result.sampleCheck;
+      app.querySelector("#check-status").textContent = sampleVerified(round)
+        ? "Verified on samples"
+        : "Practice only. Verification requires passing both original examples without hints.";
+      persistRound();
+    }
   } catch (error) {
     if (execution === controller)
       output.textContent = controller.signal.aborted
@@ -557,7 +592,66 @@ async function askDevice() {
     button.disabled = false;
   }
 }
-function saveExercise(complete) {
+
+const designDrafts = new Map();
+const draftKey = (id) => `recallcode.design.${cloudUser?.id ?? "guest"}.${id}`;
+const savedDesign = () =>
+  JSON.stringify(data.designs?.find((item) => item.id === designId) ?? null);
+let designBase;
+function restoreDesign() {
+  if (!designId) return;
+  designBase = savedDesign();
+  const key = draftKey(designId);
+  try {
+    const pending =
+      designDrafts.get(key) ?? JSON.parse(sessionStorage.getItem(key));
+    if (
+      pending?.draft?.id === designId &&
+      validDesign([pending.draft]) &&
+      typeof pending.base === "string"
+    ) {
+      designBase = pending.base;
+      return pending.draft;
+    }
+  } catch {
+    /* The saved exercise remains available. */
+  }
+}
+function autosaveDesign(form) {
+  scoreDesign(form);
+  const draft = readDesign(form);
+  if (!draft) return;
+  const key = draftKey(draft.id),
+    pending = { draft, base: designBase };
+  designDrafts.set(key, pending);
+  const status = form.querySelector("#design-autosave");
+  try {
+    sessionStorage.setItem(key, JSON.stringify(pending));
+    status.textContent = "Autosaved in this tab.";
+  } catch {
+    status.textContent =
+      "Tab storage unavailable. Save draft before reloading.";
+  }
+}
+function clearDesignDraft(id) {
+  const key = draftKey(id);
+  designDrafts.delete(key);
+  try {
+    sessionStorage.removeItem(key);
+  } catch {
+    /* Tab storage unavailable. */
+  }
+}
+function saveExercise(complete, base = designBase) {
+  const current = savedDesign();
+  if (base !== current)
+    return confirmAction(
+      "Exercise changed elsewhere",
+      "Saving will replace updated answers for this exercise with the draft from this tab.",
+      () => saveExercise(complete, current),
+      "Replace answers",
+    );
+
   const form = app.querySelector("#design-form");
   const next = saveDesign(data, form, complete);
   if (!next)
@@ -567,12 +661,14 @@ function saveExercise(complete) {
       !commitPractice(next, "Exercise saved. See your self-checks in Design.")
     )
       return;
+    clearDesignDraft(designId);
     designId = null;
     screen = trackDesign ? "tracks" : "design";
     trackDesign = false;
     window.scrollTo(0, 0);
   } else {
     if (!commit(next)) return;
+    clearDesignDraft(designId);
     notify("Draft saved.");
   }
   render();
@@ -736,6 +832,12 @@ function interviewAction(name, value, targetId) {
       );
     changeDraft(starters[round.language]);
   }
+  if (["add-case", "remove-case", "restore-cases", "hint"].includes(name))
+    invalidateCheck();
+  if (name === "restore-cases") {
+    round.cases = casesFor(round.id);
+    round.casesOpen = true;
+  }
   if (name === "add-case" && round.cases.length < 5) {
     round.cases.push({ input: "", expected: "" });
     round.casesOpen = true;
@@ -784,7 +886,7 @@ function render() {
           data.attempts?.length)) ||
       (screen === "interviews" && data.attempts?.length) ||
       (screen === "review" && !activeCard() && completed));
-  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Coding interview prep</span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
+  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc, restoreDesign()) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Coding interview prep</span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
   if (showHabit)
     app.querySelector("main").insertAdjacentHTML("afterbegin", habitPanel(due));
   if (app.querySelector("#design-form"))
@@ -1325,7 +1427,7 @@ app.addEventListener("input", (e) => {
     if (Date.now() >= round.end) return tick();
     changeDraft(e.target.value);
   }
-  if (e.target.closest("#design-form")) scoreDesign(e.target.form);
+  if (e.target.closest("#design-form")) autosaveDesign(e.target.form);
   if (round && round.finished == null && e.target.id === "reasoning") {
     round.reasoning = e.target.value;
     persistRound();
@@ -1333,7 +1435,7 @@ app.addEventListener("input", (e) => {
   if (round && round.finished == null && e.target.dataset.case !== undefined) {
     round.cases[Number(e.target.dataset.case)][e.target.dataset.field] =
       e.target.value;
-    clearRun();
+    invalidateCheck();
     persistRound();
   }
   if (e.target.id === "search") {
@@ -1359,6 +1461,7 @@ app.addEventListener("change", async (e) => {
     return;
   }
   if (e.target.id === "language" && round && round.finished == null) {
+    invalidateCheck();
     round.language = e.target.value;
     persistRound();
     render();
@@ -1472,13 +1575,15 @@ document.addEventListener("keydown", (e) => {
     rate(RATINGS[Number(e.key) - 1]);
 });
 window.addEventListener("storage", (e) => {
+  if (cloudUser && e.key === cloud?.store.key())
+    return cloud.store.storageChanged();
   if (cloudUser || e.key !== STORAGE_KEY) return;
   try {
     if (!e.newValue) throw new Error();
     data = validateData(JSON.parse(e.newValue));
     blocked = false;
     resetSession();
-    render();
+    if (!designId && !round) render();
     notify("Updated from another tab.");
   } catch {
     blocked = true;
@@ -1496,7 +1601,10 @@ cloud = createCloud({
   onUser(user) {
     if (user?.id !== cloudUser?.id) {
       if (modal.open) modal.close();
-      if (cloudUser) saveRound(cloudUser.id, null);
+      if (cloudUser) {
+        saveRound(cloudUser.id, null);
+        for (const { id } of exercises) clearDesignDraft(id);
+      }
       designId = null;
       round = loadRound(user?.id);
       screen = "dashboard";

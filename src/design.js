@@ -205,10 +205,10 @@ export function designList(data) {
    )
    .join("")}</div></div>`;
 }
-export function designExercise(data, id, esc) {
+export function designExercise(data, id, esc, draft) {
   const task = exercises.find((t) => t.id === id);
   if (!task) return designList(data);
-  const saved = data.designs?.find((x) => x.id === id);
+  const saved = draft ?? data.designs?.find((x) => x.id === id);
   return `<div class="prep exercise"><div class="page-heading"><div><div class="eyebrow kicker">${task.kind}</div><h1>${task.title}</h1><p>${task.brief}</p></div><button data-action="navigate" data-value="design">All exercises</button></div>
  <section class="sheet"><h2>What to deliver</h2><p>${esc(task.goal)}</p><p class="muted small">State any assumptions. Use the three prompts below to describe your design, justify one trade-off and test a failure case.</p></section>
  <form id="design-form" data-id="${task.id}">${task.steps
@@ -221,7 +221,7 @@ export function designExercise(data, id, esc) {
  <label class="check"><input type="checkbox" name="check" value="${i}" ${saved?.checks[i] ? "checked" : ""}>${criterion}</label></section>`,
    )
    .join("")}
- <div class="sheet"><h2 id="design-score" aria-live="polite"></h2><p class="small muted">This is a self-review. Save before leaving to keep your notes and checks with your practice data.</p><div class="actions"><button data-action="design-save">Save draft</button><button class="primary" data-action="design-complete">Finish exercise</button></div></div></form></div>`;
+ <div class="sheet"><h2 id="design-score" aria-live="polite"></h2><p class="small muted">This is a self-review. Save draft to keep your answers across sessions.</p><p id="design-autosave" class="small muted" aria-live="polite">${draft ? "Restored a draft from this tab." : "Changes autosave in this tab."}</p><div class="actions"><button data-action="design-save">Save draft</button><button class="primary" data-action="design-complete">Finish exercise</button></div></div></form></div>`;
 }
 export function scoreDesign(form) {
   const done = [...form.querySelectorAll('[name="answer"]')].filter((t) =>
@@ -230,14 +230,18 @@ export function scoreDesign(form) {
   form.querySelector("#design-score").textContent =
     `${done}/3 answered · ${form.querySelectorAll("input:checked").length}/3 criteria met`;
 }
-export function saveDesign(data, form, complete) {
+export function readDesign(form, complete = false) {
   const result = {
     id: form.dataset.id,
     answers: [...form.querySelectorAll("textarea")].map((t) => t.value),
     checks: [...form.querySelectorAll("input")].map((t) => t.checked),
     complete,
   };
-  if (!validDesign([result])) return null;
+  return validDesign([result]) ? result : null;
+}
+export function saveDesign(data, form, complete) {
+  const result = readDesign(form, complete);
+  if (!result) return null;
   return {
     ...data,
     designs: [

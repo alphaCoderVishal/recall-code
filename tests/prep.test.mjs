@@ -22,7 +22,7 @@ const plan = {
   date: dateKey(now, 30),
 };
 const data = { version: 1, questions: [], cards: [], history: [], plan };
-const attempt = (offset, outcome = "solo", id = "lc-1") => ({
+const attempt = (offset, outcome = "verified", id = "lc-1") => ({
   id,
   outcome,
   minutes: 20,

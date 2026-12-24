@@ -35,7 +35,8 @@ export const tracks = {
 export const levels = ["Student / new grad", "1–3 years", "4+ years"];
 export const budgets = [15, 30, 45, 60, 90, 120];
 export const outcomes = {
-  solo: "Solved independently",
+  verified: "Verified on samples",
+  solo: "Self-assessed solve",
   helped: "Needed help",
   missed: "Couldn’t solve",
   timeout: "Time expired",
@@ -77,7 +78,7 @@ export function validAttempt(a) {
     typeof a.outcome === "string" &&
     Object.hasOwn(outcomes, a.outcome) &&
     typeof a.hint === "boolean" &&
-    !(a.hint && a.outcome === "solo")
+    !(a.hint && ["solo", "verified"].includes(a.outcome))
   );
 }
 export { promptFor } from "./briefs.js";
@@ -93,24 +94,24 @@ export function readiness(attempts = [], now = Date.now()) {
     const q = byId.get(a.id),
       prior = latest.get(a.id);
     const day = dateKey(a.at),
-      solo = a.outcome === "solo";
+      verified = a.outcome === "verified";
     const group = groups.get(topic(q)) ?? {
       name: topic(q),
       total: 0,
       solved: 0,
     };
     group.total++;
-    if (solo) {
+    if (verified) {
       times.push(a.seconds);
       group.solved++;
     }
     groups.set(group.name, group);
     // Count only the first retest on a later day after an independent solve.
-    if (prior?.outcome === "solo" && day > dateKey(prior.at)) {
+    if (prior?.outcome === "verified" && day > dateKey(prior.at)) {
       retests++;
-      if (solo) kept++;
+      if (verified) kept++;
     }
-    const streak = solo
+    const streak = verified
       ? (prior?.streak ?? 0) +
         Number(!prior || day > dateKey(prior.at) || !prior.streak)
       : 0;
@@ -134,6 +135,7 @@ export function readiness(attempts = [], now = Date.now()) {
     kept,
     retests,
     solved: times.length,
+    selfAssessed: attempts.filter((a) => a.outcome === "solo").length,
     total: attempts.length,
     independent: [...latest.values()].filter((a) => a.streak).length,
     average: times.length

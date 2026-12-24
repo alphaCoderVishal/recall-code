@@ -209,7 +209,7 @@ const questions = [
   ],
   [
     "How does RecallCode measure progress?",
-    "You rate each round after comparing your answer with the guide. Hints rule out an independent solve. Retention measures how often you solve a problem independently again on a later day. Flashcard ratings are tracked separately.",
+    "You rate each round after comparing your answer with the guide. For verified credit, pass both original examples without hints. Retention measures how often you repeat that on a later day. Flashcard ratings are tracked separately.",
   ],
   [
     "Can I bring my LeetCode history?",

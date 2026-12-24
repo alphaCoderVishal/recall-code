@@ -1,3 +1,4 @@
+import { matchesOutput } from "./grading.js";
 import { casesFor } from "./briefs.js";
 export { casesFor };
 export const languages = ["Java", "Python", "C++"];
@@ -28,9 +29,34 @@ export function compilerFor(list, language) {
     );
   return compiler.name;
 }
-export function verdict(result, expected) {
+function originalCases(id, cases) {
+  if (!/^lc-\d+$/.test(id)) return false;
+  const originals = casesFor(id);
+  return (
+    originals.length === cases.length &&
+    originals.every(
+      ({ input, expected }, i) =>
+        expected !== "" &&
+        expected === cases[i].expected &&
+        input === cases[i].input,
+    )
+  );
+}
+export function sampleVerified(r) {
+  const check = r.sampleCheck;
+  return (
+    !!check &&
+    !r.hint &&
+    !r.timeout &&
+    !!r.draft.trim() &&
+    check.id === r.id &&
+    check.language === r.language &&
+    check.draft === r.draft &&
+    originalCases(r.id, r.cases)
+  );
+}
+export function verdict(result, expected, id, input) {
   const output = String(result.program_output ?? "");
-  const normalize = (s) => s.replace(/\r\n/g, "\n").trimEnd();
   const ok = String(result.status) === "0" && !result.signal;
   const details = [result.compiler_error, result.program_error, result.signal]
     .filter(Boolean)
@@ -39,7 +65,7 @@ export function verdict(result, expected) {
     ? "Error"
     : expected === ""
       ? "Ran"
-      : normalize(output) === normalize(expected)
+      : matchesOutput(id, input, output, expected)
         ? "Passed"
         : "Failed";
   return {
@@ -50,7 +76,7 @@ export function verdict(result, expected) {
   };
 }
 export async function runCases(
-  { language, draft, cases },
+  { id, language, draft, cases },
   signal,
   request = fetch,
 ) {
@@ -73,6 +99,7 @@ export async function runCases(
       throw Error("Wandbox is unavailable (" + res.status + "). Retry later.");
     return res.json();
   }
+  cases = cases.map(({ input, expected }) => ({ input, expected }));
   const compiler = compilerFor(await send("list.json"), language);
   const results = [];
   for (const { input, expected } of cases) {
@@ -86,11 +113,17 @@ export async function runCases(
         save: false,
       }),
     });
-    const result = verdict(response, expected);
+    const result = verdict(response, expected, id, input);
     results.push(result);
     if (result.state === "Error" && response.compiler_error) break;
   }
-  return { compiler, results };
+  const sampleCheck =
+    originalCases(id, cases) &&
+    results.length === cases.length &&
+    results.every((result) => result.state === "Passed")
+      ? { id, language, draft }
+      : null;
+  return { compiler, results, sampleCheck };
 }
 export function restoreTools(r, saved) {
   r.casesOpen = saved.casesOpen === true;
@@ -109,6 +142,7 @@ export function restoreTools(r, saved) {
     )
       ? saved.cases
       : casesFor(r.id);
+  if (saved.sampleCheck) r.sampleCheck = saved.sampleCheck;
   r.mock = saved.mock === true;
   r.reasoning =
     typeof saved.reasoning === "string" ? saved.reasoning.slice(0, 1800) : "";
@@ -135,7 +169,7 @@ export function editorPanel(r, esc) {
  <div id="editor"></div>
  <div class="split editor-actions"><button data-action="template">Insert starter</button><small>${r.language === "Java" ? "Use class Main with a main method." : "Read stdin and print to stdout."}</small></div>
  <details class="cases" ${r.casesOpen ? "open" : ""}><summary>Test cases (${r.cases.length})</summary>
- <p class="small muted">Read standard input and print only the requested output. Checks compare text. If more than one answer is valid, adjust the expected output to match your choice. Leave expected output blank to inspect stdout.</p>
+ <p class="small muted">Read standard input and print only the requested output. Checks follow the question’s ordering rules. Decimal answers allow a tolerance of 1e-6 (absolute or relative). Leave expected output blank to inspect stdout.</p>
  ${r.cases
    .map(
      (
@@ -145,8 +179,8 @@ export function editorPanel(r, esc) {
  <div class="form-grid"><label>Input ${i + 1}<textarea data-case="${i}" data-field="input" maxlength="4000">${esc(input)}</textarea></label><label>Expected output ${i + 1}<textarea data-case="${i}" data-field="expected" maxlength="4000">${esc(expected)}</textarea></label></div></div>`,
    )
    .join("")}
- ${r.cases.length < 5 ? '<button data-action="add-case">Add test case</button>' : ""}</details>
- <p class="small muted">Run sends your code and test inputs to Wandbox for execution. Keep private data out. Results are sample checks only.</p>
+ ${r.cases.length < 5 ? '<button data-action="add-case">Add test case</button>' : ""} <button data-action="restore-cases">Restore original examples</button></details>
+ <p class="small muted">Run sends your code and test inputs to Wandbox for execution. Keep private data out. Pass both original examples without hints for sample verification. Custom runs count as practice only.</p><p class="small" id="check-status" aria-live="polite">${sampleVerified(r) ? "Verified on samples" : ""}</p>
  <div class="split"><button data-action="run">Run on Wandbox</button><button class="primary" data-action="finish">Finish round</button></div>
  <div id="run-output" aria-live="polite"></div></section>`;
 }

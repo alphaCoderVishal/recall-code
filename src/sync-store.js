@@ -31,8 +31,50 @@ export class SyncStore {
     this.status = status;
     this.onStatus(status, message);
   }
-  persist() {
-    this.storage.setItem(this.key(), JSON.stringify(this.envelope));
+  persist(next) {
+    const raw = JSON.stringify(next);
+    if (this.storage.getItem(this.key()) !== this.cached)
+      throw Object.assign(
+        new Error("Progress changed in another tab. Review it and retry."),
+        { code: "STALE_TAB" },
+      );
+    if (raw !== this.cached) this.storage.setItem(this.key(), raw);
+    this.cached = raw;
+    this.envelope = next;
+  }
+  parse(raw) {
+    const value = JSON.parse(raw);
+    this.validate(value.data);
+    if (
+      !Number.isSafeInteger(value.revision) ||
+      value.revision < 0 ||
+      typeof value.dirty !== "boolean"
+    )
+      throw new Error("Invalid account cache");
+    return value;
+  }
+  refresh() {
+    if (!this.userId || !this.envelope) return false;
+    const raw = this.storage.getItem(this.key());
+    if (raw === this.cached) return false;
+    const next = this.parse(raw);
+    this.cached = raw;
+    this.envelope = next;
+    this.onData(next.data, "tab");
+    this.setStatus(next.dirty ? "offline" : "saved");
+    return true;
+  }
+  storageChanged() {
+    // An active operation rechecks the cache when its network request settles.
+    if (this.running) return;
+    try {
+      this.refresh();
+    } catch {
+      this.setStatus(
+        "error",
+        "Cannot load changes from another tab. Export a backup before recovery.",
+      );
+    }
   }
   async connect(userId, initial) {
     const epoch = ++this.epoch;
@@ -40,16 +82,12 @@ export class SyncStore {
     this.running = null;
     const raw = this.storage.getItem(this.key());
     try {
-      this.envelope = raw
-        ? JSON.parse(raw)
-        : { revision: 0, dirty: false, data: initial };
+      this.cached = raw;
+      this.envelope =
+        raw === null
+          ? { revision: 0, dirty: false, data: initial }
+          : this.parse(raw);
       this.validate(this.envelope.data);
-      if (
-        !Number.isInteger(this.envelope.revision) ||
-        this.envelope.revision < 0 ||
-        typeof this.envelope.dirty !== "boolean"
-      )
-        throw new Error();
     } catch {
       this.envelope = null;
       this.setStatus(
@@ -73,14 +111,20 @@ export class SyncStore {
     if (!this.userId || !this.envelope || this.status === "error")
       throw new Error("Account storage is unavailable.");
     const next = { ...this.envelope, data, dirty: true };
-    this.storage.setItem(this.key(), JSON.stringify(next));
-    this.envelope = next;
+    try {
+      this.persist(next);
+    } catch (error) {
+      if (error.code === "STALE_TAB") this.refresh();
+      throw error;
+    }
     if (this.status !== "conflict") void this.sync();
   }
   async sync(epoch = this.epoch) {
     if (!this.userId || !this.envelope || this.status === "conflict") return;
     if (this.running) return this.running;
-    const task = this.performSync(epoch);
+    const run = () => epoch === this.epoch && this.performSync(epoch);
+    const locks = globalThis.navigator?.locks;
+    const task = locks ? locks.request(this.key(), run) : run();
     this.running = task;
     try {
       await task;
@@ -92,9 +136,18 @@ export class SyncStore {
     const userId = this.userId;
     this.setStatus("syncing");
     try {
+      this.refresh();
       const remote = await this.remote.read(userId);
       if (epoch !== this.epoch) return;
+      this.refresh();
       const remoteRevision = remote?.revision ?? 0;
+      if (remoteRevision < this.envelope.revision) {
+        this.setStatus(
+          "conflict",
+          "Cloud progress is older than the saved copy. Choose which copy to keep.",
+        );
+        return;
+      }
       if (this.envelope.dirty && remoteRevision !== this.envelope.revision) {
         this.setStatus(
           "conflict",
@@ -104,17 +157,15 @@ export class SyncStore {
       }
       if (!this.envelope.dirty && remote) {
         const restored = this.validate(this.unpack(remote.document));
-        this.envelope = {
+        this.persist({
           revision: remoteRevision,
           dirty: false,
           data: restored,
-        };
-        this.persist();
+        });
         this.onData(restored, "remote");
       }
       if (!remote && !this.envelope.dirty) {
-        this.envelope.dirty = true;
-        this.persist();
+        this.persist({ ...this.envelope, dirty: true });
       }
       while (this.envelope.dirty && epoch === this.epoch) {
         const snapshot = this.envelope.data;
@@ -124,13 +175,9 @@ export class SyncStore {
           this.envelope.revision,
         );
         if (epoch !== this.epoch) return;
+        if (this.refresh()) return;
         const changedDuringSave = snapshot !== this.envelope.data;
-        this.envelope = {
-          ...this.envelope,
-          revision,
-          dirty: changedDuringSave,
-        };
-        this.persist();
+        this.persist({ ...this.envelope, revision, dirty: changedDuringSave });
       }
       if (epoch === this.epoch) this.setStatus("saved");
     } catch (error) {
@@ -147,8 +194,11 @@ export class SyncStore {
     if (!["local", "remote"].includes(choice))
       throw new Error("Invalid conflict resolution");
     const epoch = this.epoch;
+    const before = this.envelope;
     const remote = await this.remote.read(this.userId);
     if (epoch !== this.epoch) return;
+    if (this.refresh() || before !== this.envelope)
+      throw Error("Progress changed. Review the latest copy before resolving.");
     // Keep a recoverable account-local copy before either direction replaces a snapshot.
     this.storage.setItem(
       `${this.key()}.recovery`,
@@ -156,21 +206,19 @@ export class SyncStore {
     );
     if (choice === "remote") {
       if (!remote) throw new Error("No cloud copy is available.");
-      this.envelope = {
+      this.persist({
         revision: remote.revision,
         dirty: false,
         data: this.validate(this.unpack(remote.document)),
-      };
-      this.persist();
+      });
       this.onData(this.envelope.data, "remote");
       this.setStatus("saved");
     } else {
-      this.envelope = {
+      this.persist({
         ...this.envelope,
         revision: remote?.revision ?? 0,
         dirty: true,
-      };
-      this.persist();
+      });
       this.setStatus("offline");
       await this.sync();
     }
