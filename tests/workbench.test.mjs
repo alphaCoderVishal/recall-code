@@ -139,3 +139,18 @@ test("unknown routes safely fall back and failed samples explain mismatches", ()
     /value 2/,
   );
 });
+
+test("judge uses Workers-compatible manual redirects and stops on a 3xx", async () => {
+  const calls = [];
+  const result = await judge(request(body), async (url, options) => {
+    // Workers only accepts manual and follow. Redirects must never receive code.
+    calls.push([new URL(url).pathname, options.redirect]);
+    if (!options.body) return Response.json(list);
+    return Response.redirect("https://elsewhere.test/", 307);
+  });
+  assert.equal(result.status, 503);
+  assert.deepEqual(calls, [
+    ["/api/list.json", "manual"],
+    ["/api/compile.json", "manual"],
+  ]);
+});

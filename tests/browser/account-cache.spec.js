@@ -40,18 +40,30 @@ test("offline progress survives a stale tab sync with real browser storage and W
     window.store.save({ company: "amazon" });
     await window.store.sync();
   });
+  // Wait for the browser to propagate the write, without updating the second
+  // tab's in-memory store. It must still be stale when sync starts.
+  await expect
+    .poll(() =>
+      second.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem(window.store.key()))?.data.company,
+      ),
+    )
+    .toBe("amazon");
   const state = await second.evaluate(async () => {
     const store = window.store;
     const previous = store.envelope.data.company;
     await store.sync();
     return {
       previous,
+      refreshed: store.envelope.data.company,
       locks: !!navigator.locks,
       cache: JSON.parse(localStorage.getItem(store.key())),
     };
   });
   expect(state).toEqual({
     previous: null,
+    refreshed: "amazon",
     locks: true,
     cache: { revision: 1, dirty: true, data: { company: "amazon" } },
   });

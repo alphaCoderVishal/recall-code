@@ -46,7 +46,8 @@ export async function judge(request, send = fetch) {
   async function api(path, body) {
     const response = await send("https://wandbox.org/api/" + path, {
       signal,
-      redirect: "error",
+      // Workers supports manual redirects. Reject 3xx below without forwarding code.
+      redirect: "manual",
       ...(body
         ? {
             method: "POST",
