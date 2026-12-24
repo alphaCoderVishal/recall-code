@@ -13,6 +13,13 @@ SDE interview practice with a personalized daily plan, timed coding rounds, guid
 
 For a complete walkthrough of the codebase, architecture diagrams, data model, Supabase and Cloudflare responsibilities, deployment, security boundaries, and troubleshooting, read the [system and codebase guide](docs/system-guide.md).
 
+## Behavioral interviews and company tracks
+
+- **Behavioral** offers eight topics. Paste resume bullets or load a plain text or Markdown file up to 50 KB. Local English keyword rules suggest up to 12 project questions, with follow-ups about metrics, engineering decisions or teamwork. The full resume stays in the dialog. You can opt into saving the selected excerpt with an answer.
+- Save up to 50 drafts or stories. Each STAR section accepts up to 1,500 characters. Writing tips use simple rules and the time estimate assumes 130 words per minute. Fill in all four parts to rehearse for two minutes with your notes hidden. No audio is recorded.
+- **Tracks** links to employer guidance for [Amazon SDE II](https://atoz.amazon/en-us/jobs/hiring-process/interview-prep/software-development-engineer-ii), [Atlassian engineering](https://www.atlassian.com/company/careers/resources/interviewing/engineering), [Monzo backend](https://monzo.com/blog/demystifying-the-backend-engineering-interview-process) and [Spotify behavioral practice](https://www.lifeatspotify.com/start-your-journey). RecallCode chooses the exercises and practice timers. A self-reported independent solve, a finished design or a complete story for the topic counts across all matching tracks. Clearing a target keeps your work.
+- Saved stories, opted-in excerpts and the selected company are optional fields in v1 backups and account sync. Guests save them in this browser. Avoid confidential project details. Stories do not affect leaderboard scores.
+
 ## Practice tools
 
 - **Interviews → Start interview** opens CodeMirror with Java, Python or C++ support. Write a standalone program reading stdin and printing stdout. For Java use a non-public `class Main` with a main method. Each problem has at least one editable example. Up to five cases can run per click. Expected output is compared as text, ignoring trailing whitespace and CRLF differences. A blank expectation displays output without a verdict. Adjust samples for alternative valid orderings. These checks cover only the visible inputs.

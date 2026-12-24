@@ -1,3 +1,5 @@
+import { validStories } from "./behavior.js";
+import { companies } from "./companies.js";
 import { validDesign } from "./design.js";
 import { validCatalogId } from "./prep.js";
 import { validAttempt, validPlan } from "./prep.js";
@@ -140,6 +142,13 @@ export function validateData(data) {
       data.settings.newCardsPerDay > 100)
   )
     fail();
+  if (
+    data.company !== undefined &&
+    (typeof data.company !== "string" ||
+      !Object.hasOwn(companies, data.company))
+  )
+    fail();
+  if (data.stories !== undefined && !validStories(data.stories)) fail();
   if (data.designs !== undefined && !validDesign(data.designs)) fail();
   if (
     data.leetcode !== undefined &&

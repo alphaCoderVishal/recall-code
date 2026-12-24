@@ -68,6 +68,7 @@ export function loadRound(account) {
       return null;
     const r = startRound(saved.id, saved.minutes, saved.start);
     restoreTools(r, saved);
+    if (saved.fromTrack === true) r.fromTrack = true;
     r.draft = saved.draft;
     r.hint = saved.hint;
     if (Number.isSafeInteger(saved.finished)) finishRound(r, saved.finished);

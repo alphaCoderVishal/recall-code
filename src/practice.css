@@ -137,13 +137,100 @@
   margin: 15px 0;
   color: #304a88;
 }
-@media (max-width: 1100px) {
+.prep-grid:has(.resume-start) {
+  align-items: stretch;
+}
+.resume-start {
+  background: linear-gradient(125deg, #eef4ff, #fff);
+}
+.resume-start h2,
+.resume-start .small {
+  margin: 10px 0;
+}
+.story-preview,
+.company-step > div {
+  flex: 1 1 340px;
+  min-width: 0;
+}
+.story-preview p,
+.company-step p,
+.company-step h3 {
+  margin: 5px 0 0;
+}
+#resume-results,
+.story-question,
+#notes,
+.story-probe {
+  overflow-wrap: anywhere;
+}
+.keep-cue {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.keep-cue input {
+  width: auto;
+  margin: 0;
+}
+.coach {
+  margin: -12px 0 18px;
+  color: #415187;
+}
+.story-clock {
+  display: block;
+  font: 700 38px monospace;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+.practice-summary {
+  margin-bottom: 22px;
+}
+.company-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.company-grid button {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  padding: clamp(12px, 2vw, 24px);
+  overflow-wrap: anywhere;
+}
+.company-grid button[aria-pressed="true"] {
+  background: #eef3ff;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.company-grid strong {
+  font-size: 18px;
+}
+.company-grid progress {
+  width: 100%;
+  height: 9px;
+  accent-color: var(--accent);
+  margin-top: 10px;
+}
+.company-step .badge {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+.company-step p {
+  color: var(--muted);
+}
+@media (max-width: 1220px) {
+  .app-header {
+    flex-wrap: wrap;
+  }
   .app-header nav {
     width: 100%;
     order: 3;
   }
 }
 @media (max-width: 800px) {
+  .company-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .design-grid {
     grid-template-columns: 1fr;
   }
@@ -153,15 +240,25 @@
 }
 @media (max-width: 540px) {
   .app-header nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .nav-button,
   .tools summary {
     font-size: 12px;
     padding-inline: 0;
   }
-  .app-header .nav-button[data-value="review"] {
-    grid-column: span 2;
+  .company-grid {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .company-grid button {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .company-step > div {
+    flex: 1 1 100%;
+  }
+  #modal .modal-footer {
+    flex-wrap: wrap;
   }
   .test-case .form-grid {
     grid-template-columns: 1fr;

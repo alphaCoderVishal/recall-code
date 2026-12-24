@@ -1,3 +1,5 @@
+import { companyView, practiceSummary } from "./company-views.js";
+import { storyAction, storyBank } from "./story-views.js";
 import { designExercise, scoreDesign, saveDesign } from "./design.js";
 import { openSolvedImport } from "./import-solved.js";
 import { starters, runCases, resultsText } from "./runner.js";
@@ -389,6 +391,7 @@ function settingsView() {
   return `<div class="page-heading"><div><div class="eyebrow">DATA & BACKUP</div><h1>Your practice, under your control.</h1><p class="muted">${esc(syncLabel())}. Export a backup whenever you want.</p></div></div>${accountSection()}${practicePreferences()}<section class="settings-panel"><h2>Keep a copy of your progress</h2><p>Export includes design notes, imported problem IDs, your plan, timed results, questions, code, flashcards, schedules, and review history. Interview drafts stay in this tab. Clearing browser data removes the local copy.</p><div class="actions"><button class="primary" data-action="export">Export backup</button><button data-action="import">Restore backup</button></div><input id="import-file" type="file" accept="application/json,.json" hidden><hr><h2>Review scheduling</h2><label>New cards per day<input id="daily-limit" type="number" min="0" max="100" value="${data.settings?.newCardsPerDay ?? 10}"></label><p class="small muted">Due reviews come first. Set 0 to pause introducing new cards.</p><p>Again: retry after 1 minute. Hard: a short interval. Good: a normal interval. Easy: a longer interval. Each card’s interval adapts independently to your ratings.</p><p class="muted small">This app uses a simple SM-2-inspired scheduler. It does not claim Anki or FSRS compatibility. Question siblings are interleaved when possible. Solutions and full code are hidden behind their tabs.</p><hr><h2>Keyboard shortcuts</h2><p><kbd>Space</kbd> Reveal answer &nbsp; <kbd>1</kbd> Again &nbsp; <kbd>2</kbd> Hard &nbsp; <kbd>3</kbd> Good &nbsp; <kbd>4</kbd> Easy</p></section>`;
 }
 
+let trackDesign = false;
 let designId, editor, execution, reviewRequest;
 function clearRun() {
   execution?.abort();
@@ -507,7 +510,8 @@ function saveExercise(complete) {
   if (!commit(next)) return;
   if (complete) {
     designId = null;
-    screen = "design";
+    screen = trackDesign ? "tracks" : "design";
+    trackDesign = false;
     window.scrollTo(0, 0);
   }
   render();
@@ -541,9 +545,10 @@ function tick() {
   if (clock) clock.textContent = duration(remaining);
 }
 function endRound() {
+  const fromTrack = round.fromTrack;
   round = null;
   persistRound();
-  screen = data.plan ? "dashboard" : "interviews";
+  screen = fromTrack ? "tracks" : data.plan ? "dashboard" : "interviews";
   window.scrollTo(0, 0);
 }
 function interviewAction(name, value, targetId) {
@@ -599,6 +604,7 @@ function interviewAction(name, value, targetId) {
     }
     round = startRound(targetId, Number(value));
     round.mock = mock;
+    if (screen === "tracks") round.fromTrack = true;
     persistRound();
     render();
     window.scrollTo(0, 0);
@@ -691,6 +697,8 @@ function render() {
     ["dashboard", data.plan ? "Dashboard" : "Home"],
     ["interviews", "Interviews"],
     ["design", "Design"],
+    ["behavior", "Behavioral"],
+    ["tracks", "Tracks"],
     ["catalog", "Explore 250"],
     ["review", "Daily review"],
     ["progress", "Progress"],
@@ -705,7 +713,7 @@ function render() {
     <button data-action="navigate" data-value="studio">Card studio</button>
     <button data-action="navigate" data-value="history">History</button>
     <button data-action="navigate" data-value="leaderboard">Leaderboard</button>
-    </div></details></nav><button class="quiet account-button" data-action="navigate" data-value="profile" ${screen === "profile" ? 'aria-current="page"' : ""}>${cloudUser ? "Profile" : "Login"}</button><button class="quiet backup-button" data-action="navigate" data-value="settings">Data & backup</button></header><main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "design" ? designExercise(data, designId, esc) : screen === "dashboard" ? dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>Remember the reasoning.</span><span>${esc(syncLabel())} · ${data.questions.length} questions · ${data.cards.length} cards</span></footer>`;
+    </div></details></nav><button class="quiet account-button" data-action="navigate" data-value="profile" ${screen === "profile" ? 'aria-current="page"' : ""}>${cloudUser ? "Profile" : "Login"}</button><button class="quiet backup-button" data-action="navigate" data-value="settings">Data & backup</button></header><main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>Remember the reasoning.</span><span>${esc(syncLabel())} · ${data.questions.length} questions · ${data.cards.length} cards</span></footer>`;
   if (app.querySelector("#design-form"))
     scoreDesign(app.querySelector("#design-form"));
 }
@@ -857,7 +865,37 @@ async function action(name, value, targetId) {
         return true;
       },
     });
+  if (name === "choose-company") {
+    const next = { ...data };
+    if (value) next.company = value;
+    else delete next.company;
+    if (commit(next)) {
+      render();
+      app
+        .querySelector("#active-company")
+        ?.scrollIntoView({ block: "nearest" });
+    }
+    return;
+  }
+  if (name.startsWith("story-")) {
+    return storyAction(name, value, targetId, {
+      openModal,
+      modal,
+      confirmAction,
+      getData: () => data,
+      save(stories, message) {
+        if (!commit({ ...data, stories }))
+          throw Error("Could not save. Check your storage or sync status.");
+        if (name !== "story-delete") {
+          modal.close();
+          render();
+        }
+        notify(message);
+      },
+    });
+  }
   if (name === "design-open") {
+    trackDesign = screen === "tracks";
     designId = targetId;
     screen = "design";
     render();
