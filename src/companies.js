@@ -360,6 +360,8 @@ export function stepDone(data, step) {
       (a) => a.id === step.id && independentSolve(a),
     );
   if (step.kind === "design")
-    return !!data.designs?.some((d) => d.id === step.id && d.complete);
+    return !!data.designs?.some(
+      (d) => d.id === step.id && d.complete && d.checks?.every(Boolean),
+    );
   return !!data.stories?.some((s) => s.topic === step.id && completeStory(s));
 }

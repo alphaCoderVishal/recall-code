@@ -154,6 +154,8 @@ test("company plans launch rounds, designs and stories and preserve shared progr
   await button(page, "Open design").click();
   for (const part of await page.locator("#design-form textarea").all())
     await part.fill("Answer");
+  for (const check of await page.locator("#design-form [name=check]").all())
+    await check.check();
   await button(page, "Finish exercise").click();
   await expect(active.locator(".badge.easy")).toHaveCount(2);
   await button(page, "Write story").first().click();

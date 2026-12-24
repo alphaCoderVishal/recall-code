@@ -1,6 +1,7 @@
+import { readiness } from "./prep.js";
 import { topics, completeStory } from "./behavior.js";
 import { companies, stepDone } from "./companies.js";
-import { exercises } from "./design.js";
+import { exercises, designStatus } from "./design.js";
 import { catalogById } from "./catalog.js";
 
 function describe(data, step) {
@@ -15,7 +16,10 @@ function describe(data, step) {
   if (step.kind === "design") {
     const exercise = exercises.find((e) => e.id === step.id);
     return {
-      label: exercise.kind,
+      label:
+        exercise.kind +
+        " · " +
+        designStatus(data.designs?.find((d) => d.id === step.id)),
       title: exercise.title,
       action: "design-open",
       button: "Open design",
@@ -52,6 +56,7 @@ export function phases(company) {
   ];
 }
 function roadmap(data, company) {
+  const { latest } = readiness(data.attempts);
   const groups = phases(company);
   const all = groups.flatMap(([, steps]) => steps);
   const next = all.find((step) => !stepDone(data, step));
@@ -64,10 +69,18 @@ function roadmap(data, company) {
         .map((step, i) => {
           const item = describe(data, step);
           const done = stepDone(data, step);
+          const last = step.kind === "coding" && latest.get(step.id);
+          const status = !last
+            ? ""
+            : !last.streak
+              ? "Retry due · " + last.due
+              : last.streak > 1
+                ? "Retained"
+                : "Verified independently";
           const mock = index === 2 && step.kind === "coding";
           return `<article class="task company-step${step === next ? " recommended" : ""}">
   <span class="badge ${done ? "easy" : ""}">${done ? "✓ Done" : "Step " + (i + 1)}</span>
-  <div><small>${item.label}</small><h3>${item.title}</h3><p>${step.goal}</p></div>
+  <div><small>${item.label}${status ? " · " + status : ""}</small><h3>${item.title}</h3><p>${step.goal}</p></div>
   <button data-action="${item.action}" data-mode="${mock ? "mock" : "practice"}" data-value="${item.value || ""}" data-id="${item.id || step.id}">${mock ? "Start timed mock" : item.button}</button>
  </article>`;
         })
@@ -120,7 +133,7 @@ export function companyView(data) {
         ? `<section class="sheet" id="active-company">
       <div class="split"><h2>${current.name} · ${current.role}</h2><a href="${current.url}" target="_blank" rel="noopener noreferrer">Employer guidance ↗</a></div>
       <p>${current.format}</p>
-      <p class="small muted">Progress carries across tracks. Each step needs a hint-free solve verified on both original examples, a finished design or a saved story with all four STAR parts. Coding rounds also count toward your daily plan.</p>
+      <p class="small muted">Progress carries across tracks. Each step needs a hint-free solve verified on both original examples, a self-reviewed design or a saved story with all four STAR parts. Coding rounds also count toward your daily plan.</p>
       ${roadmap(data, current)}
       <button class="quiet" data-action="choose-company" data-value="">Clear target</button>
     </section>`

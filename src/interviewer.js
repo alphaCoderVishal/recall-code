@@ -46,11 +46,7 @@ export function localInterview(q, replies) {
   const ranking = model(text);
   const match = ranking.find((item) => item.q.id === q.id);
   const onTopic = match.score > 0.07 && ranking.indexOf(match) < 20;
-  const { reason: argument, time, space } = communication(text);
-  const test =
-    /\b(empty|zero|duplicates?|negative|overflow|boundary|single|edge case|example|input|test|minimum|maximum)\b|\[.*\]/i.test(
-      text,
-    );
+  const { reason: argument, time, space, example: test } = communication(replies.join("\n"));
   const evidence = [
     [
       onTopic,

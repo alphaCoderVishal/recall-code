@@ -69,6 +69,22 @@ test("code follow-up, feedback and saved mock report use the latest submission",
   );
   await expect(report).toContainText("Code discussed");
   await expect(report).toContainText("2/2 bounds");
+  await expect(report.locator("mark")).toContainText([
+    "Because PRIVATE",
+    "[2,2]",
+    "returns 2",
+    "O(n) time",
+    "O(n) space",
+  ]);
+  await expect(report).toContainText("What operation accounts for that bound?");
+  await expect(report).toContainText("seen = {}");
+  await page
+    .getByLabel("Explain an alternative approach")
+    .fill("PRIVATE sorting trade-off");
+  await page.reload();
+  await expect(page.locator("#alternative")).toHaveValue(
+    "PRIVATE sorting trade-off",
+  );
   await btn(page, "Accepted on hidden cases").click();
   await btn(page, "Progress").click();
   await page.reload();

@@ -1,3 +1,4 @@
+import { companies } from "./companies.js";
 import { independentSolve, results } from "./evidence.js";
 import { validSummary } from "./mock-coach.js";
 import catalog from "./catalog-data.js";
@@ -57,6 +58,7 @@ export function validPlan(p) {
     !!p &&
     Object.hasOwn(tracks, p.role) &&
     typeof p.role === "string" &&
+    (p.priority === undefined || ["company", "role"].includes(p.priority)) &&
     levels.includes(p.experience) &&
     budgets.includes(p.minutes) &&
     typeof p.date === "string" &&
@@ -97,6 +99,7 @@ const tags = (q) => q.tags.split(", ");
 const topic = (q) => tags(q)[0];
 export function readiness(attempts = [], now = Date.now()) {
   const latest = new Map(),
+    completed = new Set(),
     groups = new Map(),
     times = [];
   let kept = 0,
@@ -113,6 +116,7 @@ export function readiness(attempts = [], now = Date.now()) {
     };
     group.total++;
     if (verified) {
+      completed.add(a.id);
       times.push(a.seconds);
       group.solved++;
     }
@@ -148,6 +152,8 @@ export function readiness(attempts = [], now = Date.now()) {
     solved: times.length,
     selfAssessed: attempts.filter((a) => a.outcome === "solo").length,
     total: attempts.length,
+    completed: completed.size,
+    retained: schedule.filter((a) => a.streak >= 2).length,
     independent: [...latest.values()].filter((a) => a.streak).length,
     average: times.length
       ? Math.round(times.reduce((a, b) => a + b, 0) / times.length)
@@ -204,24 +210,46 @@ export function dailyPlan(data, now = Date.now()) {
     days <= 3
       ? stats.schedule.filter((a) => a.due > today && dateKey(a.at) < today)
       : [];
+  const company = companies[data.company];
+  const nextStep =
+    company &&
+    plan.priority !== "role" &&
+    [...company.steps, ...company.practice].find(
+      (step) => step.kind === "coding" && !stats.latest.has(step.id),
+    );
+  const roleReason = (q) => {
+    const tag = focus.find((t) => tags(q).includes(t));
+    return tag
+      ? plan.role + " focus · " + tag
+      : "Difficulty practice · " + q.difficulty;
+  };
   const options = [
     ...stats.due.map((a) => ({
       q: a.q,
       reason: a.streak ? "Retention check" : "Retry a missed problem",
     })),
+    ...(nextStep
+      ? [
+          {
+            q: byId.get(nextStep.id),
+            reason: company.name + " · " + nextStep.goal,
+          },
+        ]
+      : []),
     ...finalReview.map((a) => ({ q: a.q, reason: "Before your interview" })),
-    ...ordered.map((q) => ({
-      q,
-      reason: imported.has(q.id)
-        ? "Previous problem revision"
-        : related(q)
-          ? "Related problem"
-          : weak.includes(topic(q))
-            ? "Practice a weak topic"
-            : mode === "mock"
-              ? "Mock interview"
-              : "New problem",
-    })),
+    ...ordered
+      .filter((q) => q.id !== nextStep?.id)
+      .map((q) => ({
+        q,
+        reason: imported.has(q.id)
+          ? "Previous problem revision"
+          : related(q)
+            ? "Related to your last miss · " +
+              tags(q).find((tag) => patterns.includes(tag))
+            : weak.includes(topic(q))
+              ? "Practice a weak topic · " + topic(q)
+              : roleReason(q),
+      })),
   ];
   const tasks = [];
   let left = remainingSeconds;

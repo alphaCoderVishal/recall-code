@@ -122,6 +122,9 @@ console.log(
 );
 
 import { createHash } from "node:crypto";
+// Walkthroughs remain available in offline reviews.
+for (const [path, output] of Object.entries(metafile.outputs))
+  if (output.entryPoint === "src/learning.js") include(path);
 const paths = [
   "/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/favicon.svg",
   ...["theme.js","inter.woff2","styles.css","prep.css","diagram.css","practice.css","launch.css","theme.css"].map(file => "/src/" + file),

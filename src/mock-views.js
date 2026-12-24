@@ -1,4 +1,9 @@
-import { codeQuestion, communication } from "./mock-coach.js";
+import {
+  codeQuestion,
+  communication,
+  excerpts,
+  discussionText,
+} from "./mock-coach.js";
 
 const checks = {
   unchecked:
@@ -16,6 +21,25 @@ const checks = {
   error:
     "Execution failed. Address the first compiler or runtime diagnostic and rerun.",
 };
+
+function matchingEvidence(text, r, esc) {
+  const matches = excerpts(text);
+  const items = Object.entries(matches)
+    .filter(([, value]) => value)
+    .map(([key, value]) => `<li>${key} · <mark>${esc(value)}</mark></li>`)
+    .join("");
+  const focus = codeQuestion(r);
+  return `${items ? `<strong>Matched phrases</strong><ul>${items}</ul>` : ""}
+  ${matches.time || matches.space ? `<p>What operation accounts for that bound? ${focus?.line ? `Consider line ${focus.line} · <code>${esc(focus.excerpt)}</code>.` : ""} How often does it run and what stays in memory?</p>` : ""}
+  <p class="small muted">These cues are advisory. A matching phrase cannot verify an argument or a complexity bound.</p>`;
+}
+
+function comparison(r, esc) {
+  return `<div class="mock-evidence">${matchingEvidence(discussionText(r), r, esc)}
+    <label>Explain an alternative approach
+    <textarea id="alternative" maxlength="1800" placeholder="If your bounds differ from the reference, identify the operation, assumption or trade-off that explains why.">${esc(r.alternative ?? "")}</textarea></label>
+    <small>For reflection in this tab. This stays out of your score and is cleared when you close the round.</small></div>`;
+}
 
 function reasoning(m) {
   if (!m.reason)
@@ -53,10 +77,11 @@ export function codeDiscussion(r, esc) {
      : `<label>Explain this code<textarea id="code-answer" maxlength="1800">${esc(r.codeAnswer || "")}</textarea></label>
  <button data-action="discuss">Check explanation</button><p class="muted small">Editing your code or language resets this follow-up.</p>`
  }
- <div role="status" id="code-feedback">${r.codeDiscussed ? `<p>${reasoning(signals)} ${cost(signals)}</p>` : ""}</div></div>`;
+ <div role="status" id="code-feedback">${r.codeDiscussed ? `<p>${reasoning(signals)} ${cost(signals)}</p>${r.finished == null ? matchingEvidence(r.codeAnswer, r, esc) : ""}` : ""}</div></div>`;
 }
 
-export function renderReport(m, q, esc, full = false) {
+export function renderReport(m, q, esc, round) {
+  const full = !!round;
   const activity = m.replies || m.discussion;
   const next = !["examples", "accepted"].includes(m.verdict)
     ? "Test the current program and explain the result."
@@ -79,6 +104,6 @@ export function renderReport(m, q, esc, full = false) {
  ${m.focus !== "none" && m.focus !== "general" ? `<p class="small">Code focus · ${esc(m.focus)}</p>` : ""}</div>
  <div><h3>Complexity</h3><strong>${Number(m.time) + Number(m.space)}/2 bounds detected</strong><p>${cost(m)}</p>
  ${full ? `<p class="small"><strong>Reference approach</strong><br>Time · ${esc(q.timeComplexity)}<br>Space · ${esc(q.spaceComplexity)}</p>` : ""}</div>
- </div><p class="practice-next"><strong>Next practice</strong> · ${next}</p>
+ </div>${round ? comparison(round, esc) : ""}<p class="practice-next"><strong>Next practice</strong> · ${next}</p>
  <p class="small muted">Local text matching can miss details. It checks coverage only. Test cases cannot prove correctness.${full ? " Saving keeps the indicators, excluding the transcript and draft." : ""}</p></section>`;
 }

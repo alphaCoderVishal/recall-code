@@ -220,12 +220,52 @@ export function validDesign(records) {
         Array.isArray(r.checks) &&
         r.checks.length === task.steps.length &&
         r.checks.every((c) => typeof c === "boolean") &&
+        (r.feedbackReviewed === undefined ||
+          (r.feedbackReviewed === true &&
+            r.checks.every(Boolean) &&
+            r.answers.every((a) => a.trim()))) &&
         typeof r.complete === "boolean" &&
         (!r.complete || r.answers.every((a) => a.trim()))
       );
     })
   );
 }
+export function designStatus(record) {
+  if (!record?.complete) return "In progress";
+  if (!record.checks.every(Boolean)) return "Submitted";
+  return record.feedbackReviewed ? "Reviewed with feedback" : "Self-reviewed";
+}
+
+export function designFeedback(task, answers) {
+  const prompts = [
+    "Which assumption would change your answer most?",
+    "Walk through one request and identify the state that changes.",
+    "Describe a failure and how you would test recovery.",
+  ];
+  return task.steps
+    .map(([title, prompt, criterion], i) => {
+      const words = answers[i].toLowerCase().match(/[a-z0-9]+/g) ?? [];
+      const terms = criterion.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+      const matches = [
+        ...new Set(
+          terms.filter(
+            (word) =>
+              !/^(?:i|a|an|the|of|to|and|or|if|for|in|is|on|with|my|how|what|when|that|can|by|at|from|each|explained|described|specified|included|defined)$/.test(
+                word,
+              ) && words.includes(word),
+          ),
+        ),
+      ];
+      const advice = !answers[i].trim()
+        ? prompt
+        : matches.length
+          ? "Shared terms (" + matches.join(", ") + "). " + prompts[i]
+          : "No shared rubric terms found. Explain your choice in your own words or check the sample.";
+      return `<li><strong>${title}</strong> · ${advice}<br>Check against “${criterion}”</li>`;
+    })
+    .join("");
+}
+
 export function designList(data) {
   return `<div class="prep"><div class="page-heading"><div><div class="eyebrow kicker">DESIGN STUDIO</div><h1>Practice design interviews</h1><p>Build a diagram, test your estimates and explain what happens when a system fails.</p></div></div>
  <div class="design-grid">${["System design", "Low-level design"]
@@ -235,7 +275,7 @@ export function designList(data) {
          .filter((t) => t.kind === kind)
          .map((t) => {
            const saved = data.designs?.find((x) => x.id === t.id);
-           return `<article class="sheet"><div class="split"><h2>${t.title}</h2><span class="badge">${saved?.complete ? `${saved.checks.filter(Boolean).length}/3 self-checks` : saved ? "In progress" : "3 checkpoints"}</span></div><p>${t.brief}</p>${t.kind === "System design" ? `<small class="design-drills">${saved?.lab ? "Drills started" : "Capacity · API · Database · Trade-offs"}</small>` : ""}<button data-action="design-open" data-id="${t.id}">${saved?.complete ? "Review exercise" : saved ? "Resume exercise" : "Start exercise"}</button></article>`;
+           return `<article class="sheet"><div class="split"><h2>${t.title}</h2><span class="badge">${saved?.complete ? `${designStatus(saved)} · ${saved.checks.filter(Boolean).length}/3 self-checks` : saved ? "In progress" : "3 checkpoints"}</span></div><p>${t.brief}</p>${t.kind === "System design" ? `<small class="design-drills">${saved?.lab ? "Drills started" : "Capacity · API · Database · Trade-offs"}</small>` : ""}<button data-action="design-open" data-id="${t.id}">${saved?.complete ? "Review exercise" : saved ? "Resume exercise" : "Start exercise"}</button></article>`;
          })
          .join("")}</section>`,
    )
@@ -264,14 +304,25 @@ export function designExercise(data, id, esc, draft) {
  <label class="check"><input type="checkbox" name="check" value="${i}" ${saved?.checks[i] ? "checked" : ""}>${criterion}</label></section>`,
    )
    .join("")}
- <div class="sheet"><h2 id="design-score" aria-live="polite"></h2><p class="small muted">This is a self-review. Save draft to keep your answers across sessions.</p><p id="design-autosave" class="small muted" aria-live="polite">${draft ? "Restored a draft from this tab." : "Changes autosave in this tab."}</p><div class="actions"><button data-action="design-save">Save draft</button><button class="primary" data-action="design-complete">Finish exercise</button></div></div></form></div>`;
+ <div class="sheet"><h2 id="design-score" aria-live="polite"></h2><details id="design-feedback" ${saved?.feedbackReviewed ? "open" : ""}><summary>Review checkpoint feedback</summary>
+ <p class="small muted">Local word matching can miss alternative designs. Compare each answer with its sample, then tick the criteria you meet. All three checks earn track credit.</p>
+ <ol></ol><label class="check"><input type="checkbox" name="feedback-reviewed" ${saved?.feedbackReviewed ? "checked" : ""}>I reviewed this feedback against all three answers</label></details><p id="design-autosave" class="small muted" aria-live="polite">${draft ? "Restored a draft from this tab." : "Changes autosave in this tab."}</p><div class="actions"><button data-action="design-save">Save draft</button><button class="primary" data-action="design-complete">Finish exercise</button></div></div></form></div>`;
 }
 export function scoreDesign(form) {
   const done = [...form.querySelectorAll('[name="answer"]')].filter((t) =>
     t.value.trim(),
   ).length;
+  const checks = form.querySelectorAll("[name=check]:checked").length;
+  const review = form.querySelector("[name=feedback-reviewed]");
+  review.disabled = done !== 3 || checks !== 3;
+  if (review.disabled) review.checked = false;
+  const task = exercises.find((t) => t.id === form.dataset.id);
+  form.querySelector("#design-feedback ol").innerHTML = designFeedback(
+    task,
+    [...form.querySelectorAll("[name=answer]")].map((t) => t.value),
+  );
   form.querySelector("#design-score").textContent =
-    `${done}/3 answered · ${form.querySelectorAll("[name=check]:checked").length}/3 criteria met`;
+    `${done}/3 answered · ${checks}/3 criteria met`;
 }
 export function readDesign(form, complete = false) {
   const result = {
@@ -284,6 +335,9 @@ export function readDesign(form, complete = false) {
       : {}),
     answers: [...form.querySelectorAll("[name=answer]")].map((t) => t.value),
     checks: [...form.querySelectorAll("[name=check]")].map((t) => t.checked),
+    ...(form.querySelector("[name=feedback-reviewed]")?.checked
+      ? { feedbackReviewed: true }
+      : {}),
     complete,
   };
   return validDesign([result]) ? result : null;

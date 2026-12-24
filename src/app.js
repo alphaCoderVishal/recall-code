@@ -1,3 +1,4 @@
+import { rememberMistake, reviewTarget, recallAnswer } from "./mistakes.js";
 import { clearEvidence, recordEvidence, checkStatus } from "./evidence.js";
 import { calibration, chooseProblem, recommendation } from "./mock-coach.js";
 import { codeDiscussion } from "./mock-views.js";
@@ -50,7 +51,7 @@ import {
   loadRound,
   saveRound,
 } from "./round.js";
-import { renderLesson, installLessonInteractions } from "./learning.js";
+
 import { profileView } from "./profile.js";
 import { signInButtons } from "./auth-options.js";
 import {
@@ -237,6 +238,15 @@ function refreshQueue() {
   );
   if (!activeCard()) revealed = false;
 }
+let renderLesson;
+async function loadLessons() {
+  const lessons = await import("./learning.js");
+  if (!renderLesson) {
+    lessons.installLessonInteractions();
+    renderLesson = lessons.renderLesson;
+  }
+}
+
 function contextPanel(question) {
   if (!contextOpen) return "";
   if (!revealed) contextTab = "problem";
@@ -278,7 +288,7 @@ function reviewView() {
     question = card && data.questions.find((q) => q.id === card.questionId);
   if (!card || !question)
     return `<div class="page-heading"><div><div class="eyebrow">DAILY REVIEW</div><h1>${completed ? "A little stronger than before." : "You’re all caught up."}</h1><p class="muted">${completed ? `${completed} cards reviewed this session.` : "No cards are due right now."}</p></div></div><section class="empty"><div class="empty-icon">✓</div><h2>${data.cards.length ? "Give your memory some breathing room." : "Start with a question you’ve solved."}</h2><p>${nextDue()}</p><div class="actions"><button class="primary" data-action="check-due">Check for due cards</button><button data-action="navigate" data-value="library">Browse questions</button></div></section>`;
-  return `<div class="page-heading"><div><div class="eyebrow">YOUR DAILY PRACTICE</div><h1>A little recall. A stronger intuition.</h1><p class="muted">Focus on the reasoning, one idea at a time.</p></div><button data-action="context" aria-expanded="${contextOpen}">${contextOpen ? "Hide context" : "Open question context"}</button></div><div class="workspace ${!contextOpen ? "closed" : ""} ${["code", "solution"].includes(contextTab) ? "code-open" : ""}"><section class="review"><div class="flash"><div class="flash-meta"><span class="badge">${esc(card.type)}</span><span class="muted small">${completed + 1} / ${sessionTotal}</span></div><div class="question-label">${esc(question.title)} <span class="dot">·</span> ${esc(question.difficulty)}</div><h2 class="prompt">${esc(card.front)}</h2>${revealed ? `<div class="answer"><div class="eyebrow">THE IDEA</div><div class="prose">${esc(card.back)}</div></div>` : '<div class="recall-space"><span>Take a moment. Explain it in your own words.</span></div>'}<div class="flash-footer"><span class="small muted">${revealed ? "How well did you recall it?" : "<span class=keyboard-tip>Space to reveal · 1–4 to rate</span>"}</span><button class="${revealed ? "" : "primary"}" data-action="reveal">${revealed ? "Hide answer" : "Reveal answer"}</button></div></div>${revealed ? `<div class="ratings">${RATINGS.map((rating, i) => `<button data-action="rate" data-value="${rating}"><span><kbd>${i + 1}</kbd> ${rating}</span><small>${intervalLabel(schedule(card, rating).due - Date.now())}</small></button>`).join("")}</div>` : ""}<div class="progress" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="${sessionTotal}" aria-valuenow="${completed}"><div style="width:${sessionTotal ? (completed / sessionTotal) * 100 : 0}%"></div></div><div class="review-bottom muted small"><span>${completed} of ${sessionTotal} reviewed</span><button class="quiet" data-action="edit-card" data-id="${card.id}">Edit this card</button></div></section>${contextPanel(question)}</div>`;
+  return `<div class="page-heading"><div><div class="eyebrow">YOUR DAILY PRACTICE</div><h1>A little recall. A stronger intuition.</h1><p class="muted">Focus on the reasoning, one idea at a time.</p></div><button data-action="context" aria-expanded="${contextOpen}">${contextOpen ? "Hide context" : "Open question context"}</button></div><div class="workspace ${!contextOpen ? "closed" : ""} ${["code", "solution"].includes(contextTab) ? "code-open" : ""}"><section class="review"><div class="flash"><div class="flash-meta"><span class="badge">${esc(card.type)}</span><span class="muted small">${completed + 1} / ${sessionTotal}</span></div><div class="question-label">${esc(question.title)} <span class="dot">·</span> ${esc(question.difficulty)}</div><h2 class="prompt">${esc(card.front)}</h2>${revealed ? `<div class="answer"><div class="eyebrow">THE IDEA</div><div class="prose">${esc(recallAnswer(card))}</div></div>` : '<div class="recall-space"><span>Take a moment. Explain it in your own words.</span></div>'}<div class="flash-footer"><span class="small muted">${revealed ? "How well did you recall it?" : "<span class=keyboard-tip>Space to reveal · 1–4 to rate</span>"}</span><button class="${revealed ? "" : "primary"}" data-action="reveal">${revealed ? "Hide answer" : "Reveal answer"}</button></div></div>${revealed ? `<div class="ratings">${RATINGS.map((rating, i) => `<button data-action="rate" data-value="${rating}"><span><kbd>${i + 1}</kbd> ${rating}</span><small>${intervalLabel(schedule(card, rating).due - Date.now())}</small></button>`).join("")}</div>` : ""}<div class="progress" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="${sessionTotal}" aria-valuenow="${completed}"><div style="width:${sessionTotal ? (completed / sessionTotal) * 100 : 0}%"></div></div><div class="review-bottom muted small"><span>${completed} of ${sessionTotal} reviewed</span><button class="quiet" data-action="edit-card" data-id="${card.id}">Edit this card</button></div></section>${contextPanel(question)}</div>`;
 }
 function intervalLabel(ms) {
   return ms < 120000
@@ -358,7 +368,7 @@ function previewCatalog(catalogId) {
     `<span class="badge">${esc(q.difficulty)}</span> <span class="small muted">${esc(q.tags)}</span><h3>Understand the task</h3>${renderBrief(q, esc)}<details class="guide-section"><summary>Worked example</summary><div class="prose">${esc(q.examples)}</div></details><details class="guide-section"><summary>Reveal approach & reasoning</summary>${renderLesson(q)}</details><details class="guide-section"><summary>Reveal full Java solution</summary><pre class="code"><code>${esc(q.code)}</code></pre></details><details class="guide-section"><summary>${q.cards.length} recall prompts</summary><ol>${q.cards.map((c) => `<li class="prose">${esc(practiceCard(c, q).front)}</li>`).join("")}</ol></details>${resources}`,
     () => {
       const existing = enrolledQuestion(data, q);
-      if (existing) {
+      if (existing && !existing.mistakeOnly) {
         selected = existing.id;
         screen = "studio";
         modal.close();
@@ -373,9 +383,10 @@ function previewCatalog(catalogId) {
       }
     },
   );
-  modal.querySelector('[type="submit"]').textContent = enrolledQuestion(data, q)
-    ? "View my cards"
-    : "Add to practice";
+  const existing = enrolledQuestion(data, q);
+  modal.querySelector('[type="submit"]').textContent = existing?.mistakeOnly
+    ? "Add remaining cards"
+    : existing ? "View my cards" : "Add to practice";
 }
 function accountSection() {
   if (!cloudConfigured)
@@ -986,6 +997,9 @@ function habitPanel(due) {
 function restoreRoute() {
   const route = readRoute(location.hash);
   screen = route.screen;
+  // Only the history entry created from Tracks carries the return destination.
+  trackDesign =
+    screen === "design" && !!route.id && history.state?.trackExercise === route.id;
   designId =
     screen === "design" && exercises.some((e) => e.id === route.id)
       ? route.id
@@ -1025,7 +1039,7 @@ function syncRoute(replace = false) {
   );
   if (hash !== location.hash)
     history[replace ? "replaceState" : "pushState"](
-      null,
+      screen === "design" && trackDesign && id ? { trackExercise: id } : null,
       "",
       location.pathname + location.search + hash,
     );
@@ -1059,9 +1073,10 @@ function render() {
   const missing = ids.filter(
     (id) => catalogById.has(id) && !catalogById.get(id).code,
   );
-  if (missing.length) {
+  const lessons = !round && screen === "review" && !renderLesson;
+  if (missing.length || lessons) {
     app.innerHTML = '<main aria-busy="true">Loading practice material…</main>';
-    prepare(missing)
+    Promise.all([prepare(missing), lessons && loadLessons()])
       .then(() => {
         if (ticket === paint) render();
       })
@@ -1306,7 +1321,31 @@ document.addEventListener("pointerdown", (e) => {
   else if (!e.target.closest(".tools") && app.querySelector(".tools[open]"))
     app.querySelector(".tools").open = false;
 });
+async function editMistake(id) {
+  const ticket = paint;
+  await prepare([id]);
+  if (ticket !== paint) return;
+  const entry = catalogById.get(id);
+  const card = reviewTarget(data, entry);
+  const options = { required: true, area: true, max: 800 };
+  openModal("Mistake notebook",
+    `<h3>${esc(entry.title)}</h3><p>${esc(entry.pitfall)}</p>
+    <p class="small">${card ? "Attach to your existing card and keep its schedule and text." : "Add one edge case card for tomorrow."}</p>
+    ${card ? `<blockquote>${esc(practiceCard(card).front)}</blockquote>` : ""}
+    ${field("What caused the mistake?", "cause", card?.mistake?.cause, options)}
+    ${field("Boundary input and expected output", "boundary", card?.mistake?.boundary, options)}`,
+    form => {
+      if (reviewTarget(data, entry) !== card) throw Error("This card changed. Reopen it to review your latest notes.");
+      if (!commit(rememberMistake(data,entry,form.get("cause"),form.get("boundary")))) return;
+      modal.close();
+      notify("Saved to your mistake notebook in Progress.");
+      render();
+    });
+  modal.querySelector('[type="submit"]').textContent = "Save mistake";
+}
+
 async function action(name, value, targetId, roundOptions) {
+  if (name === "mistake") return editMistake(targetId);
   if (name === "delete-submission") {
     const account = cloudUser?.id;
     return confirmAction(
@@ -1326,7 +1365,7 @@ async function action(name, value, targetId, roundOptions) {
   if (name === "retry-load") return render();
   if (["preview-catalog", "show-lab", "enroll"].includes(name)) {
     const ticket = paint;
-    await prepare([targetId]);
+    await Promise.all([prepare([targetId]), name !== "enroll" && loadLessons()]);
     if (ticket !== paint) return;
   }
   if (["login", "email-login"].includes(name)) await connectCloud();
@@ -1766,7 +1805,15 @@ app.addEventListener("input", (e) => {
     if (Date.now() >= round.end) return tick();
     changeDraft(e.target.value);
   }
-  if (e.target.closest("#design-form")) autosaveDesign(e.target.form);
+  if (e.target.closest("#design-form")) {
+    if (e.target.name === "answer")
+      e.target.form.querySelector("[name=feedback-reviewed]").checked = false;
+    autosaveDesign(e.target.form);
+  }
+  if (round?.finished != null && e.target.id === "alternative") {
+    round.alternative = e.target.value;
+    persistRound();
+  }
   if (round && round.finished == null && e.target.id === "code-answer") {
     round.codeAnswer = e.target.value;
     round.codeDiscussed = false;
@@ -1950,7 +1997,6 @@ window.addEventListener("storage", (e) => {
     );
   }
 });
-installLessonInteractions();
 restoreRoute();
 window.addEventListener("popstate", () => {
   if (modal.open) modal.close();

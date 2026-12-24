@@ -58,6 +58,17 @@ test("an unchanged draft that fails hidden tests cannot earn readiness or track 
   await button(page, "Finish round").click();
   await expect(button(page, "Verified on samples")).toHaveCount(0);
   await expect(button(page, "Self-assessed solve")).toHaveCount(0);
+  await button(page, "Add to mistake notebook").click();
+  await expect(page.locator("dialog")).toContainText(
+    "one edge case card for tomorrow",
+  );
+  await page
+    .getByLabel("What caused the mistake?")
+    .fill("Closed the interval too early");
+  await page
+    .getByLabel("Boundary input and expected output")
+    .fill("Touching intervals merge");
+  await button(page, "Save mistake").click();
   await button(page, "Couldn’t solve").click();
   await expect(page.locator(".next-step")).toContainText("0/13 complete");
   const result = (await state(page)).attempts.at(-1);
@@ -65,7 +76,15 @@ test("an unchanged draft that fails hidden tests cannot earn readiness or track 
   expect(JSON.stringify(result)).not.toContain("class Main");
   await button(page, "Progress").click();
   await expect(page.locator(".metrics")).toContainText("0 of 1 timed attempts");
-  await expect(page.locator(".report")).toContainText("Hidden check failed");
+  await expect(page.locator(".notebook")).toContainText("Hidden check failed");
+  expect((await state(page)).cards).toHaveLength(7);
+  await button(page, "Study guide").click();
+  await button(page, "Add remaining cards").click();
+  const cards = (await state(page)).cards.filter(
+    (c) => c.questionId === "rc-066",
+  );
+  expect(cards.length).toBeGreaterThan(1);
+  expect(cards.filter((c) => c.type === "Edge case")).toHaveLength(1);
 });
 test("a hidden acceptance survives custom input, an outage and reload until code changes", async ({
   page,

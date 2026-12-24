@@ -211,26 +211,25 @@ export function codeQuestion(r) {
   return { kind: "general", question: prefix + prompts.general };
 }
 
-export function communication(text) {
-  const reason =
-    /\b(?:because|therefore|invariant|ensures?|guarantees?|always|maintain|induction|so that|since|implies|otherwise)\b/i.test(
-      text,
-    );
-  const example =
-    /\b(?:empty|zero|duplicates?|negative|overflow|boundary|single|edge case|example|minimum|maximum)\b|\[[^\]]*\]/i.test(
-      text,
-    );
-  const trace =
-    example &&
-    /(?:\d|→|->|\b(?:returns?|prints?|outputs?|expect(?:ed)?|true|false|null)\b)/i.test(
-      text,
-    );
+// Preserve the actual matches only while displaying this tab's draft.
+export function excerpts(text) {
+  const reason = text.match(
+    /\b(?:because|therefore|invariant|ensures?|guarantees?|always|maintain|induction|so that|since|implies|otherwise)\b[ \t]+(?!example\b)(?:[a-z_]\w*[ \t]+){2}[a-z_]\w*[^.!?\n]{0,90}/i,
+  )?.[0];
+  const example = text.match(
+    /\[[^\]\n]{0,80}\]|\b(?:empty|zero|duplicates?|negative|overflow|single|minimum|maximum)\b(?:[ \t]+\w+){0,3}|(?:input|example)[ \t]*[:=][ \t]*[^\n.]{1,75}/i,
+  )?.[0];
+  const trace = text.match(
+    /(?:\[[^\]\n]{0,80}\]|\b(?:empty|zero|duplicates?|negative|overflow|single|minimum|maximum)\b|(?:input|example)\s*[:=])[^.!?\n]{0,85}?(?:→|->|\b(?:returns?|prints?|outputs?|expect(?:ed)?)\b)[ \t:=]+(?:-?\d+|true|false|null|none|\[[^\]\n]{0,60}\]|"[^"\n]{0,60}")/i,
+  )?.[0];
   const bound = String.raw`(?:O\s*\([^)\n]{1,45}\)|constant|linear|quadratic|logarithmic)`;
   const stated = (label) =>
-    new RegExp(
-      String.raw`(?:\b${bound}\s+(?:extra\s+|auxiliary\s+)?${label}\b|\b${label}\s*(?:(?:complexity|is|takes|of|costs?|=|:)\s*){0,3}${bound})`,
-      "i",
-    ).test(text);
+    text.match(
+      new RegExp(
+        String.raw`(?:\b${bound}\s+(?:extra\s+|auxiliary\s+)?${label}\b|\b${label}\s*(?:(?:complexity|is|takes|of|costs?|=|:)\s*){0,3}${bound})`,
+        "i",
+      ),
+    )?.[0];
   return {
     reason,
     example,
@@ -240,9 +239,21 @@ export function communication(text) {
   };
 }
 
+export function communication(text) {
+  return Object.fromEntries(
+    Object.entries(excerpts(text)).map(([key, value]) => [key, !!value]),
+  );
+}
+
+export function discussionText(r) {
+  return [
+    ...r.turns.map((t) => t.answer),
+    r.codeDiscussed ? r.codeAnswer : "",
+  ].join("\n");
+}
+
 export function summary(r) {
-  const extra = r.codeDiscussed ? r.codeAnswer : "";
-  const text = [...r.turns.map((t) => t.answer), extra].join("\n");
+  const text = discussionText(r);
   return {
     verdict: verdictFor(r),
     hints: r.hint ? r.hintCount || 1 : 0,

@@ -71,12 +71,36 @@ export function enrolledQuestion(data, entry) {
 export function enrollQuestion(data, catalogId, now = Date.now()) {
   const entry = catalogById.get(catalogId);
   if (!entry) throw new Error("Question not found.");
-  if (enrolledQuestion(data, entry)) return data;
+  const existing = enrolledQuestion(data, entry);
+  if (existing && !existing.mistakeOnly) return data;
   const cards = entry.cards.map((c, i) => ({
     ...newCard(entry.id, c.front, c.back, c.type, now),
     id: `${entry.id}-card-${i}`,
     catalogCard: `${entry.id}:${i}`,
   }));
+  if (existing) {
+    // Completing a notebook-only enrollment must preserve edits and the edge-case schedule.
+    const { mistakeOnly, ...full } = existing;
+    const owned = data.cards.filter((c) => c.questionId === existing.id);
+    const added = cards.filter(
+      (c) =>
+        !data.cards.some((saved) => saved.id === c.id) &&
+        !owned.some(
+          (saved) =>
+            saved.catalogCard === c.catalogCard ||
+            (c.type === "Edge case" &&
+              (saved.mistake || saved.type === c.type)),
+        ),
+    );
+    return {
+      ...data,
+      questions: data.questions.map((q) => (q === existing ? full : q)),
+      cards: [
+        ...data.cards,
+        ...added.map((c) => ({ ...c, questionId: existing.id })),
+      ],
+    };
+  }
   return {
     ...data,
     questions: [...data.questions, catalogQuestion(entry)],

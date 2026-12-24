@@ -1,6 +1,6 @@
 import { catalog } from "./catalog.js";
 import { exercises } from "./design.js";
-import { labs } from "./learning.js";
+import { interactiveIds } from "./lesson-index.js";
 import { languages } from "./runner.js";
 
 const paths = {
@@ -160,7 +160,7 @@ export function quiz(button) {
     <button class="continue-quiz" data-action="drill" data-value="${(Number(box.dataset.index) + 1) % drills.length}">Continue quiz</button>`;
 }
 
-const guides = catalog.filter((q) => labs[q.id]).length;
+const guides = catalog.filter((q) => interactiveIds.has(q.id)).length;
 const counts = [
   ["code", catalog.length, "Coding problems"],
   ["cards", catalog.reduce((n, q) => n + q.cards.length, 0), "Recall cards"],
@@ -180,15 +180,15 @@ export function topicPreview(index = 0) {
   return `<div class="topic-tabs" aria-label="Practice topics" role="group">${topics.map(([, name], i) => `<button data-action="topic-preview" data-value="${i}" aria-pressed="${index === i}">${name}</button>`).join("")}</div>
  <div class="samples">${matches
    .slice()
-   .sort((a, b) => Number(!!labs[b.id]) - Number(!!labs[a.id]))
+   .sort((a, b) => Number(interactiveIds.has(b.id)) - Number(interactiveIds.has(a.id)))
    .slice(0, 4)
    .map(
      (
        q,
-     ) => `<button data-action="${labs[q.id] ? "show-lab" : "preview-catalog"}" data-id="${q.id}">
- <span class="sample-title">${icon(labs[q.id] ? "play" : "code")}${q.title}</span>
+     ) => `<button data-action="${interactiveIds.has(q.id) ? "show-lab" : "preview-catalog"}" data-id="${q.id}">
+ <span class="sample-title">${icon(interactiveIds.has(q.id) ? "play" : "code")}${q.title}</span>
  <span class="badge ${q.difficulty.toLowerCase()}">${q.difficulty}</span>
- <span class="sample-kind">${labs[q.id] ? "Interactive walkthrough" : "Study guide"}</span>${icon("arrow")}</button>`,
+ <span class="sample-kind">${interactiveIds.has(q.id) ? "Interactive walkthrough" : "Study guide"}</span>${icon("arrow")}</button>`,
    )
    .join("")}</div>
  <button class="all-topic" data-action="open-topic" data-value="${tag}">See all ${matches.length} problems in this topic ${icon("arrow")}</button>`;

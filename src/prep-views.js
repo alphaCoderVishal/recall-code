@@ -1,3 +1,4 @@
+import { companies } from "./companies.js";
 import {
   calibration,
   hintPanel,
@@ -66,6 +67,7 @@ export function planForm(p) {
   <label>Experience<select name="experience">${choose(levels, p?.experience)}</select></label>
   <label>Interview date<input type="date" name="date" required min="${dateKey()}" value="${p?.date ?? dateKey(Date.now(), 30)}"></label>
   <label>Daily coding time<select name="minutes">${choose(budgets, p?.minutes ?? 45, " minutes")}</select></label></div>
+  <label>After due reviews<select name="priority"><option value="company">Prioritize my company track when selected</option><option value="role" ${p?.priority === "role" ? "selected" : ""}>Prioritize my role</option></select></label>
   <div class="plan-preview" aria-live="polite"></div><p class="muted small">Your schedule adjusts after each round. You can change your date or time budget anytime.</p>`;
 }
 export function planPreview(data, plan) {
@@ -92,6 +94,16 @@ const pct = (count, total) =>
 export function metrics(stats) {
   const items = [
     [
+      "Completed",
+      stats.completed,
+      "Distinct problems ever verified without hints",
+    ],
+    [
+      "Retained",
+      stats.retained,
+      "Verified again on a later day with no subsequent miss or help",
+    ],
+    [
       "Verified solves",
       stats.independent,
       "Passed original examples without hints on the latest try",
@@ -102,7 +114,7 @@ export function metrics(stats) {
       `${stats.solved} of ${stats.total} timed attempts · ${stats.selfAssessed} self-assessed solves`,
     ],
     [
-      "Retention",
+      "Retest pass rate",
       pct(stats.kept, stats.retests),
       `${stats.kept} of ${stats.retests} later-day retests after a verified solve`,
     ],
@@ -149,9 +161,10 @@ export function dashboard(data, due) {
     <p class="muted">${shortDate(p.date)} · ${p.minutes} min/day · ${days < 0 ? "Plan ended" : phase}</p></div>${editPlan}</div>
     <div class="prep-grid"><div class="stacked"><section class="sheet agenda">
     <div class="split"><h2>Today’s coding plan</h2><span class="badge">${elapsed % 60 ? duration(elapsed) + " / " + duration(p.minutes * 60) : elapsed / 60 + " / " + p.minutes + " min"}</span></div>
+    ${data.company ? `<p class="small">Due reviews first, then ${p.priority === "role" ? p.role : companies[data.company].name + " coding steps"}. Change priority in Edit plan.</p>` : ""}
     <progress class="plan-progress" aria-label="Time practiced" max="${p.minutes * 60}" value="${Math.min(elapsed, p.minutes * 60)}"></progress><p class="muted small">${done.length} ${done.length === 1 ? "round" : "rounds"} completed · ${timeLabel(elapsed)} elapsed · ${timeLabel(remainingSeconds)} remaining</p>
     ${done.map((a) => `<div class="task done"><div>✓ ${escapeHTML(catalogById.get(a.id).title)}<small>${outcomes[a.outcome]}</small></div><span>${timeLabel(a.seconds)} of ${timeLabel(a.limitSeconds ?? a.minutes * 60)}</span></div>`).join("")}
-    ${tasks.map((task, i) => `<div class="task agenda-item"><span class="sequence">${i + done.length + 1}</span><div><strong>${taskLabel(task)}</strong><small>${task.q.difficulty} · ${timeLabel(task.seconds)}</small></div>${start(task.q, task.minutes, i ? "Start round" : "Start practice", i ? "" : "primary", task)}</div>`).join("") || `<p>${days < 0 ? "Update your interview date to continue." : remainingSeconds === 0 ? "Daily goal complete. Come back tomorrow for your next round." : "All available problems are scheduled for later review."}</p>`}
+    ${tasks.map((task, i) => `<div class="task agenda-item"><span class="sequence">${i + done.length + 1}</span><div><strong>${taskLabel(task)}</strong><small>${escapeHTML(task.q.title)} · ${task.q.difficulty} · ${timeLabel(task.seconds)}</small></div>${start(task.q, task.minutes, i ? "Start round" : "Start practice", i ? "" : "primary", task)}</div>`).join("") || `<p>${days < 0 ? "Update your interview date to continue." : remainingSeconds === 0 ? "Daily goal complete. Come back tomorrow for your next round." : "All available problems are scheduled for later review."}</p>`}
     <div class="task"><div>Flashcard warm-up<small>${due} due · Optional, outside coding time</small></div>${navigate("review", "Review cards")}</div>
     </section>${stats.total ? topicPanel(stats) : ""}</div><div class="stacked"><section class="sheet path"><h2>Your preparation path</h2><p>${focus.slice(0, 4).join(" · ")}</p>
     <p class="muted small">Aim for ${target} problems. Weak topics and due retries take priority.</p>
@@ -176,11 +189,42 @@ export function interviewLobby(data) {
   <section class="sheet"><h2>Practice beyond algorithms</h2><p>Sketch scalable systems, model classes and defend your design decisions.</p><button data-action="navigate" data-value="design">Explore design exercises</button></section>
   ${revisionPanel(stats)}</div>${topicPanel(stats)}</div></div>`;
 }
+function notebook(data, stats) {
+  const questions = new Map(
+    data.questions.map((q) => [q.id, q.catalogId ?? q.id]),
+  );
+  const notes = new Map(
+    data.cards
+      .filter((c) => c.mistake)
+      .map((c) => [questions.get(c.questionId), c.mistake]),
+  );
+  const ids = new Set([
+    ...stats.schedule
+      .filter((a) => !a.streak && a.outcome !== "solo")
+      .map((a) => a.id),
+    ...notes.keys(),
+  ]);
+  const rows = [...ids]
+    .filter((id) => catalogById.has(id))
+    .map((id) => {
+      const note = notes.get(id);
+      const last = stats.latest.get(id);
+      const due = last && last.due <= dateKey();
+      return `<article class="task"><div><strong>${escapeHTML(catalogById.get(id).title)}</strong>
+    <small>${last?.streak ? "Verified independently" : (last?.verdict ?? last?.mockReport?.verdict) === "hidden" ? "Hidden check failed" : last?.hint ? "Used a hint" : "Revisit the edge case"}${last ? " · Retest without hints on " + shortDate(last.due) : ""}</small>
+    ${note ? `<details><summary>My notes</summary><p class="prose">${escapeHTML(note.cause)}</p><strong>Boundary case</strong><p class="prose">${escapeHTML(note.boundary)}</p></details>` : ""}
+    </div><div class="actions"><button data-action="mistake" data-id="${id}">${note ? "Edit mistake" : "Add mistake"}</button>${due ? start(last.q, last.minutes, "Retest") : ""}</div></article>`;
+    });
+  return rows.length
+    ? `<section class="sheet notebook"><h2>Mistake notebook</h2>${rows.join("")}</section>`
+    : "";
+}
+
 export function report(data) {
   const stats = readiness(data.attempts);
   return `<div class="prep report"><div class="page-heading"><div><div class="eyebrow kicker">TIMED INTERVIEWS</div><h1>Interview readiness</h1>
   <p class="muted">Run checks two examples. Submit adds two hidden cases. Self-assessments, including earlier solves, count as practice.</p></div>${navigate("interviews", "Take an interview", "primary")}</div>
-  ${metrics(stats)}<div class="prep-grid">${topicPanel(stats)}<section class="sheet"><h2>Recent rounds</h2><button data-action="navigate" data-value="submissions">Submission history</button>
+  ${metrics(stats)}${notebook(data, stats)}<div class="prep-grid">${topicPanel(stats)}<section class="sheet"><h2>Recent rounds</h2><button data-action="navigate" data-value="submissions">Submission history</button>
   ${
     (data.attempts ?? [])
       .slice(-10)
@@ -208,7 +252,7 @@ export function roundView(r) {
           : [credit ?? "solo", "helped", "missed"];
   return `<div class="prep"><div class="page-heading"><div><div class="eyebrow kicker">${finished ? "ROUND REVIEW" : "TIMED INTERVIEW"} · ${q.difficulty}</div><h1>${finished ? escapeHTML(q.title) : "Coding challenge"}</h1></div>
     ${finished ? `<span class="badge">${r.timeout ? "Time expired" : duration(r.seconds) + " elapsed"}</span>` : `<div class="actions"><span role="timer" class="clock">${duration(Math.max(0, Math.ceil((r.end - Date.now()) / 1000)))}</span><button data-action="leave-round">End early</button></div>`}</div>
-    ${finished && r.mock ? renderReport(summary(r), q, escapeHTML, true) : ""}
+    ${finished && r.mock ? renderReport(summary(r), q, escapeHTML, r) : ""}
     <div class="prep-grid solving"><div class="stacked"><section class="sheet"><h2>Problem</h2>${renderBrief(q, escapeHTML)}
     ${
       finished
@@ -224,6 +268,7 @@ export function roundView(r) {
     ${
       finished
         ? `<section class="sheet"><h2>${r.timeout ? "Time’s up" : "How did you do?"}</h2><p>${r.timeout ? "Save this timeout to schedule a retry tomorrow." : "Compare your answer with the guide. Check correctness, complexity and edge cases before rating yourself."}</p>
+    ${!credit ? `<p>${verdictFor(r) === "hidden" ? "Hidden check failed. " : r.hint ? "Used a hint? " : ""}Capture the cause and a boundary case before saving this round.</p><button data-action="mistake" data-id="${r.id}">Add to mistake notebook</button>` : ""}
     <div class="actions">${choices.map((key, i) => `<button class="${i === 0 ? "primary" : ""}" data-action="assess" data-value="${key}">${key === "timeout" ? "Save timeout" : outcomes[key]}</button>`).join("")}</div>
     <p class="muted small">${credit === "accepted" ? "All four cases passed. Check complexity and any remaining edge cases." : credit === "verified" ? "Both original examples passed. Hidden cases were not tested." : checkStatus(r) || "Only hint-free runs that pass both original examples earn verified credit."} Saving closes the draft. Submitted programs stay in local submission history.</p><button class="quiet" data-action="leave-round">Discard round</button></section>`
         : ""

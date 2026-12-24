@@ -138,7 +138,7 @@
 }
 .metrics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin: 16px 0 24px;
 }
@@ -283,4 +283,26 @@
   .nav-count {
     margin-left: 3px;
   }
+}
+
+.notebook,
+.mock-evidence,
+#design-feedback {
+  margin-bottom: 20px;
+}
+#design-feedback li,
+.mock-evidence li {
+  margin-block: 8px;
+  line-height: 1.55;
+}
+.mock-evidence mark,
+.code-prompt mark {
+  background: #ffedac;
+  color: #382808;
+  border-radius: 3px;
+  padding: 0 3px;
+}
+.notebook .task > div:first-child {
+  min-width: 0;
+  flex: 1;
 }

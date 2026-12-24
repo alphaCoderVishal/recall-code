@@ -120,7 +120,7 @@ test("reports survive backup without text and reject inconsistent or unexpected 
     draft: "seen = {} # PRIVATE",
     mock: true,
     codeReview: true,
-    codeAnswer: "Because PRIVATE",
+    codeAnswer: "Because PRIVATE stores prior values",
     codeDiscussed: true,
     turns: [{ answer: "PRIVATE" }],
     deviceFeedback: "PRIVATE",

@@ -182,6 +182,8 @@ export function validateData(data) {
       !text(q.id, 100) ||
       !q.id ||
       qids.has(q.id) ||
+      (q.mistakeOnly !== undefined &&
+        (q.mistakeOnly !== true || q.catalogId !== q.id)) ||
       !text(q.title, 200) ||
       !q.title.trim() ||
       !["Easy", "Medium", "Hard"].includes(q.difficulty) ||
@@ -216,6 +218,11 @@ export function validateData(data) {
       !c.id ||
       cids.has(c.id) ||
       !qids.has(c.questionId) ||
+      (c.mistake !== undefined &&
+        (!text(c.mistake?.cause, 800) ||
+          !c.mistake.cause.trim() ||
+          !text(c.mistake.boundary, 800) ||
+          !c.mistake.boundary.trim())) ||
       !text(c.front) ||
       !c.front.trim() ||
       !text(c.back) ||

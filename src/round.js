@@ -105,6 +105,8 @@ export function loadRound(account) {
     }
     if (Number.isSafeInteger(saved.finished)) finishRound(r, saved.finished);
     else if (Date.now() >= r.end) finishRound(r);
+    if (r.mock && r.finished != null && typeof saved.alternative === "string")
+      r.alternative = saved.alternative.slice(0, 1800);
     return r;
   } catch {
     return null;
