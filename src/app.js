@@ -1,3 +1,10 @@
+import {
+  calibration,
+  chooseProblem,
+  recommendation,
+  resultOf,
+} from "./mock-coach.js";
+import { codeDiscussion } from "./mock-views.js";
 import { starter } from "./starters.js";
 import {
   submissionPanel,
@@ -479,7 +486,24 @@ function clearRun() {
   const submitButton = app.querySelector('[data-action="submit-code"]');
   if (submitButton) submitButton.disabled = false;
 }
-function invalidateCheck() {
+function updateDiscussion() {
+  const panel = app.querySelector("#code-discussion");
+  if (panel) panel.innerHTML = codeDiscussion(round, esc);
+}
+function recordCheck(verdict, submitted) {
+  round.verdict = verdict;
+  if (round.mock && submitted) round.codeReview = true;
+  if (round.codeReview) updateDiscussion();
+  persistRound();
+}
+function invalidateCheck(resetDiscussion = true) {
+  delete round.verdict;
+  if (resetDiscussion && round.codeReview) {
+    delete round.codeReview;
+    delete round.codeAnswer;
+    delete round.codeDiscussed;
+    updateDiscussion();
+  }
   clearRun();
   delete round.sampleCheck;
   const status = app.querySelector("#check-status");
@@ -516,7 +540,8 @@ async function executeRound(submitting = false) {
   if (execution) return;
   if (!round.draft.trim())
     return notify("Write a program before running tests.");
-  invalidateCheck();
+  invalidateCheck(false);
+  if (round.codeReview) updateDiscussion();
   persistRound();
   const controller = (execution = new AbortController());
   const output = app.querySelector("#run-output"),
@@ -540,7 +565,7 @@ async function executeRound(submitting = false) {
       });
       if (!active()) return;
       round.sampleCheck = result.check;
-      persistRound();
+      recordCheck(resultOf(result, true), true);
       app.querySelector("#check-status").textContent =
         result.state + (round.hint ? " · Assisted" : "");
       output.textContent =
@@ -577,12 +602,13 @@ async function executeRound(submitting = false) {
     ) {
       output.textContent = resultsText(result);
       round.sampleCheck = result.sampleCheck;
+      recordCheck(resultOf(result, false), false);
       app.querySelector("#check-status").textContent = sampleVerified(round)
         ? "Verified on samples"
         : "Practice only. Verification requires passing both original examples without hints.";
-      persistRound();
     }
   } catch (error) {
+    if (execution === controller) recordCheck("unavailable", submitting);
     if (execution === controller)
       output.textContent = controller.signal.aborted
         ? "Execution timed out. Try fewer cases."
@@ -754,6 +780,20 @@ function endRound() {
   screen = fromTrack ? "tracks" : data.plan ? "dashboard" : "interviews";
   window.scrollTo(0, 0);
 }
+function roundPlan() {
+  return calibration(
+    data,
+    catalog,
+    app.querySelector("#round-level").value,
+    app.querySelector("#round-source")?.value === "imported",
+  );
+}
+function refreshRecommendation() {
+  app.querySelector("#round-recommendation").textContent = recommendation(
+    roundPlan(),
+    app.querySelector("#round-length").value,
+  );
+}
 function interviewAction(name, value, targetId) {
   if (name === "quiz") {
     quiz(app.querySelector(`[data-action="quiz"][data-value="${value}"]`));
@@ -802,22 +842,14 @@ function interviewAction(name, value, targetId) {
       return notify("Resolve the storage issue before starting a round.");
     const mock = value === "mock";
     if (name === "random-round") {
-      const level = app.querySelector("#round-level").value;
-      const imported = app.querySelector("#round-source")?.value === "imported";
-      const pool = catalog.filter(
-        (q) =>
-          (!imported || data.imported?.includes(q.id)) &&
-          (level === "Mixed" || q.difficulty === level),
-      );
-      if (!pool.length)
+      const plan = roundPlan();
+      const question = chooseProblem(plan, data, catalog);
+      if (!question)
         return notify(
           "No imported problems at this difficulty. Choose Mixed or change the problem source.",
         );
-      const tried = new Set(data.attempts?.map((a) => a.id));
-      const fresh = pool.filter((q) => !tried.has(q.id));
-      const choices = fresh.length ? fresh : pool;
-      targetId = choices[Math.floor(Math.random() * choices.length)].id;
-      value = app.querySelector("#round-length").value;
+      targetId = question.id;
+      value = Number(app.querySelector("#round-length").value) || plan.minutes;
     }
     round = startRound(targetId, Number(value));
     round.mock = mock;
@@ -859,6 +891,21 @@ function interviewAction(name, value, targetId) {
   if (name === "device-review") return askDevice();
   if (round.finished != null) return;
   if (name === "submit-code") return executeRound(true);
+  if (round.mock && ["review-code", "discuss"].includes(name)) {
+    if (!round.draft.trim()) return notify("Write some code first.");
+    round.codeReview = true;
+    if (name === "discuss") {
+      if (!round.codeAnswer?.trim())
+        return notify("Explain the code before checking.");
+      round.codeDiscussed = true;
+    }
+    persistRound();
+    updateDiscussion();
+    app
+      .querySelector(name === "discuss" ? "#code-feedback" : "#code-answer")
+      ?.scrollIntoView({ block: "nearest" });
+    return;
+  }
   if (name === "focus-editor") {
     const panel = app.querySelector(".workbench");
     const expanded = panel.classList.toggle("expanded");
@@ -900,8 +947,8 @@ function interviewAction(name, value, targetId) {
       );
     changeDraft(starter(catalogById.get(round.id), round.language));
   }
-  if (["add-case", "remove-case", "restore-cases", "hint"].includes(name))
-    invalidateCheck();
+  if (["add-case", "remove-case", "restore-cases"].includes(name))
+    invalidateCheck(false);
   if (name === "restore-cases") {
     round.cases = casesFor(round.id);
     round.casesOpen = true;
@@ -915,7 +962,12 @@ function interviewAction(name, value, targetId) {
     round.casesOpen = true;
   }
   if (name === "finish") finishRound(round);
-  if (name === "hint") round.hint = true;
+  if (name === "hint") {
+    clearRun();
+    delete round.sampleCheck;
+    round.hintCount = Math.min(3, (round.hintCount || 0) + 1);
+    round.hint = true;
+  }
   persistRound();
   render();
   if (name === "finish") window.scrollTo(0, 0);
@@ -1279,8 +1331,10 @@ async function action(name, value, targetId) {
         catalogDifficulty = "";
         catalogTopic = "";
         render();
-        if (fromInterviews)
+        if (fromInterviews) {
           app.querySelector("#round-source").value = "imported";
+          refreshRecommendation();
+        }
         notify("Imported solved problems. Existing schedules were preserved.");
         return true;
       },
@@ -1622,6 +1676,12 @@ app.addEventListener("input", (e) => {
     changeDraft(e.target.value);
   }
   if (e.target.closest("#design-form")) autosaveDesign(e.target.form);
+  if (round && round.finished == null && e.target.id === "code-answer") {
+    round.codeAnswer = e.target.value;
+    round.codeDiscussed = false;
+    app.querySelector("#code-feedback").textContent = "";
+    persistRound();
+  }
   if (round && round.finished == null && e.target.id === "reasoning") {
     round.reasoning = e.target.value;
     persistRound();
@@ -1629,7 +1689,8 @@ app.addEventListener("input", (e) => {
   if (round && round.finished == null && e.target.dataset.case !== undefined) {
     round.cases[Number(e.target.dataset.case)][e.target.dataset.field] =
       e.target.value;
-    invalidateCheck();
+    invalidateCheck(false);
+    if (round.codeReview) updateDiscussion();
     persistRound();
   }
   if (e.target.id === "search") {
@@ -1644,6 +1705,8 @@ app.addEventListener("input", (e) => {
   }
 });
 app.addEventListener("change", async (e) => {
+  if (["round-level", "round-length", "round-source"].includes(e.target.id))
+    return refreshRecommendation();
   if (e.target.id === "editor-font") {
     const content =
       app.querySelector(".cm-editor") ?? app.querySelector("#draft");
