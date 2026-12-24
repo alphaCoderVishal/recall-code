@@ -240,7 +240,7 @@ footer button.quiet {
   box-shadow: 0 0 0 5px #ddf6eb;
 }
 .intro h1 {
-  font-size: clamp(54px, 5.27vw, 73px);
+  font-size: clamp(42px, 4.3vw, 61px);
   line-height: 1.035;
   letter-spacing: -0.058em;
   font-weight: 745;
@@ -979,7 +979,7 @@ textarea {
     line-height: 1.07;
   }
   .intro h1 em {
-    white-space: nowrap;
+    white-space: normal;
   }
   .challenge {
     padding: 14px 15px 18px;
@@ -1412,3 +1412,8 @@ main:has(.landing) .habit {
   .mobile-practice [data-action="install-help"] { display: none; }
   .mobile-practice [data-action="reminder-settings"] { grid-column: 1/-1; }
 }
+
+.revision {margin: 18px auto; padding: clamp(18px,3vw,32px); overflow-wrap: anywhere}
+.revision h2 {margin: 12px 0}
+.revision .actions, #modal-form .modal-footer {flex-wrap:wrap}
+.intro h1 {text-wrap:balance}

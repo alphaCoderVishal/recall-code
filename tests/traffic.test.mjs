@@ -18,6 +18,7 @@ test("traffic counts browsers, repeat visits and views without granting access t
     await db.exec(`alter table auth.users add created_at timestamptz default now()-interval '2 days',
       add deleted_at timestamptz, add email_confirmed_at timestamptz default now(), add is_anonymous boolean default false;`);
     await db.exec(await readFile("supabase/migrations/202612250001_attribution.sql","utf8"));
+    await db.exec(await readFile("supabase/migrations/202612250002_recall.sql","utf8"));
     await db.exec(`insert into public.traffic_admins values ('${owner}');
     insert into public.traffic_views values ((now() at time zone 'UTC')::date-30,gen_random_uuid(),gen_random_uuid(),'progress',true,1);
     set role anon`);
@@ -40,6 +41,10 @@ test("traffic counts browsers, repeat visits and views without granting access t
       view("search?secret", owner, member, false),
       /Unknown page/,
     );
+    const step=name=>db.query("select public.record_recall($1,$2)",[owner,name]);
+    await assert.rejects(step("private"));
+    await assert.rejects(db.query("select * from public.recall_funnel"),/permission denied/);
+    for(const s of ["home","independent","import","completed","independent","home"])await step(s);
     await view("dashboard", owner, owner, true);
     await view("dashboard", owner, owner, true);
     await view("review", owner, member, true);
@@ -57,6 +62,7 @@ test("traffic counts browsers, repeat visits and views without granting access t
     );
     await assert.rejects(read(100), /Invalid period/);
     const data = await read();
+    assert.deepEqual(data.recall,{home:1,imports:1,completed:1,solved:1,eligible:0,returned:0});
     assert.equal(data.visitors, 2);
     assert.equal(data.visits, 3);
     assert.equal(data.views, 4);
@@ -75,6 +81,15 @@ test("traffic counts browsers, repeat visits and views without granting access t
     await assign(); await assign();
     await assert.rejects(db.query("select * from public.signup_sources"),/permission denied/);
     await db.exec(`select set_config('request.jwt.claim.sub','${owner}',false)`);
+    await db.exec(`reset role;
+    update public.recall_funnel set home=home-8, imported=imported-8, completed=completed-8, solved=solved-8;
+    set role authenticated;`);
+    assert.equal((await read(30)).recall.eligible,1);
+    assert.equal((await read(30)).recall.returned,0);
+    await db.exec(`reset role;
+    update public.traffic_views set day=day-1 where page='review' and browser_id='${owner}';
+    set role authenticated;`);
+    assert.equal((await read(30)).recall.returned,1);
     const channels=(await read()).sources;
     assert.deepEqual(channels.find(c=>c.source==="youtube"),{source:"youtube",browsers:1,visits:1,signups:1});
     assert.equal(channels.find(c=>c.source==="unknown").signups,1);
@@ -138,7 +153,10 @@ test("traffic collection respects browser choices and filters repeated screen re
   now += 30 * 86400000;
   track("dashboard");
   assert.notEqual(events[3].p_browser, events[0].p_browser);
+  await browser.tracker.trackRecall("independent");
+  assert.deepEqual(events.pop(),{p_browser:events[3].p_browser,p_step:"independent"});
   browser.navigator.globalPrivacyControl = true;
+  await browser.tracker.trackRecall("import");
   track("settings");
   browser.navigator.globalPrivacyControl = false;
   checkbox.checked = true;

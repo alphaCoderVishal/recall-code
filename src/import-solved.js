@@ -183,11 +183,11 @@ export function importSolved(data, matches) {
     ],
   };
 }
-export function openSolvedImport({ openModal, modal, getData, save }) {
+export function openSolvedImport({ openModal, modal, getData, save, direct=false }) {
   let preview;
   openModal(
     "Import solved problems",
-    `<p>Paste RecallCode IDs, problem titles or links. You can also import a CSV, TSV, JSON or text file. Check the matches before adding them to your review list.</p>
+    `<p>Paste RecallCode IDs, problem titles or links. You can also import a CSV, TSV, JSON or text file. Check the matches before saving. Related exercises can have different inputs and constraints.</p>
   <label>Solved problems<textarea id="solved-input" placeholder="RC-001&#10;Balanced Brackets&#10;RC-050" maxlength="1000000"></textarea></label>
   <label>Choose a file<input id="solved-file" type="file" accept=".csv,.txt,.json,.tsv"></label>
   <p class="small muted">Use one item per line or columns such as title, url and status. Rows without status count as solved. Use the RC- prefix for RecallCode IDs. Bare numbers use the previous catalog numbering.</p>
@@ -195,7 +195,7 @@ export function openSolvedImport({ openModal, modal, getData, save }) {
   <div id="import-preview" aria-live="polite"></div>`,
     () => {
       if (preview?.matches.length) {
-        if (save(importSolved(getData(), preview.matches))) modal.close();
+        finish(direct);
         return;
       }
       preview = parseSolved(input.value, getData());
@@ -205,17 +205,28 @@ export function openSolvedImport({ openModal, modal, getData, save }) {
         .slice(0, 10)
         .join(", ")}${matches.length > 10 ? "…" : ""}`;
       if (matches.length) {
-        submit.textContent = "Import matched problems";
+        submit.textContent = direct?"Import and start blind retest":"Import matched problems";
+        if(direct){
+          const only=document.createElement("button");
+          only.type="button";only.id="save-only";only.textContent="Import only";
+          only.onclick=()=>finish(false);
+          submit.before(only);
+        }
         result.append(document.createElement("p"));
         result.lastChild.textContent =
-          "Existing cards and schedules stay intact. Imported solves are available for retesting and do not count toward your sample pass rate.";
+          (direct?'Start a 30-minute round from these matches or save them for later. ':'')+"Existing cards and schedules stay intact. Imported solves are available for retesting and do not count toward your sample pass rate.";
       }
     },
   );
   const input = modal.querySelector("#solved-input"),
     result = modal.querySelector("#import-preview"),
     submit = modal.querySelector('[type="submit"]');
+  const finish=launch=>{
+    const matches=preview.matches;
+    if(save(importSolved(getData(),matches),launch?matches.map(q=>q.id):null))modal.close();
+  };
   const reset = () => {
+    modal.querySelector("#save-only")?.remove();
     preview = null;
     submit.textContent = "Preview matches";
     result.textContent = "";

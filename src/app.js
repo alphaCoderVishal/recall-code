@@ -7,7 +7,9 @@ import { rememberMistake, reviewTarget, recallAnswer } from "./mistakes.js";
 import { clearEvidence, recordEvidence, checkStatus } from "./evidence.js";
 import { calibration, chooseProblem, recommendation } from "./mock-coach.js";
 import { codeDiscussion } from "./mock-views.js";
-import { trackPage } from "./traffic.js";
+import {revision} from "./revision.js";
+import {independentSolve} from "./evidence.js";
+import { trackPage,trackRecall } from "./traffic.js";
 import { starter } from "./starters.js";
 import {
   submissionPanel,
@@ -870,6 +872,8 @@ function interviewAction(name, value, targetId, roundOptions) {
   if (name === "assess") {
     const { updated, due, at } = roundResult(data, round, value);
     if (!commitPractice(updated, `Result saved. Next review on ${due}.`, at)) return;
+    const imported=data.imported?.includes(round.id);
+    if(imported)trackRecall(independentSolve(updated.attempts.find(a=>a.at===at&&a.id===round.id))?"independent":"completed");
     if (round.mock) count("reports");
     const simulate = round.simulation;
     if(simulate && !beginDesign(cloudUser?.id, {
@@ -878,6 +882,7 @@ function interviewAction(name, value, targetId, roundOptions) {
       notify("Coding saved. Could not start design because tab storage is full.");
     endRound();
     if (simulate) screen = "coach";
+    else if(imported&&screen==="interviews")screen="dashboard";
     render();
     return;
   }
@@ -1123,10 +1128,11 @@ function render() {
           data.attempts?.length)) ||
       (screen === "interviews" && data.attempts?.length) ||
       (screen === "review" && !activeCard() && completed));
-  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "coach" ? '<div id="coach">Loading interview studio…</div>' : screen === "submissions" ? submissionPanel() : screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc, restoreDesign()) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection(), founder) : screen === "quiz" ? `<section class="prep solo-quiz"><h1>Quick quiz</h1><article class="challenge" data-index="0">${drillView()}</article><button data-action="navigate" data-value="review">Review flashcards</button></section>` : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + '<div id=insights></div>' + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Independent interview practice</span><span class="legal-links"><a href="/terms" target="_blank" rel="noopener">Terms of Service</a><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a><a href="/contact" target="_blank" rel="noopener">Contact</a></span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
+  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "coach" ? '<div id="coach">Loading interview studio…</div>' : screen === "submissions" ? submissionPanel() : screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc, restoreDesign()) : screen === "dashboard" ? (data.plan?revision(data):"")+dashboard(data, due)+practiceSummary(data) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection(), founder) : screen === "quiz" ? `<section class="prep solo-quiz"><h1>Quick quiz</h1><article class="challenge" data-index="0">${drillView()}</article><button data-action="navigate" data-value="review">Review flashcards</button></section>` : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + '<div id=insights></div>' + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Independent interview practice</span><span class="legal-links"><a href="/terms" target="_blank" rel="noopener">Terms of Service</a><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a><a href="/contact" target="_blank" rel="noopener">Contact</a></span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
   const panel=app.querySelector("#insights");
   if(panel)import("./insights.js").then(m=>{if(panel.isConnected)panel.innerHTML=m.insights(data,esc)}).catch(()=>{panel.textContent="Report unavailable. Reload to retry."});
   if (screen === "dashboard") {
+    trackRecall("home");
     const quick = '<section class="mobile-practice" aria-label="Mobile practice"><button data-action="navigate" data-value="review">Flashcards</button><button data-action="navigate" data-value="quiz">Quick quiz</button><button data-action="reminder-settings">Daily reminder</button><button data-action="install-help">Install app</button></section>';
     (app.querySelector(".pitch") || app.querySelector("main")).insertAdjacentHTML(data.plan ? "afterbegin" : "beforeend", quick);
   }
@@ -1434,11 +1440,19 @@ async function action(name, value, targetId, roundOptions) {
       openModal,
       modal,
       getData: () => data,
-      save: (next) => {
+      direct:screen==="dashboard",
+      save: (next,ids) => {
+        const home=screen==="dashboard";
         const fromInterviews = screen === "interviews";
         if (!commit(next)) return false;
         resetSession();
-        screen = fromInterviews ? "interviews" : "catalog";
+        trackRecall("import");
+        if(ids?.length){
+          const id=ids[Math.floor(Math.random()*ids.length)];
+          interviewAction("start-round",30,id,{mode:"practice"});
+          return true;
+        }
+        screen = home?"dashboard":fromInterviews ? "interviews" : "catalog";
         catalogPage = 0;
         catalogSearch = "";
         catalogDifficulty = "";
@@ -2135,7 +2149,7 @@ document.addEventListener("visibilitychange", () => {
 function refreshPracticeDay() {
   const panel = app.querySelector(".habit");
   if (!panel || panel.dataset.day === dateKey() || modal.open || round) return;
-  if (screen === "dashboard" && data.plan) render();
+  if (screen === "dashboard" && (data.plan||data.attempts?.length)) render();
   else panel.outerHTML = habitPanel(dueCards(data).length);
 }
 setInterval(refreshPracticeDay, 60000);

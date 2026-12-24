@@ -3,7 +3,7 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
 const open = async (page) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Stop forgetting/ }),
+    page.getByRole("heading", { name: /You solved it last week/ }),
   ).toBeVisible();
 };
 const data = (page) =>

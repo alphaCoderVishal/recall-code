@@ -9,6 +9,7 @@ import {
 } from "./mock-coach.js";
 import { renderReport, codeDiscussion } from "./mock-views.js";
 import { renderBrief } from "./briefs.js";
+import {revision} from "./revision.js";
 import { landing } from "./launch.js";
 import { creditFor, verdictFor, checkStatus } from "./evidence.js";
 import { editorPanel } from "./runner.js";
@@ -145,7 +146,7 @@ function revisionPanel(stats) {
    }</section>`;
 }
 export function dashboard(data, due) {
-  if (!data.plan) return landing();
+  if (!data.plan) return revision(data)||landing();
   const p = data.plan,
     {
       days,

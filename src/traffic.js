@@ -95,3 +95,21 @@ if (optOut) {
 const page = location.pathname.replace(/^\//, "").replace(/\.html$/, "");
 if (["contact", "terms", "privacy", "founding-member"].includes(page))
   trackPage(page);
+
+// Serialize milestones so a fast retest cannot overtake its import request.
+let pending=Promise.resolve();
+export function trackRecall(step){
+ if(!origin||!key||!["home","import","completed","independent"].includes(step))return;
+ try{
+ if(excluded())return;
+ const state=JSON.parse(localStorage.getItem(storageKey));
+ if(!state?.browser||Date.now()>=state.expires)return;
+ return pending=pending.then(()=>{
+ if(excluded())return;
+ return fetch(new URL("/rest/v1/rpc/record_recall",origin),{
+ method:"POST",credentials:"omit",headers:{apikey:key,"Content-Type":"application/json"},
+ keepalive:true,referrerPolicy:"no-referrer",signal:globalThis.AbortSignal?.timeout?.(8000),
+ body:JSON.stringify({p_browser:state.browser,p_step:step})});
+ }).catch(()=>{});
+ }catch{}
+}

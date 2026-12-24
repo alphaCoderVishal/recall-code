@@ -38,6 +38,11 @@ function draw(data) {
     <details><summary>Daily totals</summary><table><thead><tr><th>Date</th><th>Browsers</th><th>Views</th></tr></thead><tbody id="days"></tbody></table></details>
     </section><section><h2>Top pages</h2><table><thead><tr><th>Page</th><th>Browsers</th><th>Views</th></tr></thead><tbody id="pages"></tbody></table></section></div>
     <p class="muted">One person can use multiple browsers. A new visit starts after 30 minutes without a page view. Returning browsers have at least two visits in the selected period. Mobile counts views up to 760 pixels wide.</p>`;
+  const f=data.recall;
+  if(f){
+    const rate=(a,b)=>b?Math.round(a*100/b)+"% ("+format(a)+"/"+format(b)+")":"Awaiting data";
+    report.insertAdjacentHTML("afterbegin",`<section><h2>Independent recall · ${rate(f.solved,f.completed)}</h2><p>${format(f.home)} first homepage visits → ${format(f.imports)} imported → ${format(f.completed)} finished an imported retest → ${format(f.solved)} verified without hints</p><p>Returned within seven days · ${rate(f.returned,f.eligible)}</p><p class="muted">Distinct browsers first seen on Home in this UTC period. An independent solve requires a sample or hidden-test pass without help. Returns count practice site visits on days 1–7 after the first completed retest, once all seven days have elapsed.</p></section>`);
+  }
   function row(id, values) {
     const tr = report.querySelector(id).insertRow();
     for (const value of values) tr.insertCell().textContent = value;

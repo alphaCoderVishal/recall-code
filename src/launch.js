@@ -221,10 +221,10 @@ const questions = [
 ];
 export function landing() {
   return `<div class="prep landing"><section class="intro">
- <div class="pitch"><div class="eyebrow"><i></i> Coding interview prep</div>
- <h1>Stop forgetting<br><em>what you solve.</em></h1>
- <p>Practice timed coding interviews with the hints hidden. RecallCode brings back problems you missed and tracks which ones you can solve on your own.</p>
- <div class="actions"><button class="primary" data-action="plan">Build my plan ${icon("arrow")}</button><button data-action="start-round" data-id="rc-072" data-value="5">${icon("play")}Try a 5-minute interview</button></div>
+ <div class="pitch"><div class="eyebrow"><i></i> Blind coding practice</div>
+ <h1>You solved it last week.<br><em>Can you solve it today?</em></h1>
+ <p>Import solved problems and try a timed retest with the topic hidden. See what you can solve without hints and when to try again.</p>
+ <div class="actions"><button class="primary" data-action="imported">Import solved problems ${icon("arrow")}</button><button data-action="start-round" data-id="rc-072" data-value="5">${icon("play")}Try a 5-minute interview</button></div>
  <small>${icon("check")} No sign-up required <span>·</span> Java, Python and C++</small><div class="founder-invite" aria-live="polite"></div></div>
  <div class="demo-frame"><article aria-label="Quick challenge" class="challenge" data-index="0">${drillView()}</article></div>
  </section>
@@ -232,7 +232,7 @@ export function landing() {
  <section class="discover"><div class="eyebrow kicker">Practice library</div><div class="split"><h2>Pick a pattern to practice</h2><button class="text-link" data-action="navigate" data-value="catalog">Browse all problems ${icon("arrow")}</button></div>
  <div id="topic-preview">${topicPreview()}</div></section>
  <section class="rhythm"><div><div class="eyebrow">Spaced revision</div><h2>Could you solve it again next week?</h2><p>Start a timed round with the topic hidden. Once you rate your answer, RecallCode picks a date for your next attempt.</p>
- <button data-action="imported">${icon("import")} Import solved problems</button></div>
+ <button data-action="plan">Build my plan</button></div>
  <div class="timeline"><div class="example-title">${icon("repeat")} Example review schedule</div>
  ${[
    ["Today", "Needed a hint", "Retry tomorrow"],
