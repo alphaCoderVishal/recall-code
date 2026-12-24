@@ -1,0 +1,74 @@
+import { catalogById } from "./catalog.js";
+import { validAttempt } from "./prep.js";
+const key = (account) => `recallcode.round.${account ?? "guest"}`;
+export function startRound(id, minutes, now = Date.now()) {
+  if (
+    !catalogById.has(id) ||
+    !Number.isInteger(minutes) ||
+    minutes < 1 ||
+    minutes > 120
+  )
+    throw new Error("Invalid interview");
+  return {
+    id,
+    minutes,
+    start: now,
+    end: now + minutes * 60000,
+    hint: false,
+    draft: "",
+  };
+}
+export function finishRound(r, now = Date.now()) {
+  if (r.finished != null) return;
+  r.timeout = now >= r.end;
+  r.finished = Math.min(r.end, Math.max(r.start, now));
+  r.seconds = Math.ceil((r.finished - r.start) / 1000);
+}
+export function assessment(r, outcome) {
+  const a = {
+    id: r.id,
+    minutes: r.minutes,
+    seconds: r.seconds,
+    at: r.finished,
+    hint: r.hint,
+    outcome,
+  };
+  if (
+    !validAttempt(a) ||
+    r.timeout !== (outcome === "timeout") ||
+    (!r.draft.trim() && outcome === "solo")
+  )
+    throw new Error("Invalid assessment");
+  return a;
+}
+export function saveRound(account, r) {
+  try {
+    if (r) sessionStorage.setItem(key(account), JSON.stringify(r));
+    else sessionStorage.removeItem(key(account));
+    return true;
+  } catch {
+    return false;
+  }
+}
+export function loadRound(account) {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(key(account)));
+    if (
+      !saved ||
+      !Number.isSafeInteger(saved.start) ||
+      saved.start < 1 ||
+      typeof saved.draft !== "string" ||
+      saved.draft.length > 50000 ||
+      typeof saved.hint !== "boolean"
+    )
+      return null;
+    const r = startRound(saved.id, saved.minutes, saved.start);
+    r.draft = saved.draft;
+    r.hint = saved.hint;
+    if (Number.isSafeInteger(saved.finished)) finishRound(r, saved.finished);
+    else if (Date.now() >= r.end) finishRound(r);
+    return r;
+  } catch {
+    return null;
+  }
+}

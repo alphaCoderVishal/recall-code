@@ -46,6 +46,7 @@ for (const file of ["index.html", "favicon.svg", "sw.js", "manifest.webmanifest"
   await copyFile(file, `dist/${file}`);
 await mkdir("dist/src", { recursive: true });
 await copyFile("src/styles.css", "dist/src/styles.css");
+await copyFile("src/prep.css", "dist/src/prep.css");
 await build({
   entryPoints: ["src/app.js"],
   outfile: "dist/src/app.js",

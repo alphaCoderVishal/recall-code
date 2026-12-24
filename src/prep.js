@@ -1,0 +1,229 @@
+import catalog from "./catalog-data.js";
+
+const byId = new Map(catalog.map((q) => [q.id, q]));
+const dayMs = 86400000;
+export const tracks = {
+  "General SDE": [
+    "Array",
+    "Hash map",
+    "Binary search",
+    "Sliding window",
+    "Graph",
+    "Dynamic programming",
+    "Binary tree",
+  ],
+  "Backend SDE": [
+    "Hash map",
+    "Heap",
+    "Graph",
+    "Design",
+    "Queue",
+    "Binary tree",
+    "Intervals",
+  ],
+  "Frontend SDE": [
+    "String",
+    "Stack",
+    "Binary tree",
+    "Array",
+    "Sliding window",
+    "Hash map",
+  ],
+  "Full-stack SDE": ["Array", "String", "Hash map", "Stack", "Graph", "Heap"],
+};
+export const levels = ["Student / new grad", "1–3 years", "4+ years"];
+export const budgets = [15, 30, 45, 60, 90, 120];
+export const outcomes = {
+  solo: "Solved independently",
+  helped: "Needed help",
+  missed: "Couldn’t solve",
+  timeout: "Time expired",
+};
+export const dateKey = (now = Date.now(), offset = 0) => {
+  const d = new Date(now);
+  return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate() + offset))
+    .toISOString()
+    .slice(0, 10);
+};
+const daysBetween = (start, end) =>
+  (Date.parse(end) - Date.parse(start)) / dayMs;
+export function validPlan(p) {
+  return (
+    !!p &&
+    Object.hasOwn(tracks, p.role) &&
+    typeof p.role === "string" &&
+    levels.includes(p.experience) &&
+    budgets.includes(p.minutes) &&
+    typeof p.date === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(p.date) &&
+    Number.isFinite(Date.parse(p.date)) &&
+    new Date(p.date).toISOString().slice(0, 10) === p.date
+  );
+}
+export function validAttempt(a) {
+  return (
+    !!a &&
+    byId.has(a.id) &&
+    Number.isSafeInteger(a.at) &&
+    a.at > 0 &&
+    a.at < 8e15 &&
+    Number.isInteger(a.minutes) &&
+    a.minutes >= 1 &&
+    a.minutes <= 120 &&
+    Number.isInteger(a.seconds) &&
+    a.seconds >= 0 &&
+    a.seconds <= a.minutes * 60 &&
+    typeof a.outcome === "string" &&
+    Object.hasOwn(outcomes, a.outcome) &&
+    typeof a.hint === "boolean" &&
+    !(a.hint && a.outcome === "solo")
+  );
+}
+// The study guide contains worked steps and, in a few statements, author notes.
+export function promptFor(q) {
+  return q.context
+    .replace(
+      / The standalone class.*| This implementation consumes.*| This solution marks.*/,
+      "",
+    )
+    .replace("; the shown top-down merge sort uses recursion space.", ".")
+    .replace(
+      "The solution restores the original links before returning.",
+      "Restore the original links before returning.",
+    );
+}
+const tags = (q) => q.tags.split(", ");
+const topic = (q) => tags(q)[0];
+export function readiness(attempts = [], now = Date.now()) {
+  const latest = new Map(),
+    groups = new Map(),
+    times = [];
+  let kept = 0,
+    retests = 0;
+  for (const a of attempts) {
+    const q = byId.get(a.id),
+      prior = latest.get(a.id);
+    const day = dateKey(a.at),
+      solo = a.outcome === "solo";
+    const group = groups.get(topic(q)) ?? {
+      name: topic(q),
+      total: 0,
+      solved: 0,
+    };
+    group.total++;
+    if (solo) {
+      times.push(a.seconds);
+      group.solved++;
+    }
+    groups.set(group.name, group);
+    // Count only the first retest on a later day after an independent solve.
+    if (prior?.outcome === "solo" && day > dateKey(prior.at)) {
+      retests++;
+      if (solo) kept++;
+    }
+    const streak = solo
+      ? (prior?.streak ?? 0) +
+        Number(!prior || day > dateKey(prior.at) || !prior.streak)
+      : 0;
+    const interval = [1, 3, 7, 14, 30][Math.min(streak, 4)];
+    latest.set(a.id, { ...a, q, streak, due: dateKey(a.at, interval) });
+  }
+  const today = dateKey(now);
+  const schedule = [...latest.values()].sort(
+    (a, b) =>
+      Number(!!a.streak) - Number(!!b.streak) || a.due.localeCompare(b.due),
+  );
+  const due = schedule.filter((a) => a.due <= today);
+  const groupsByScore = [...groups.values()].sort(
+    (a, b) => a.solved / a.total - b.solved / b.total || b.total - a.total,
+  );
+  return {
+    latest,
+    due,
+    schedule,
+    groups: groupsByScore,
+    kept,
+    retests,
+    solved: times.length,
+    total: attempts.length,
+    independent: [...latest.values()].filter((a) => a.streak).length,
+    average: times.length
+      ? Math.round(times.reduce((a, b) => a + b, 0) / times.length)
+      : null,
+  };
+}
+
+export function dailyPlan(data, now = Date.now()) {
+  const { plan, attempts = [] } = data,
+    today = dateKey(now);
+  const stats = readiness(attempts, now);
+  const days = daysBetween(today, plan.date);
+  const done = attempts.filter((a) => dateKey(a.at) === today);
+  const used = done.reduce((sum, a) => sum + a.minutes, 0);
+  const remaining = Math.max(0, plan.minutes - used);
+  const focus = tracks[plan.role];
+  const weak = stats.groups
+    .filter((g) => g.solved / g.total < 0.7)
+    .map((g) => g.name);
+  const difficulty = levels.indexOf(plan.experience);
+  const phase =
+    days <= 3
+      ? "Final review"
+      : days <= 10
+        ? "Mock interviews"
+        : "Pattern practice";
+  const target =
+    difficulty === 0 && stats.independent < 5
+      ? "Easy"
+      : difficulty === 2 && days <= 10 && plan.minutes >= 45
+        ? "Hard"
+        : "Medium";
+  const candidates = catalog.filter((q) => !stats.latest.has(q.id));
+  const lastMiss = stats.schedule.find((a) => !a.streak);
+  const patterns = lastMiss ? tags(lastMiss.q).slice(1) : [];
+  const recentTopics = new Set(done.map((a) => topic(byId.get(a.id))));
+  const related = (q) => tags(q).some((tag) => patterns.includes(tag));
+  const score = (q) => {
+    const rank = focus.findIndex((tag) => tags(q).includes(tag));
+    return (
+      (q.difficulty === target ? 20 : q.difficulty === "Hard" ? -10 : 0) +
+      (rank === -1 ? 0 : focus.length - rank) +
+      (weak.includes(topic(q)) ? 9 : 0) +
+      (related(q) ? 12 : 0) -
+      (recentTopics.has(topic(q)) ? 6 : 0)
+    );
+  };
+  const scores = new Map(candidates.map((q) => [q, score(q)]));
+  const ordered = candidates.sort((a, b) => scores.get(b) - scores.get(a));
+  const finalReview =
+    days <= 3
+      ? stats.schedule.filter((a) => a.due > today && dateKey(a.at) < today)
+      : [];
+  const options = [
+    ...stats.due.map((a) => ({
+      q: a.q,
+      reason: a.streak ? "Retention check" : "Retry a missed problem",
+    })),
+    ...finalReview.map((a) => ({ q: a.q, reason: "Before your interview" })),
+    ...ordered.map((q) => ({
+      q,
+      reason: related(q)
+        ? "Related problem"
+        : weak.includes(topic(q))
+          ? "Practice a weak topic"
+          : days <= 10
+            ? "Mock interview"
+            : "New problem",
+    })),
+  ];
+  const tasks = [];
+  let left = remaining;
+  const slot = days <= 10 ? 45 : difficulty === 0 ? 20 : 30;
+  for (const item of options) {
+    if (left <= 0 || days < 0) break;
+    const minutes = left < slot + 15 ? left : slot;
+    tasks.push({ ...item, minutes });
+    left -= minutes;
+  }
+  return { stats, days, phase, done, used, remaining, tasks, focus, target };
+}

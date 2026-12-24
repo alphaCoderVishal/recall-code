@@ -1,6 +1,15 @@
 # RecallCode
 
-Interview practice built around reasoning, spaced recall, and a question context panel.
+SDE interview practice with a personalized daily plan, timed coding rounds, guided solutions and spaced recall.
+
+## Interview preparation
+
+- Choose **Build my plan** to set a target role, experience level, interview date and daily coding budget. The dashboard prioritizes due problems, weak topics and related patterns, then shifts to mock interviews in the final ten days and review in the last three. Each saved round uses its scheduled slot. Flashcard practice is optional and separate.
+- Choose **Interviews** for a blind problem by difficulty and time limit, or try a five-minute round on the homepage. The timer continues while away. This tab stores the draft and deadline in session storage, scoped to the current account. Opening a hint rules out an independent rating. Finish, compare with the reference and save your assessment. Save an expired round as a timeout to schedule a retry.
+- Missed, assisted and timed-out problems return the next calendar day. Successive independent solves on different days schedule checks after 3, 7, 14 and 30 days. The planner may bring a review forward just before an interview.
+- **Progress** reports latest independent solves by problem, solo attempts as a fraction of all rounds, average time for solo attempts, and retention on later-day retests following an independent solve. Topic breakdowns use the first catalog tag. These are self-assessments. The scratchpad does not run or grade code.
+- Plans and saved results are optional fields in the existing v1 backup and sync document. No migration is required. Draft code is excluded. The leaderboard continues to use flashcard ratings only.
+- Find Questions, Card studio, History and Leaderboard under **More**. Reveal a flashcard answer to unlock notes, solutions and full code.
 
 For a complete walkthrough of the codebase, architecture diagrams, data model, Supabase and Cloudflare responsibilities, deployment, security boundaries, and troubleshooting, read the [system and codebase guide](docs/system-guide.md).
 

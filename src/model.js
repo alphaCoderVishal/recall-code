@@ -1,3 +1,4 @@
+import { validAttempt, validPlan } from "./prep.js";
 export const STORAGE_KEY = "recallcode.v1";
 export const DAY = 86400000;
 export const TYPES = [
@@ -135,6 +136,16 @@ export function validateData(data) {
     (!Number.isInteger(data.settings.newCardsPerDay) ||
       data.settings.newCardsPerDay < 0 ||
       data.settings.newCardsPerDay > 100)
+  )
+    fail();
+  if (data.plan !== undefined && !validPlan(data.plan)) fail();
+  if (
+    data.attempts !== undefined &&
+    (!Array.isArray(data.attempts) ||
+      data.attempts.length > 200000 ||
+      !data.attempts.every(
+        (a, i) => validAttempt(a) && (!i || a.at >= data.attempts[i - 1].at),
+      ))
   )
     fail();
   const qids = new Set(),

@@ -1,3 +1,20 @@
+import {
+  dashboard,
+  report,
+  interviewLobby,
+  roundView,
+  duration,
+  planForm,
+  quiz,
+} from "./prep-views.js";
+import { dateKey, validPlan, readiness, promptFor } from "./prep.js";
+import {
+  startRound,
+  finishRound,
+  assessment,
+  loadRound,
+  saveRound,
+} from "./round.js";
 import { renderLesson, installLessonInteractions } from "./learning.js";
 import { profileView } from "./profile.js";
 import { signInButtons } from "./auth-options.js";
@@ -99,7 +116,7 @@ try {
   data = { version: 1, questions: [], cards: [], history: [] };
   blocked = true;
 }
-let screen = "review",
+let screen = "dashboard",
   selected = data.questions[0]?.id,
   query = "",
   difficulty = "",
@@ -153,6 +170,7 @@ function refreshQueue() {
 }
 function contextPanel(question) {
   if (!contextOpen) return "";
+  if (!revealed) contextTab = "problem";
   let content = "";
   if (contextTab === "code")
     content = `<div class="code-head"><span>${esc(question.language || "Code")}</span><button data-action="copy-code" class="quiet">Copy code</button></div><pre class="code"><code>${esc(question.code || "No code saved yet. Add a solution in Edit question.")}</code></pre>`;
@@ -169,12 +187,15 @@ function contextPanel(question) {
       `<details class="guide-section" ${entry ? "" : "open"}><summary>Your saved solution & notes</summary><div class="prose">${esc(question.solution || "Add your explanation in Edit question.")}</div></details>`;
   } else
     content = `<div class="prose">${esc(question[contextTab === "problem" ? "context" : contextTab] || "Nothing here yet. Add it in Edit question.")}</div>`;
-  return `<aside class="context"><div class="eyebrow context-head">QUESTION CONTEXT <button class="quiet" data-action="context" aria-label="Close question context">×</button></div><h2>${esc(question.title)}</h2><span class="badge ${question.difficulty.toLowerCase()}">${esc(question.difficulty)}</span> <span class="muted small">${esc(question.tags)}</span><div class="tabs" role="group" aria-label="Question context sections">${[
-    ["problem", "Problem"],
-    ["notes", "Notes"],
-    ["solution", "Solution"],
-    ["code", "Full code"],
-  ]
+  return `<aside class="context"><div class="eyebrow context-head">QUESTION CONTEXT <button class="quiet" data-action="context" aria-label="Close question context">×</button></div><h2>${esc(question.title)}</h2><span class="badge ${question.difficulty.toLowerCase()}">${esc(question.difficulty)}</span> <span class="muted small">${revealed ? esc(question.tags) : ""}</span><div class="tabs" role="group" aria-label="Question context sections">${(revealed
+    ? [
+        ["problem", "Problem"],
+        ["notes", "Notes"],
+        ["solution", "Solution"],
+        ["code", "Full code"],
+      ]
+    : [["problem", "Problem"]]
+  )
     .map(
       ([key, label]) =>
         `<button data-action="context-tab" data-value="${key}" aria-pressed="${contextTab === key}" class="${contextTab === key ? "active" : ""}">${label}</button>`,
@@ -361,27 +382,145 @@ function progressView() {
     )}</section><section class="settings-panel"><h2>${percent}% of your flashcards reviewed</h2><progress max="${p.total || 1}" value="${p.reviewed}" aria-label="Flashcards reviewed"></progress><p class="small muted">Reviewed means you rated a card at least once. Strong recall means its latest rating is Good or Easy—not permanent mastery. Spaced reviews still become due.</p></section><div class="progress-legend"><span class="recall-badge strong">Green: all active cards Good/Easy</span><span class="recall-badge retry">Red: at least one Again</span><span class="recall-badge learning">Amber: partial recall or Hard</span><span class="recall-badge new">Gray: unreviewed</span></div><div class="list">${p.questions.map((q) => `<article class="question-row progress-${q.state}"><div class="question-main"><div class="question-title">${esc(q.title)}</div>${progressBadge(q.id)}</div><button data-action="manage" data-id="${q.id}">Practice cards</button></article>`).join("") || '<div class="empty">Add questions from Explore 250 to start tracking progress.</div>'}</div><p class="small muted">Question colors exclude paused cards. Overall card totals include them.</p>`;
 }
 function settingsView() {
-  return `<div class="page-heading"><div><div class="eyebrow">DATA & BACKUP</div><h1>Your practice, under your control.</h1><p class="muted">${esc(syncLabel())}. Export a backup whenever you want.</p></div></div>${accountSection()}${practicePreferences()}<section class="settings-panel"><h2>Keep a copy of your progress</h2><p>Export includes your questions, code, flashcards, schedules, and review history. Clearing browser data removes the local copy.</p><div class="actions"><button class="primary" data-action="export">Export backup</button><button data-action="import">Restore backup</button></div><input id="import-file" type="file" accept="application/json,.json" hidden><hr><h2>Review scheduling</h2><label>New cards per day<input id="daily-limit" type="number" min="0" max="100" value="${data.settings?.newCardsPerDay ?? 10}"></label><p class="small muted">Due reviews come first. Set 0 to pause introducing new cards.</p><p>Again: retry after 1 minute. Hard: a short interval. Good: a normal interval. Easy: a longer interval. Each card’s interval adapts independently to your ratings.</p><p class="muted small">This app uses a simple SM-2-inspired scheduler. It does not claim Anki or FSRS compatibility. Question siblings are interleaved when possible. Solutions and full code are hidden behind their tabs.</p><hr><h2>Keyboard shortcuts</h2><p><kbd>Space</kbd> Reveal answer &nbsp; <kbd>1</kbd> Again &nbsp; <kbd>2</kbd> Hard &nbsp; <kbd>3</kbd> Good &nbsp; <kbd>4</kbd> Easy</p></section>`;
+  return `<div class="page-heading"><div><div class="eyebrow">DATA & BACKUP</div><h1>Your practice, under your control.</h1><p class="muted">${esc(syncLabel())}. Export a backup whenever you want.</p></div></div>${accountSection()}${practicePreferences()}<section class="settings-panel"><h2>Keep a copy of your progress</h2><p>Export includes your plan, timed results, questions, code, flashcards, schedules, and review history. Interview drafts stay in this tab. Clearing browser data removes the local copy.</p><div class="actions"><button class="primary" data-action="export">Export backup</button><button data-action="import">Restore backup</button></div><input id="import-file" type="file" accept="application/json,.json" hidden><hr><h2>Review scheduling</h2><label>New cards per day<input id="daily-limit" type="number" min="0" max="100" value="${data.settings?.newCardsPerDay ?? 10}"></label><p class="small muted">Due reviews come first. Set 0 to pause introducing new cards.</p><p>Again: retry after 1 minute. Hard: a short interval. Good: a normal interval. Easy: a longer interval. Each card’s interval adapts independently to your ratings.</p><p class="muted small">This app uses a simple SM-2-inspired scheduler. It does not claim Anki or FSRS compatibility. Question siblings are interleaved when possible. Solutions and full code are hidden behind their tabs.</p><hr><h2>Keyboard shortcuts</h2><p><kbd>Space</kbd> Reveal answer &nbsp; <kbd>1</kbd> Again &nbsp; <kbd>2</kbd> Hard &nbsp; <kbd>3</kbd> Good &nbsp; <kbd>4</kbd> Easy</p></section>`;
+}
+
+let round = loadRound(null);
+let timer;
+function persistRound() {
+  if (!saveRound(cloudUser?.id, round))
+    notify(
+      "Tab storage unavailable. Keep this page open to preserve your draft.",
+    );
+}
+function tick() {
+  if (!round || round.finished != null) return;
+  const remaining = Math.ceil((round.end - Date.now()) / 1000);
+  if (remaining <= 0) {
+    if (modal.open) modal.close();
+    finishRound(round);
+    persistRound();
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  const clock = app.querySelector(".clock");
+  if (clock) clock.textContent = duration(remaining);
+}
+function endRound() {
+  round = null;
+  persistRound();
+  screen = data.plan ? "dashboard" : "interviews";
+  window.scrollTo(0, 0);
+}
+function interviewAction(name, value, targetId) {
+  if (name === "quiz") {
+    quiz(app.querySelector(`[data-action="quiz"][data-value="${value}"]`));
+    return;
+  }
+  if (name === "plan") {
+    openModal(
+      data.plan ? "Edit preparation plan" : "Build your preparation plan",
+      planForm(data.plan),
+      (form) => {
+        const plan = Object.fromEntries(form);
+        plan.minutes = Number(plan.minutes);
+        if (!validPlan(plan) || plan.date < dateKey())
+          throw Error("Choose a valid interview date today or later.");
+        if (!commit({ ...data, plan }))
+          throw Error(
+            "Could not save this plan. Check your storage or sync status.",
+          );
+        modal.close();
+        screen = "dashboard";
+        render();
+        window.scrollTo(0, 0);
+      },
+    );
+    modal.querySelector('[type="submit"]').textContent = data.plan
+      ? "Save plan"
+      : "Create plan";
+    return;
+  }
+  if (name === "start-round" || name === "random-round") {
+    if (round || blocked)
+      return notify("Resolve the storage issue before starting a round.");
+    if (name === "random-round") {
+      const level = app.querySelector("#round-level").value;
+      const pool = catalog.filter(
+        (q) => level === "Mixed" || q.difficulty === level,
+      );
+      const tried = new Set(data.attempts?.map((a) => a.id));
+      const fresh = pool.filter((q) => !tried.has(q.id));
+      const choices = fresh.length ? fresh : pool;
+      targetId = choices[Math.floor(Math.random() * choices.length)].id;
+      value = app.querySelector("#round-length").value;
+    }
+    round = startRound(targetId, Number(value));
+    persistRound();
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (!round) return;
+  tick();
+  if (name === "leave-round") {
+    confirmAction(
+      "Discard this round?",
+      "Your draft and timer will be lost. This round will not affect your results.",
+      endRound,
+      "Discard",
+    );
+    return;
+  }
+  if (name === "assess") {
+    const result = assessment(round, value);
+    const attempts = [...(data.attempts ?? []), result].sort(
+      (a, b) => a.at - b.at,
+    );
+    if (!commit({ ...data, attempts })) return;
+    endRound();
+    render();
+    const next = readiness(attempts).latest.get(result.id).due;
+    notify(`Result saved. Next review on ${next}.`);
+    return;
+  }
+  if (round.finished != null) return;
+  if (name === "finish") finishRound(round);
+  if (name === "hint") round.hint = true;
+  persistRound();
+  render();
+  if (name === "finish") window.scrollTo(0, 0);
 }
 function render() {
+  clearInterval(timer);
+  if (round) {
+    app.innerHTML =
+      '<header class="app-header"><span class="brand"><span class="brand-mark">&lt;/&gt;</span>recall<span>code</span></span></header><main id="main">' +
+      roundView(round) +
+      "</main>";
+    if (round.finished == null) timer = setInterval(tick, 250);
+    return;
+  }
   refreshQueue();
   const due = dueCards(data).length;
-  app.innerHTML = `<header class="app-header"><a class="brand" href="#" data-action="navigate" data-value="review"><span class="brand-mark">&lt;/&gt;</span>recall<span>code</span></a><nav aria-label="Main navigation">${[
-    ["review", "Daily review"],
+  app.innerHTML = `<header class="app-header"><a class="brand" href="#" data-action="navigate" data-value="dashboard"><span class="brand-mark">&lt;/&gt;</span>recall<span>code</span></a><nav aria-label="Main navigation">${[
+    ["dashboard", data.plan ? "Dashboard" : "Home"],
+    ["interviews", "Interviews"],
     ["catalog", "Explore 250"],
-    ["library", "Questions"],
-    ["studio", "Card studio"],
-    ["history", "History"],
+    ["review", "Daily review"],
     ["progress", "Progress"],
-    ["leaderboard", "Leaderboard"],
   ]
     .map(
       ([key, label]) =>
         `<button class="nav-button ${screen === key ? "active" : ""}" data-action="navigate" data-value="${key}" ${screen === key ? 'aria-current="page"' : ""}>${label}${key === "review" ? `<span class="nav-count">${due}</span>` : ""}</button>`,
     )
-    .join(
-      "",
-    )}</nav><button class="quiet account-button" data-action="navigate" data-value="profile" ${screen === "profile" ? 'aria-current="page"' : ""}>${cloudUser ? "Profile" : "Login"}</button><button class="quiet backup-button" data-action="navigate" data-value="settings">Data & backup</button></header><main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>Remember the reasoning.</span><span>${esc(syncLabel())} · ${data.questions.length} questions · ${data.cards.length} cards</span></footer>`;
+    .join("")}<details class="tools"><summary>More</summary><div>
+    <button data-action="navigate" data-value="library">Questions</button>
+    <button data-action="navigate" data-value="studio">Card studio</button>
+    <button data-action="navigate" data-value="history">History</button>
+    <button data-action="navigate" data-value="leaderboard">Leaderboard</button>
+    </div></details></nav><button class="quiet account-button" data-action="navigate" data-value="profile" ${screen === "profile" ? 'aria-current="page"' : ""}>${cloudUser ? "Profile" : "Login"}</button><button class="quiet backup-button" data-action="navigate" data-value="settings">Data & backup</button></header><main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "dashboard" ? dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>Remember the reasoning.</span><span>${esc(syncLabel())} · ${data.questions.length} questions · ${data.cards.length} cards</span></footer>`;
 }
 function openModal(title, body, onSubmit) {
   modal.innerHTML = `<form id="modal-form"><div class="modal-header"><h2 id="modal-title">${title}</h2><button type="button" class="quiet" data-close aria-label="Close dialog">×</button></div>${body}<p class="form-error" role="alert" id="form-error"></p><div class="modal-footer"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Save</button></div></form>`;
@@ -508,6 +647,8 @@ function rate(rating) {
   }
 }
 async function action(name, value, targetId) {
+  if (round || ["plan", "start-round", "random-round", "quiz"].includes(name))
+    return interviewAction(name, value, targetId);
   if (name === "leaderboard-refresh") return loadLeaderboard();
   if (name === "leaderboard-join" || name === "leaderboard-leave") {
     if (!cloudUser || !cloud) return;
@@ -631,7 +772,7 @@ async function action(name, value, targetId) {
     }
     confirmAction(
       "Import guest practice?",
-      `Replace your account’s current practice with ${guest.questions.length} guest questions? Export account progress first if you need both.`,
+      `Replace your account’s practice, plan and interview results with ${guest.questions.length} guest questions? Export account progress first if you need both.`,
       () => {
         const saved = commit(guest);
         if (saved) resetSession();
@@ -668,6 +809,7 @@ async function action(name, value, targetId) {
   }
   if (name === "navigate") {
     screen = value;
+    window.scrollTo(0, 0);
     if (screen === "review" && !queue.length) resetSession();
     render();
   }
@@ -779,6 +921,11 @@ app.addEventListener("click", (e) => {
   );
 });
 app.addEventListener("input", (e) => {
+  if (e.target.id === "draft" && round && round.finished == null) {
+    if (Date.now() >= round.end) return tick();
+    round.draft = e.target.value;
+    persistRound();
+  }
   if (e.target.id === "search") {
     query = e.target.value;
     document.querySelector("#question-list").innerHTML = questionRows();
@@ -846,7 +993,7 @@ app.addEventListener("change", async (e) => {
       const incoming = validateData(JSON.parse(await file.text()));
       confirmAction(
         "Restore this backup?",
-        `Replace current data with ${incoming.questions.length} questions and ${incoming.cards.length} cards? Export your current data first if needed.`,
+        `Replace current data, including your plan and interview results, with ${incoming.questions.length} questions and ${incoming.cards.length} cards? Export your current data first if needed.`,
         () => {
           try {
             if (cloudUser) {
@@ -879,6 +1026,7 @@ app.addEventListener("change", async (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (
+    round ||
     modal.open ||
     screen !== "review" ||
     e.target.closest(".learning-guide") ||
@@ -919,6 +1067,12 @@ cloud = createCloud({
   pack: packData,
   unpack: unpackData,
   onUser(user) {
+    if (user?.id !== cloudUser?.id) {
+      if (modal.open) modal.close();
+      if (cloudUser) saveRound(cloudUser.id, null);
+      round = loadRound(user?.id);
+      screen = "dashboard";
+    }
     cloudUser = user;
     ++boardRequest;
     board = { rows: [], profile: null, loading: false, error: false };
@@ -944,12 +1098,12 @@ cloud = createCloud({
     blocked = false;
     selected = data.questions[0]?.id;
     resetSession();
-    render();
+    if (!round) render();
   },
   onStatus(status, message) {
     cloudStatus = status;
     cloudMessage = message;
-    render();
+    if (!round) render();
     if (screen === "leaderboard" && status === "saved") void loadLeaderboard();
   },
 });

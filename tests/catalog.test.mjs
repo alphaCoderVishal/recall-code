@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildCatalog} from '../scripts/catalog.mjs';
+import {readCatalog} from '../scripts/catalog.mjs';
 import {TYPES,validateData,dueCards,DAY} from '../src/model.js';
-const questions=await buildCatalog();
+const questions=await readCatalog();
 const {enrollQuestion,packData,unpackData}=await import('../src/catalog.js');
 test('250 distinct complete questions with specific recall cards and executable cases',()=>{
   assert.equal(questions.length,250);assert.equal(new Set(questions.map(q=>q.number)).size,250);assert.equal(new Set(questions.map(q=>q.slug)).size,250);

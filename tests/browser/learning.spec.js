@@ -7,6 +7,8 @@ test("solution demo switches examples, steps both directions and leaves practice
   page,
 }) => {
   await page.goto("/");
+  await page.getByRole('button',{name:/Daily review/}).click();
+  await page.getByRole('button',{name:'Reveal answer',exact:true}).click();
   const before = await page.evaluate(() =>
     localStorage.getItem("recallcode.v1"),
   );

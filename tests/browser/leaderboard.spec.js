@@ -4,6 +4,7 @@ test("guest leaderboard explains scores and remains usable on mobile", async ({
   page,
 }) => {
   await page.goto("/");
+  await page.getByText('More',{exact:true}).click();
   await page.getByRole("button", { name: "Leaderboard", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "A little practice adds up." }),
