@@ -168,7 +168,7 @@ function editor({ modal, openModal, getData, save }, initial) {
   modal.scrollTop = 0;
 }
 
-function rehearsal({ openModal, modal }, story) {
+function rehearsal({ openModal, modal, finishRehearsal }, story) {
   const prompt = interviewPrompt(story.topic, story.cue);
   openModal(
     "Two-minute rehearsal",
@@ -183,7 +183,7 @@ function rehearsal({ openModal, modal }, story) {
         submit.textContent = "Reveal notes";
         timer = setInterval(tick, 250);
       } else if (notes.hidden) reveal();
-      else modal.close();
+      else if (finishRehearsal()) modal.close();
     },
   );
   const submit = modal.querySelector('[type="submit"]'),

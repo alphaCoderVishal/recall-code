@@ -185,6 +185,10 @@ export function topicPreview(index = 0) {
 }
 const questions = [
   [
+    "How do I start a practice streak?",
+    "Rate a flashcard or a timed round, complete a design exercise, or finish a behavioral rehearsal. Three days of practice earn a rest day. Open Progress to choose your weekly goal.",
+  ],
+  [
     "What else can I practice?",
     "Try a system design or low-level design exercise, rehearse a behavioral answer from your own experience, or select a company track for a mix of interview tasks.",
   ],

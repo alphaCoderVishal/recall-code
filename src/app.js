@@ -40,6 +40,13 @@ import {
 } from "./model.js";
 import { leaderboardView, fetchLeaderboard } from "./leaderboard.js";
 import { progressSummary, questionProgress } from "./progress.js";
+import {
+  practiceDays,
+  practiceFeedback,
+  recordPractice,
+  streakSummary,
+} from "./streak.js";
+import { streakView } from "./streak-view.js";
 import { seedData } from "./seed.js";
 import {
   catalog,
@@ -161,6 +168,19 @@ function commit(next) {
     );
     return false;
   }
+}
+// Update the activity log in the same write as the exercise. Only celebrate
+// after storage succeeds, and only once per local calendar day.
+function commitPractice(next, message, at = Date.now()) {
+  const existing = practiceDays(data);
+  const days = recordPractice(existing, at);
+  const first = days.length > existing.length;
+  if (!commit({ ...next, practiceDays: days })) return false;
+  const celebrate = first && dateKey(at) === dateKey();
+  notify(
+    celebrate ? message + " " + practiceFeedback(streakSummary(data)) : message,
+  );
+  return true;
 }
 const activeCard = () => data.cards.find((c) => c.id === queue[0]);
 function resetSession() {
@@ -508,19 +528,20 @@ function saveExercise(complete) {
   const next = saveDesign(data, form, complete);
   if (!next)
     return notify("Respond to all three checkpoints before finishing.");
-  if (!commit(next)) return;
   if (complete) {
+    if (
+      !commitPractice(next, "Exercise saved. See your self-checks in Design.")
+    )
+      return;
     designId = null;
     screen = trackDesign ? "tracks" : "design";
     trackDesign = false;
     window.scrollTo(0, 0);
+  } else {
+    if (!commit(next)) return;
+    notify("Draft saved.");
   }
   render();
-  notify(
-    complete
-      ? "Exercise saved. See your self-checks in Design."
-      : "Draft saved.",
-  );
 }
 
 let round = loadRound(null);
@@ -641,11 +662,17 @@ function interviewAction(name, value, targetId) {
     const attempts = [...(data.attempts ?? []), result].sort(
       (a, b) => a.at - b.at,
     );
-    if (!commit({ ...data, attempts })) return;
+    const next = readiness(attempts).latest.get(result.id).due;
+    if (
+      !commitPractice(
+        { ...data, attempts },
+        `Result saved. Next review on ${next}.`,
+        result.at,
+      )
+    )
+      return;
     endRound();
     render();
-    const next = readiness(attempts).latest.get(result.id).due;
-    notify(`Result saved. Next review on ${next}.`);
     return;
   }
   if (name === "device-review") return askDevice();
@@ -689,6 +716,11 @@ function interviewAction(name, value, targetId) {
   render();
   if (name === "finish") window.scrollTo(0, 0);
 }
+function habitPanel(due) {
+  const s = streakSummary(data);
+  return streakView(s, due, remindersConfigured && pushSupported());
+}
+
 function render() {
   clearInterval(timer);
   clearRun();
@@ -708,7 +740,19 @@ function render() {
   }
   refreshQueue();
   const due = dueCards(data).length;
+  const showHabit =
+    !blocked &&
+    (screen === "progress" ||
+      (screen === "dashboard" &&
+        (data.plan ||
+          data.practiceDays?.length ||
+          data.history.length ||
+          data.attempts?.length)) ||
+      (screen === "interviews" && data.attempts?.length) ||
+      (screen === "review" && !activeCard() && completed));
   app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Coding interview prep</span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
+  if (showHabit)
+    app.querySelector("main").insertAdjacentHTML("afterbegin", habitPanel(due));
   if (app.querySelector("#design-form"))
     scoreDesign(app.querySelector("#design-form"));
 }
@@ -821,14 +865,17 @@ function rate(rating) {
   const now = Date.now(),
     updated = schedule(card, rating, now);
   if (
-    commit({
-      ...data,
-      cards: data.cards.map((c) => (c.id === card.id ? updated : c)),
-      history: [...data.history, { cardId: card.id, rating, at: now }],
-    })
+    commitPractice(
+      {
+        ...data,
+        cards: data.cards.map((c) => (c.id === card.id ? updated : c)),
+        history: [...data.history, { cardId: card.id, rating, at: now }],
+      },
+      feedbackMessage(rating),
+      now,
+    )
   ) {
     void playFeedback(rating.toLowerCase(), feedback);
-    notify(feedbackMessage(rating));
     queue.shift();
     completed++;
     revealed = false;
@@ -861,6 +908,11 @@ document.addEventListener("pointerdown", (e) => {
     app.querySelector(".tools").open = false;
 });
 async function action(name, value, targetId) {
+  if (name === "reminder-settings") {
+    await action("navigate", "settings");
+    app.querySelector("#reminder-time").focus();
+    return;
+  }
   if (name === "menu") return setMenu(!app.querySelector("#site-nav.expanded"));
   if (name === "drill") {
     const box = app.querySelector(".challenge");
@@ -932,6 +984,14 @@ async function action(name, value, targetId) {
       modal,
       confirmAction,
       getData: () => data,
+      finishRehearsal() {
+        if (!commitPractice(data, "Rehearsal complete.")) {
+          modal.querySelector("#form-error").textContent =
+            "Could not save your practice day.";
+          return false;
+        }
+        return true;
+      },
       save(stories, message) {
         if (!commit({ ...data, stories }))
           throw Error("Could not save. Check your storage or sync status.");
@@ -1253,6 +1313,17 @@ app.addEventListener("input", (e) => {
   }
 });
 app.addEventListener("change", async (e) => {
+  if (e.target.id === "weekly-goal") {
+    if (!commit({ ...data, weeklyGoal: Number(e.target.value) })) {
+      e.target.value = data.weeklyGoal ?? 3;
+      return;
+    }
+    app.querySelector(".habit").outerHTML = habitPanel(dueCards(data).length);
+    app.querySelector(".habit-options").open = true;
+    app.querySelector("#weekly-goal").focus({ preventScroll: true });
+    notify("Weekly goal saved.");
+    return;
+  }
   if (e.target.id === "language" && round && round.finished == null) {
     round.language = e.target.value;
     persistRound();
@@ -1435,5 +1506,15 @@ cloud = createCloud({
 });
 window.addEventListener("online", () => void cloud?.store.sync());
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") void cloud?.store.sync();
+  if (document.visibilityState === "visible") {
+    refreshPracticeDay();
+    void cloud?.store.sync();
+  }
 });
+function refreshPracticeDay() {
+  const panel = app.querySelector(".habit");
+  if (!panel || panel.dataset.day === dateKey() || modal.open || round) return;
+  if (screen === "dashboard" && data.plan) render();
+  else panel.outerHTML = habitPanel(dueCards(data).length);
+}
+setInterval(refreshPracticeDay, 60000);

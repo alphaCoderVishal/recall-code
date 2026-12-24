@@ -72,6 +72,7 @@ test("resume questions stay private by default and drafts become rehearsal cards
   await button(page, "Reveal notes").click();
   await expect(page.locator("#notes")).toContainText("The client confirmed");
   await button(page, "Done").click();
+  expect((await state(page)).practiceDays).toHaveLength(1);
   await button(page, "Delete").click();
   await button(page.getByRole("dialog"), "Delete").click();
   expect((await state(page)).stories).toEqual([]);

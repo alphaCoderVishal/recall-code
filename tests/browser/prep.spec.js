@@ -79,6 +79,7 @@ test("blind round hides clues, retains a tab draft and records an assisted resul
   await expect(page.locator("main")).toContainText("Smart revision");
   const state = await data(page);
   expect(state.attempts[0]).toMatchObject({ outcome: "helped", hint: true });
+  await expect(page.locator(".habit")).toContainText("1-day streak");
   expect(JSON.stringify(state.attempts)).not.toContain("seen");
   expect(state.history).toEqual([]);
   await page.clock.install();
