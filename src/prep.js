@@ -1,3 +1,4 @@
+import { independentSolve, results } from "./evidence.js";
 import { validSummary } from "./mock-coach.js";
 import catalog from "./catalog-data.js";
 
@@ -76,15 +77,18 @@ export function validAttempt(a) {
     a.minutes <= 120 &&
     Number.isInteger(a.seconds) &&
     a.seconds >= 0 &&
-    a.seconds <= a.minutes * 60 &&
+    (a.limitSeconds === undefined ||
+      (Number.isInteger(a.limitSeconds) &&
+        Math.ceil(a.limitSeconds / 60) === a.minutes)) &&
+    a.seconds <= (a.limitSeconds ?? a.minutes * 60) &&
     typeof a.outcome === "string" &&
     Object.hasOwn(outcomes, a.outcome) &&
     typeof a.hint === "boolean" &&
+    (a.verdict === undefined || results.includes(a.verdict)) &&
     (a.mockReport === undefined ||
       (validSummary(a.mockReport, a.hint) &&
-        (a.outcome !== "accepted" || a.mockReport.verdict === "accepted") &&
-        (a.outcome !== "verified" ||
-          ["accepted", "examples"].includes(a.mockReport.verdict)))) &&
+        (a.verdict === undefined || a.verdict === a.mockReport.verdict))) &&
+    (!["accepted", "verified"].includes(a.outcome) || independentSolve(a)) &&
     !(a.hint && ["solo", "verified", "accepted"].includes(a.outcome))
   );
 }
@@ -101,7 +105,7 @@ export function readiness(attempts = [], now = Date.now()) {
     const q = byId.get(a.id),
       prior = latest.get(a.id);
     const day = dateKey(a.at),
-      verified = ["verified", "accepted"].includes(a.outcome);
+      verified = independentSolve(a);
     const group = groups.get(topic(q)) ?? {
       name: topic(q),
       total: 0,
@@ -114,10 +118,7 @@ export function readiness(attempts = [], now = Date.now()) {
     }
     groups.set(group.name, group);
     // Count only the first retest on a later day after an independent solve.
-    if (
-      ["verified", "accepted"].includes(prior?.outcome) &&
-      day > dateKey(prior.at)
-    ) {
+    if (independentSolve(prior) && day > dateKey(prior.at)) {
       retests++;
       if (verified) kept++;
     }
@@ -160,8 +161,9 @@ export function dailyPlan(data, now = Date.now()) {
   const stats = readiness(attempts, now);
   const days = daysBetween(today, plan.date);
   const done = attempts.filter((a) => dateKey(a.at) === today);
-  const used = done.reduce((sum, a) => sum + a.minutes, 0);
-  const remaining = Math.max(0, plan.minutes - used);
+  const elapsed = done.reduce((sum, a) => sum + a.seconds, 0);
+  const remainingSeconds = Math.max(0, plan.minutes * 60 - elapsed);
+  const mode = days >= 4 && days <= 10 ? "mock" : "practice";
   const focus = tracks[plan.role];
   const weak = stats.groups
     .filter((g) => g.solved / g.total < 0.7)
@@ -216,19 +218,31 @@ export function dailyPlan(data, now = Date.now()) {
           ? "Related problem"
           : weak.includes(topic(q))
             ? "Practice a weak topic"
-            : days <= 10
+            : mode === "mock"
               ? "Mock interview"
               : "New problem",
     })),
   ];
   const tasks = [];
-  let left = remaining;
-  const slot = days <= 10 ? 45 : difficulty === 0 ? 20 : 30;
+  let left = remainingSeconds;
+  const slot = (days <= 10 ? 45 : difficulty === 0 ? 20 : 30) * 60;
   for (const item of options) {
     if (left <= 0 || days < 0) break;
-    const minutes = left < slot + 15 ? left : slot;
-    tasks.push({ ...item, minutes });
-    left -= minutes;
+    const seconds = left < slot + 15 * 60 ? left : slot;
+    tasks.push({ ...item, mode, seconds, minutes: Math.ceil(seconds / 60) });
+    left -= seconds;
   }
-  return { stats, days, phase, done, used, remaining, tasks, focus, target };
+  return {
+    stats,
+    days,
+    phase,
+    done,
+    elapsed,
+    remainingSeconds,
+    used: elapsed / 60,
+    remaining: remainingSeconds / 60,
+    tasks,
+    focus,
+    target,
+  };
 }

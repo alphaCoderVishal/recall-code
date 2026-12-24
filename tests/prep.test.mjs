@@ -59,7 +59,7 @@ test("plans respond to time, role, experience and deadline", () => {
   assert.equal(dailyPlan(data, attempt(31).at).tasks.length, 0);
   assert.equal(
     dailyPlan({ ...data, attempts: [attempt(0)] }, now).remaining,
-    25,
+    (45 * 60 - 70) / 60,
   );
 });
 test("scheduled retries win over new problems and weak patterns recur", () => {

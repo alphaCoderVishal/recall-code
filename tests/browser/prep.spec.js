@@ -49,7 +49,9 @@ test("interactive homepage and personalized plan survive reload and edits", asyn
   await expect(page.getByText("Reference Java solution")).toBeVisible();
   await expect(button(page, "Verified on samples")).toHaveCount(0);
   await button(page, "Self-assessed solve").click();
-  await expect(page.getByText(/Daily goal complete/)).toBeVisible();
+  await expect(page.getByText(/Daily goal complete/)).toHaveCount(0);
+  await expect(page.locator(".agenda")).toContainText("1 round completed");
+  await expect(button(page, "Start practice")).toBeVisible();
   await page.reload();
   await expect(page.locator(".metrics")).toContainText(
     "0 of 1 timed attempts · 1 self-assessed",

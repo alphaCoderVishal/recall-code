@@ -1,3 +1,4 @@
+import { independentSolve } from "./evidence.js";
 import { completeStory } from "./behavior.js";
 
 const coding = (id, minutes, goal) => ({ kind: "coding", id, minutes, goal });
@@ -356,10 +357,7 @@ for (const [
 export function stepDone(data, step) {
   if (step.kind === "coding")
     return !!data.attempts?.some(
-      (a) =>
-        a.id === step.id &&
-        !a.hint &&
-        ["verified", "accepted"].includes(a.outcome),
+      (a) => a.id === step.id && independentSolve(a),
     );
   if (step.kind === "design")
     return !!data.designs?.some((d) => d.id === step.id && d.complete);

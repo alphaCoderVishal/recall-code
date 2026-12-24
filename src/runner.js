@@ -1,3 +1,4 @@
+import { originalCases, creditFor, checkStatus } from "./evidence.js";
 import { codeDiscussion } from "./mock-views.js";
 import { matchesOutput } from "./grading.js";
 import { casesFor } from "./briefs.js";
@@ -5,31 +6,8 @@ export { casesFor };
 import { languages, compilerFor } from "./compilers.js";
 export { languages, compilerFor };
 const api = "https://wandbox.org/api/";
-function originalCases(id, cases) {
-  if (!/^rc-\d{3}$/.test(id)) return false;
-  const originals = casesFor(id);
-  return (
-    originals.length === cases.length &&
-    originals.every(
-      ({ input, expected }, i) =>
-        expected !== "" &&
-        expected === cases[i].expected &&
-        input === cases[i].input,
-    )
-  );
-}
 export function sampleVerified(r) {
-  const check = r.sampleCheck;
-  return (
-    !!check &&
-    !r.hint &&
-    !r.timeout &&
-    !!r.draft.trim() &&
-    check.id === r.id &&
-    check.language === r.language &&
-    check.draft === r.draft &&
-    (check.hidden === true || originalCases(r.id, r.cases))
-  );
+  return !!creditFor(r);
 }
 export function verdict(result, expected, id, input, language) {
   const output = String(result.program_output ?? "");
@@ -177,7 +155,7 @@ export function editorPanel(r, esc) {
    )
    .join("")}
  ${r.cases.length < 5 ? '<button data-action="add-case">Add test case</button>' : ""} <button data-action="restore-cases">Restore original examples</button></details>
- <p class="small muted">Run sends code and inputs to Wandbox. Submit checks the original examples and sends code through RecallCode to Wandbox for two hidden cases. Submitted code is saved in this browser. Keep private data out. Use a starter for time and memory estimates.</p><p class="small" id="check-status" aria-live="polite">${sampleVerified(r) ? (r.sampleCheck.hidden ? "Accepted on hidden cases" : "Verified on samples") : ""}</p>
+ <p class="small muted">Run sends code and inputs to Wandbox. Submit checks the original examples and sends code through RecallCode to Wandbox for two hidden cases. Submitted code is saved in this browser. Keep private data out. Use a starter for time and memory estimates.</p><p class="small" id="check-status" aria-live="polite">${checkStatus(r)}</p>
  <div class="split"><button data-action="run" title="Ctrl or Command + Enter">Run on Wandbox</button><button class="primary" data-action="submit-code" title="Ctrl or Command + Shift + Enter">Submit solution</button><button data-action="finish">Finish round</button></div>
  <p class="small muted">Ctrl/⌘ + Enter runs tests. Add Shift to submit.</p><div id="run-output" aria-live="polite"></div>${r.mock ? `<div id="code-discussion">${codeDiscussion(r, esc)}</div>` : ""}</section>`;
 }

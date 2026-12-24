@@ -1,15 +1,24 @@
+import { creditFor, verdictFor } from "./evidence.js";
 import { results, summary } from "./mock-coach.js";
-import { restoreTools, sampleVerified } from "./runner.js";
+import { restoreTools } from "./runner.js";
 import { currentId } from "./migration.js";
 import { catalogById } from "./catalog.js";
 import { validAttempt } from "./prep.js";
 const key = (account) => `recallcode.round.${account ?? "guest"}`;
-export function startRound(id, minutes, now = Date.now()) {
+export function startRound(
+  id,
+  minutes,
+  now = Date.now(),
+  { mode = "practice", limitSeconds = minutes * 60 } = {},
+) {
   if (
     !catalogById.has(id) ||
     !Number.isInteger(minutes) ||
     minutes < 1 ||
-    minutes > 120
+    minutes > 120 ||
+    !Number.isInteger(limitSeconds) ||
+    Math.ceil(limitSeconds / 60) !== minutes ||
+    !["practice", "mock"].includes(mode)
   )
     throw new Error("Invalid interview");
   return restoreTools(
@@ -17,11 +26,12 @@ export function startRound(id, minutes, now = Date.now()) {
       id,
       minutes,
       start: now,
-      end: now + minutes * 60000,
+      end: now + limitSeconds * 1000,
+      ...(limitSeconds === minutes * 60 ? {} : { limitSeconds }),
       hint: false,
       draft: "",
     },
-    {},
+    { mock: mode === "mock" },
   );
 }
 export function finishRound(r, now = Date.now()) {
@@ -34,18 +44,21 @@ export function assessment(r, outcome) {
   const a = {
     id: r.id,
     minutes: r.minutes,
+    ...(r.limitSeconds ? { limitSeconds: r.limitSeconds } : {}),
     seconds: r.seconds,
     at: r.finished,
     hint: r.hint,
     outcome,
   };
   if (r.mock) a.mockReport = summary(r);
+  else if (r.evidence) a.verdict = verdictFor(r);
   if (
     !validAttempt(a) ||
     r.timeout !== (outcome === "timeout") ||
-    (outcome === "accepted" && (!sampleVerified(r) || !r.sampleCheck.hidden)) ||
-    (outcome === "verified" && !sampleVerified(r)) ||
-    (!r.draft.trim() && outcome === "solo")
+    (["accepted", "verified"].includes(outcome) && creditFor(r) !== outcome) ||
+    (outcome === "solo" &&
+      (!r.draft.trim() ||
+        ["hidden", "incorrect", "error"].includes(verdictFor(r))))
   )
     throw new Error("Invalid assessment");
   return a;
@@ -71,14 +84,17 @@ export function loadRound(account) {
       typeof saved.hint !== "boolean"
     )
       return null;
-    const r = startRound(currentId(saved.id), saved.minutes, saved.start);
+    const r = startRound(currentId(saved.id), saved.minutes, saved.start, {
+      limitSeconds: saved.limitSeconds,
+    });
     restoreTools(r, saved);
     if (saved.fromTrack === true) r.fromTrack = true;
     r.draft = saved.draft;
     r.hint = saved.hint;
     if (r.hint)
       r.hintCount = [1, 2, 3].includes(saved.hintCount) ? saved.hintCount : 1;
-    if (results.includes(saved.verdict)) r.verdict = saved.verdict;
+    if (saved.evidence !== undefined) r.evidence = saved.evidence;
+    else if (results.includes(saved.verdict)) r.verdict = saved.verdict;
     if (r.mock && saved.codeReview === true && r.draft.trim()) {
       r.codeReview = true;
       r.codeAnswer =

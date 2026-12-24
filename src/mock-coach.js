@@ -1,5 +1,10 @@
+import {
+  results,
+  verdictFor,
+  independentSolve as success,
+} from "./evidence.js";
+export { results, resultOf } from "./evidence.js";
 const levels = ["Easy", "Medium", "Hard"];
-const success = (a) => !a.hint && ["verified", "accepted"].includes(a.outcome);
 const tag = (q) => q.tags.split(", ")[0];
 const timeFor = { Easy: 20, Medium: 30, Hard: 45 };
 
@@ -126,27 +131,6 @@ export function openingFor(q) {
   }[q.difficulty];
 }
 
-export const results = [
-  "unchecked",
-  "custom",
-  "examples",
-  "accepted",
-  "incorrect",
-  "hidden",
-  "error",
-  "unavailable",
-];
-export function resultOf(run, submitting) {
-  if (submitting) {
-    if (run.state === "Accepted") return "accepted";
-    if (run.state === "Execution error") return "error";
-    return run.hiddenChecked ? "hidden" : "incorrect";
-  }
-  if (run.sampleCheck) return "examples";
-  if (!run.original) return "custom";
-  return run.results.some((t) => t.state === "Error") ? "error" : "incorrect";
-}
-
 const prompts = {
   sort: "You sort the data here. What ordering does the next step assume, and how does sorting change the time bound?",
   map: "What does each entry represent? Walk through a repeated key and bound the number of entries.",
@@ -207,7 +191,7 @@ export function codeQuestion(r) {
       incorrect: "An example failed. ",
       error: "Execution failed. Start with the diagnostic. ",
       accepted: "All four checks passed. ",
-    }[r.verdict] ?? "";
+    }[verdictFor(r)] ?? "";
   for (const [kind, re] of patterns) {
     const line = lines.findIndex(
       (s) =>
@@ -260,13 +244,7 @@ export function summary(r) {
   const extra = r.codeDiscussed ? r.codeAnswer : "";
   const text = [...r.turns.map((t) => t.answer), extra].join("\n");
   return {
-    verdict:
-      r.verdict ??
-      (r.sampleCheck
-        ? r.sampleCheck.hidden
-          ? "accepted"
-          : "examples"
-        : "unchecked"),
+    verdict: verdictFor(r),
     hints: r.hint ? r.hintCount || 1 : 0,
     replies: r.turns.length,
     discussion: !!r.codeDiscussed,

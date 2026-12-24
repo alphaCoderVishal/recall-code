@@ -7,7 +7,8 @@ import {
 import { renderReport, codeDiscussion } from "./mock-views.js";
 import { renderBrief } from "./briefs.js";
 import { landing } from "./launch.js";
-import { editorPanel, sampleVerified } from "./runner.js";
+import { creditFor, verdictFor, checkStatus } from "./evidence.js";
+import { editorPanel } from "./runner.js";
 import { interviewPanel } from "./interviewer.js";
 import {
   tracks,
@@ -34,8 +35,20 @@ const shortDate = (d) =>
     month: "short",
     day: "numeric",
   });
-const start = (q, minutes, label = "Start round", style = "primary") =>
-  `<button class="${style}" data-action="start-round" data-id="${q.id}" data-value="${minutes}">${label}</button>`;
+const timeLabel = (seconds) =>
+  seconds % 60 ? duration(seconds) + " min:sec" : seconds / 60 + " min";
+const taskLabel = (task) =>
+  task.mode === "mock" && task.reason !== "Mock interview"
+    ? "Mock interview · " + task.reason
+    : task.reason;
+const start = (
+  q,
+  minutes,
+  label = "Start round",
+  style = "primary",
+  task = {},
+) =>
+  `<button class="${style}" data-action="start-round" data-mode="${task.mode ?? "practice"}" data-seconds="${task.seconds ?? minutes * 60}" data-id="${q.id}" data-value="${minutes}">${label}</button>`;
 const navigate = (key, label, style = "") =>
   `<button class="${style}" data-action="navigate" data-value="${key}">${label}</button>`;
 const choose = (values, current, unit = "") =>
@@ -59,8 +72,10 @@ export function planPreview(data, plan) {
   const { days, phase, tasks, remaining, focus } = dailyPlan({ ...data, plan });
   const description = tasks.length
     ? tasks
-        .map(({ q, minutes, reason }) =>
-          [reason, q.difficulty, minutes + " min"].join(" · "),
+        .map((task) =>
+          [taskLabel(task), task.q.difficulty, timeLabel(task.seconds)].join(
+            " · ",
+          ),
         )
         .map((label) => "<li>" + label + "</li>")
         .join("")
@@ -118,15 +133,25 @@ function revisionPanel(stats) {
 export function dashboard(data, due) {
   if (!data.plan) return landing();
   const p = data.plan,
-    { days, phase, done, stats, tasks, used, focus, target } = dailyPlan(data);
+    {
+      days,
+      phase,
+      done,
+      stats,
+      tasks,
+      elapsed,
+      remainingSeconds,
+      focus,
+      target,
+    } = dailyPlan(data);
   return `<div class="prep dashboard"><div class="page-heading"><div><div class="eyebrow kicker">${p.role} · ${p.experience}</div>
     <h1>${days < 0 ? "Set your next interview" : days === 0 ? "Interview day" : `${days} day${days === 1 ? "" : "s"} until your interview`}</h1>
     <p class="muted">${shortDate(p.date)} · ${p.minutes} min/day · ${days < 0 ? "Plan ended" : phase}</p></div>${editPlan}</div>
     <div class="prep-grid"><div class="stacked"><section class="sheet agenda">
-    <div class="split"><h2>Today’s coding plan</h2><span class="badge">${Math.min(used, p.minutes)} / ${p.minutes} min</span></div>
-    <progress class="plan-progress" aria-label="Planned minutes completed" max="${p.minutes}" value="${Math.min(used, p.minutes)}"></progress><p class="muted small">Each completed round counts its full time slot.</p>
-    ${done.map((a) => `<div class="task done"><div>✓ ${escapeHTML(catalogById.get(a.id).title)}<small>${outcomes[a.outcome]}</small></div><span>${a.minutes} min</span></div>`).join("")}
-    ${tasks.map(({ q, reason, minutes }, i) => `<div class="task agenda-item"><span class="sequence">${i + done.length + 1}</span><div><strong>${reason}</strong><small>${q.difficulty} · ${minutes} min</small></div>${start(q, minutes, i ? "Start round" : "Start practice", i ? "" : "primary")}</div>`).join("") || `<p>${days < 0 ? "Update your interview date to continue." : used >= p.minutes ? "Daily goal complete. Come back tomorrow for your next round." : "All available problems are scheduled for later review."}</p>`}
+    <div class="split"><h2>Today’s coding plan</h2><span class="badge">${elapsed % 60 ? duration(elapsed) + " / " + duration(p.minutes * 60) : elapsed / 60 + " / " + p.minutes + " min"}</span></div>
+    <progress class="plan-progress" aria-label="Time practiced" max="${p.minutes * 60}" value="${Math.min(elapsed, p.minutes * 60)}"></progress><p class="muted small">${done.length} ${done.length === 1 ? "round" : "rounds"} completed · ${timeLabel(elapsed)} elapsed · ${timeLabel(remainingSeconds)} remaining</p>
+    ${done.map((a) => `<div class="task done"><div>✓ ${escapeHTML(catalogById.get(a.id).title)}<small>${outcomes[a.outcome]}</small></div><span>${timeLabel(a.seconds)} of ${timeLabel(a.limitSeconds ?? a.minutes * 60)}</span></div>`).join("")}
+    ${tasks.map((task, i) => `<div class="task agenda-item"><span class="sequence">${i + done.length + 1}</span><div><strong>${taskLabel(task)}</strong><small>${task.q.difficulty} · ${timeLabel(task.seconds)}</small></div>${start(task.q, task.minutes, i ? "Start round" : "Start practice", i ? "" : "primary", task)}</div>`).join("") || `<p>${days < 0 ? "Update your interview date to continue." : remainingSeconds === 0 ? "Daily goal complete. Come back tomorrow for your next round." : "All available problems are scheduled for later review."}</p>`}
     <div class="task"><div>Flashcard warm-up<small>${due} due · Optional, outside coding time</small></div>${navigate("review", "Review cards")}</div>
     </section>${stats.total ? topicPanel(stats) : ""}</div><div class="stacked"><section class="sheet path"><h2>Your preparation path</h2><p>${focus.slice(0, 4).join(" · ")}</p>
     <p class="muted small">Aim for ${target} problems. Weak topics and due retries take priority.</p>
@@ -147,7 +172,7 @@ export function interviewLobby(data) {
   <label>Time limit<select id="round-length"><option value="auto">Automatic</option>${choose([5, 15, 20, 30, 45, 60], null, " minutes")}</select></label></div>
   <p id="round-recommendation" aria-live="polite">${escapeHTML(recommendation(calibration(data, catalog)))}</p>
   <p class="muted small">The timer keeps running on reload. Run sample tests with Wandbox or keep your code in this tab. The mock interviewer adds three reasoning questions, a code follow-up and a report.</p>
-  <div class="actions"><button class="primary" data-action="random-round">Start interview</button><button data-action="random-round" data-value="mock">Start mock interview</button></div></section>
+  <div class="actions"><button class="primary" data-action="random-round">Start interview</button><button data-action="random-round" data-mode="mock">Start mock interview</button></div></section>
   <section class="sheet"><h2>Practice beyond algorithms</h2><p>Sketch scalable systems, model classes and defend your design decisions.</p><button data-action="navigate" data-value="design">Explore design exercises</button></section>
   ${revisionPanel(stats)}</div>${topicPanel(stats)}</div></div>`;
 }
@@ -162,7 +187,7 @@ export function report(data) {
       .reverse()
       .map(
         (a) =>
-          `<div class="task"><div><strong>${escapeHTML(catalogById.get(a.id).title)}</strong><small>${outcomes[a.outcome]} · ${duration(a.seconds)} · ${shortDate(dateKey(a.at))}</small></div><button data-action="preview-catalog" data-id="${a.id}">Study guide</button></div>${a.mockReport ? `<details class="saved-report"><summary>Mock interview report · ${escapeHTML(catalogById.get(a.id).title)}</summary>${renderReport(a.mockReport, catalogById.get(a.id), escapeHTML)}</details>` : ""}`,
+          `<div class="task"><div><strong>${escapeHTML(catalogById.get(a.id).title)}</strong><small>${outcomes[a.outcome]}${(a.verdict ?? a.mockReport?.verdict) === "hidden" ? " · Hidden check failed" : ""} · ${duration(a.seconds)} · ${shortDate(dateKey(a.at))}</small></div><button data-action="preview-catalog" data-id="${a.id}">Study guide</button></div>${a.mockReport ? `<details class="saved-report"><summary>Mock interview report · ${escapeHTML(catalogById.get(a.id).title)}</summary>${renderReport(a.mockReport, catalogById.get(a.id), escapeHTML)}</details>` : ""}`,
       )
       .join("") || "No timed rounds yet."
   }</section></div></div>`;
@@ -170,6 +195,17 @@ export function report(data) {
 export function roundView(r) {
   const q = catalogById.get(r.id);
   const finished = r.finished != null;
+  const credit = creditFor(r);
+  const failed = ["incorrect", "hidden", "error"].includes(verdictFor(r));
+  const choices = r.timeout
+    ? ["timeout"]
+    : r.hint
+      ? ["helped", "missed"]
+      : !r.draft.trim()
+        ? ["missed"]
+        : failed
+          ? ["missed", "helped"]
+          : [credit ?? "solo", "helped", "missed"];
   return `<div class="prep"><div class="page-heading"><div><div class="eyebrow kicker">${finished ? "ROUND REVIEW" : "TIMED INTERVIEW"} · ${q.difficulty}</div><h1>${finished ? escapeHTML(q.title) : "Coding challenge"}</h1></div>
     ${finished ? `<span class="badge">${r.timeout ? "Time expired" : duration(r.seconds) + " elapsed"}</span>` : `<div class="actions"><span role="timer" class="clock">${duration(Math.max(0, Math.ceil((r.end - Date.now()) / 1000)))}</span><button data-action="leave-round">End early</button></div>`}</div>
     ${finished && r.mock ? renderReport(summary(r), q, escapeHTML, true) : ""}
@@ -188,8 +224,8 @@ export function roundView(r) {
     ${
       finished
         ? `<section class="sheet"><h2>${r.timeout ? "Time’s up" : "How did you do?"}</h2><p>${r.timeout ? "Save this timeout to schedule a retry tomorrow." : "Compare your answer with the guide. Check correctness, complexity and edge cases before rating yourself."}</p>
-    <div class="actions">${(r.timeout ? ["timeout"] : r.hint ? ["helped", "missed"] : r.draft.trim() ? [sampleVerified(r) ? (r.sampleCheck.hidden ? "accepted" : "verified") : "solo", "helped", "missed"] : ["missed"]).map((key, i) => `<button class="${i === 0 ? "primary" : ""}" data-action="assess" data-value="${key}">${key === "timeout" ? "Save timeout" : outcomes[key]}</button>`).join("")}</div>
-    <p class="muted small">${sampleVerified(r) ? (r.sampleCheck.hidden ? "All four cases passed. Check complexity and any remaining edge cases." : "Both original examples passed. Hidden cases were not tested.") : "Only hint-free runs that pass both original examples earn verified credit."} Saving closes the draft. Submitted programs stay in local submission history.</p><button class="quiet" data-action="leave-round">Discard round</button></section>`
+    <div class="actions">${choices.map((key, i) => `<button class="${i === 0 ? "primary" : ""}" data-action="assess" data-value="${key}">${key === "timeout" ? "Save timeout" : outcomes[key]}</button>`).join("")}</div>
+    <p class="muted small">${credit === "accepted" ? "All four cases passed. Check complexity and any remaining edge cases." : credit === "verified" ? "Both original examples passed. Hidden cases were not tested." : checkStatus(r) || "Only hint-free runs that pass both original examples earn verified credit."} Saving closes the draft. Submitted programs stay in local submission history.</p><button class="quiet" data-action="leave-round">Discard round</button></section>`
         : ""
     }</div></div></div>`;
 }

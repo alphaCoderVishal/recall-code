@@ -68,7 +68,7 @@ function roadmap(data, company) {
           return `<article class="task company-step${step === next ? " recommended" : ""}">
   <span class="badge ${done ? "easy" : ""}">${done ? "✓ Done" : "Step " + (i + 1)}</span>
   <div><small>${item.label}</small><h3>${item.title}</h3><p>${step.goal}</p></div>
-  <button data-action="${mock ? "track-mock" : item.action}" data-value="${item.value || ""}" data-id="${item.id || step.id}">${mock ? "Start timed mock" : item.button}</button>
+  <button data-action="${item.action}" data-mode="${mock ? "mock" : "practice"}" data-value="${item.value || ""}" data-id="${item.id || step.id}">${mock ? "Start timed mock" : item.button}</button>
  </article>`;
         })
         .join("");
