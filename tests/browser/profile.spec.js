@@ -21,3 +21,20 @@ test('signed-in profile renders safe identity, stats and mobile layout', async (
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.screenshot({path:'test-results/profile-mobile.png',fullPage:true});
 });
+
+test('only founders can launch LinkedIn sharing from their profile', async ({page}) => {
+  const user = { email: 'private@example.com', user_metadata: { founder: true } };
+  for (const profile of [profileView(null, {}, 0, '', true), profileView(user, {}, 0, '')])
+    expect(profile).not.toContain('linkedin.com');
+  await page.setContent(profileView(user, {}, 0, '', true));
+  const link = page.getByRole('link', {name:'Share badge on LinkedIn'});
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(link).toHaveAttribute('target', '_blank');
+  const share = new URL(await link.getAttribute('href'));
+  expect(share.origin + share.pathname).toBe('https://www.linkedin.com/sharing/share-offsite/');
+  expect([...share.searchParams]).toEqual([['url','https://recall-code.pages.dev/founding-member']]);
+  const card = await readFile('founding-member.html','utf8');
+  expect(card).toContain('https://recall-code.pages.dev/founding-member.png');
+  expect(card).toContain('href="/"');
+});

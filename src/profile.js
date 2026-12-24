@@ -1,4 +1,8 @@
 import { founderBadge } from "./founder.js";
+const founderShare = `<div class="profile-details">${founderBadge}
+  <a class="text-link" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Frecall-code.pages.dev%2Ffounding-member" target="_blank" rel="noopener noreferrer">Share badge on LinkedIn</a>
+</div><small class="muted">Review your post on LinkedIn. The badge link contains no personal details.</small>`;
+
 const esc = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -32,7 +36,7 @@ export function profileView(user, summary, questionCount, accountControls, found
   ];
   const labels = { google: "Google", github: "GitHub", email: "Email" };
   const joined = new Date(user.created_at);
-  return `<div class="page-heading"><div><div class="eyebrow">YOUR PROFILE</div><h1>Your account, your practice.</h1><p class="muted">Manage your account and see your learning progress.</p></div><button data-action="navigate" data-value="settings">Practice settings & backup</button></div><section class="profile-identity"><div class="profile-avatar" aria-hidden="true">${esc(initials || "L")}</div><div><h2>${esc(name)}</h2>${founder === true ? founderBadge : ""}<p class="profile-email">${esc(user.email || "No email available")}</p><div class="profile-details">${providers.map((p) => `<span class="badge">${esc(labels[p] || p)}</span>`).join(" ")}${Number.isNaN(joined.getTime()) ? "" : `<span class="muted small">Member since ${esc(joined.toLocaleDateString(undefined, { month: "long", year: "numeric" }))}</span>`}</div></div></section><section class="progress-stats" aria-label="Your practice statistics">${[
+  return `<div class="page-heading"><div><div class="eyebrow">YOUR PROFILE</div><h1>Your account, your practice.</h1><p class="muted">Manage your account and see your learning progress.</p></div><button data-action="navigate" data-value="settings">Practice settings & backup</button></div><section class="profile-identity"><div class="profile-avatar" aria-hidden="true">${esc(initials || "L")}</div><div><h2>${esc(name)}</h2>${founder === true ? founderShare : ""}<p class="profile-email">${esc(user.email || "No email available")}</p><div class="profile-details">${providers.map((p) => `<span class="badge">${esc(labels[p] || p)}</span>`).join(" ")}${Number.isNaN(joined.getTime()) ? "" : `<span class="muted small">Member since ${esc(joined.toLocaleDateString(undefined, { month: "long", year: "numeric" }))}</span>`}</div></div></section><section class="progress-stats" aria-label="Your practice statistics">${[
     [questionCount, "Questions in practice"],
     [summary.reviewed, "Flashcards reviewed"],
     [summary.strong, "Strong-recall cards"],

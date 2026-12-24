@@ -51,6 +51,8 @@ for (const file of [
   "privacy.html",
   "contact.html",
   "share.png",
+  "founding-member.html",
+  "founding-member.png",
   "favicon.svg",
   "sw.js",
   "manifest.webmanifest",
