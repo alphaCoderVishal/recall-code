@@ -1398,7 +1398,10 @@ main:has(.landing) .habit {
   .review .recall-space { padding: 10px 0; }
   .review .flash-footer { display: grid; gap: 8px; padding-top: 12px; }
   .review .flash-footer button { width: 100%; }
-  .review .keyboard-tip, .review .ratings kbd { display: none; }
+  .review .keyboard-tip { display: none; }
+  .review .ratings kbd { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .challenge .snippet code { font-size: 13px; line-height: 1.65; }
+  .review .flash .flash-footer button { width: 100%; }
   .review .ratings { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
   .review .ratings button { font-size: 16px; min-height: 64px; }
   .review .answer { padding: 14px; }

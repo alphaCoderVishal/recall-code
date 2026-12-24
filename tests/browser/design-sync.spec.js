@@ -3,6 +3,8 @@ import { build } from "esbuild";
 import { emptyDiagram, place } from "../../src/diagram.js";
 
 // Exercise the real auth callback and SyncStore without production credentials.
+// The page route supplies a custom test-only JS bundle on every navigation.
+test.use({ serviceWorkers: "block" });
 let bundle;
 test.beforeAll(async () => {
   const result = await build({

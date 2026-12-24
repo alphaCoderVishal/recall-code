@@ -1645,8 +1645,12 @@ async function action(name, value, targetId) {
   if (name === "reveal") {
     revealed = !revealed;
     render();
-    if (matchMedia("(max-width: 760px)").matches)
-      app.querySelector(revealed ? ".answer" : ".flash")?.scrollIntoView({ block: "nearest" });
+    if (matchMedia("(max-width: 760px)").matches) {
+      const answer = app.querySelector(".answer");
+      const ratings = app.querySelector(".ratings");
+      const fits = answer && ratings && ratings.getBoundingClientRect().bottom - answer.getBoundingClientRect().top < innerHeight - 32;
+      (fits ? ratings : answer || app.querySelector(".flash"))?.scrollIntoView({ block: fits ? "nearest" : "start" });
+    }
   }
   if (name === "rate") rate(value);
   if (name === "check-due") {
