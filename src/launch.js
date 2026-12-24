@@ -68,21 +68,21 @@ export function header(screen, hasPlan, loggedIn, due) {
 const drills = [
   {
     title: "Can you spot the bug?",
-    name: "two_sum.py",
+    name: "ledger.py",
     prompt:
-      "We need two distinct indices whose values sum to 6. What does this code print?",
+      "A ledger needs two separate entries totaling 12. Which positions does this code print?",
     lines: [
-      "nums, seen = [3, 3, 7, 9], {}",
+      "nums, seen = [6, 12, 9, 6], {}",
       "for i, x in enumerate(nums):",
       "    seen[x] = i",
-      "    if 6 - x in seen:",
-      "        print([seen[6 - x], i])",
+      "    if 12 - x in seen:",
+      "        print([seen[12 - x], i])",
       "        break",
     ],
-    answers: ["[0, 1]", "[0, 0]", "[1, 2]"],
+    answers: ["[0, 3]", "[0, 0]", "[1, 2]"],
     correct: 1,
     line: 3,
-    why: "The first 3 finds itself. Look up the complement before storing the current index.",
+    why: "The first 6 finds itself. Look up the complement before storing the current index.",
     id: "rc-001",
   },
   {

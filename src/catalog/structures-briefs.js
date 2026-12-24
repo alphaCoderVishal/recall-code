@@ -10,15 +10,15 @@ export default {
     "limits": "1–100 digits per list. No leading zeros except for the number 0.",
     "examples": [
       [
-        "2 4 3\n5 6 4",
-        "7 0 8"
+        "6 8 1\n9 4",
+        "5 3 2"
       ],
       [
-        "9 9\n1",
-        "0 0 1"
+        "8 9\n7",
+        "5 0 1"
       ]
     ],
-    "why": "The lists represent 342 and 465. Their sum is 807, written 7 0 8 in this order."
+    "why": "The counters represent 186 and 49. Their total 235 begins with a 5 in storage."
   },
   // Unlink by Distance from Tail
   86: {
@@ -27,18 +27,18 @@ export default {
       "Position n counted from the end"
     ],
     "output": "Values from the new head to the tail separated by spaces, or [] if empty.",
-    "limits": "1–1,000 nodes. The tail is position 1.",
+    "limits": "1–1,000 nodes. The tail is position 1. The removal position is between 1 and the node count.",
     "examples": [
       [
-        "1 2 3\n2",
-        "1 3"
+        "8 5 2 6 7\n3",
+        "8 5 6 7"
       ],
       [
-        "1 2\n2",
-        "2"
+        "41\n1",
+        "[]"
       ]
     ],
-    "why": "Counting backwards, the second node is 2. Removing it connects 1 directly to 3."
+    "why": "Counting back from 7 visits 7, 6 and then 2, so unlink 2."
   },
   // Merge Two Ordered Chains
   87: {
@@ -50,15 +50,15 @@ export default {
     "limits": "Up to 1,000 nodes per sorted list. Keep duplicates.",
     "examples": [
       [
-        "1 3\n2 4",
-        "1 2 3 4"
+        "-6 4 11\n-3 4 8",
+        "-6 -3 4 4 8 11"
       ],
       [
-        "1 1\n1 2",
-        "1 1 1 2"
+        "20\n4 5 6",
+        "4 5 6 20"
       ]
     ],
-    "why": "The values from both lists alternate when arranged in increasing order."
+    "why": "Both nodes labeled 4 survive between −3 and 8."
   },
   // Merge Many Ordered Chains
   88: {
@@ -69,15 +69,15 @@ export default {
     "limits": "Up to 10,000 lists and 10,000 nodes in total.",
     "examples": [
       [
-        "[[1,4],[2,3],[5]]",
-        "1 2 3 4 5"
+        "[[3,9],[],[-1,7],[4,4]]",
+        "-1 3 4 4 7 9"
       ],
       [
-        "[[],[1,1],[]]",
-        "1 1"
+        "[[],[],[]]",
+        "[]"
       ]
     ],
-    "why": "Combining all nodes in order places 2 and 3 between 1 and 4, then 5 last."
+    "why": "The first live heads are 3, −1 and 4. Start with −1, then take 3."
   },
   // Exchange Neighboring Nodes
   89: {
@@ -88,15 +88,15 @@ export default {
     "limits": "0–1,000 nodes. Begin pairing at the head.",
     "examples": [
       [
-        "2 4 8",
-        "4 2 8"
+        "9 1 7 3 6",
+        "1 9 3 7 6"
       ],
       [
-        "7",
-        "7"
+        "12 6",
+        "6 12"
       ]
     ],
-    "why": "2 and 4 exchange positions. The last node, 8, has no partner."
+    "why": "The first two links reverse 9 with 1. The next pair reverses 7 with 3."
   },
   // Reverse Full Blocks of Nodes
   90: {
@@ -108,15 +108,15 @@ export default {
     "limits": "1 ≤ k ≤ length ≤ 5,000. Keep the original node values.",
     "examples": [
       [
-        "1 2 3 4 5\n2",
-        "2 1 4 3 5"
+        "6 4 9 8 7 2 1\n3",
+        "9 4 6 2 7 8 1"
       ],
       [
-        "1 2 3 4\n3",
-        "3 2 1 4"
+        "8 4 7\n1",
+        "8 4 7"
       ]
     ],
-    "why": "The two complete pairs reverse. The last node remains because it is alone."
+    "why": "The first six nodes make two full triples. The final 1 stays in place."
   },
   // Circular Shift of a Chain
   91: {
@@ -128,15 +128,15 @@ export default {
     "limits": "0–500 nodes. 0 ≤ k ≤ 2³¹ − 1. A right shift moves the tail to the front.",
     "examples": [
       [
-        "1 2 3 4\n2",
-        "3 4 1 2"
+        "6 1 4 9 7\n8",
+        "4 9 7 6 1"
       ],
       [
-        "1 2 3\n4",
-        "3 1 2"
+        "8 5 6\n6",
+        "8 5 6"
       ]
     ],
-    "why": "The final two nodes, 3 and 4, become the first two in that order."
+    "why": "After one full cycle, three tail moves remain. The new head is 4."
   },
   // Discard Repeated Runs in a List
   92: {
@@ -147,15 +147,15 @@ export default {
     "limits": "0–1,000 nodes in nondecreasing order.",
     "examples": [
       [
-        "1 2 2 3",
-        "1 3"
+        "1 1 4 7 7 8 9 9",
+        "4 8"
       ],
       [
-        "1 1 1 2",
-        "2"
+        "12 12 12",
+        "[]"
       ]
     ],
-    "why": "Both nodes containing 2 disappear. The two unique values are 1 and 3."
+    "why": "Only 4 and 8 have no other node with the same key."
   },
   // Collapse Repeats in a List
   93: {
@@ -166,15 +166,15 @@ export default {
     "limits": "0–1,000 nodes in nondecreasing order.",
     "examples": [
       [
-        "1 1 2 2",
-        "1 2"
+        "-2 -2 0 5 5 5 12",
+        "-2 0 5 12"
       ],
       [
-        "4 4 4",
-        "4"
+        "7 8 9",
+        "7 8 9"
       ]
     ],
-    "why": "One copy each of 1 and 2 remains."
+    "why": "The two copies of −2 become one node. The three fives also become one."
   },
   // Stable Split Around a Pivot
   94: {
@@ -186,15 +186,15 @@ export default {
     "limits": "0–1,000 nodes. Equal values belong to the second group.",
     "examples": [
       [
-        "1 4 2 5\n3",
-        "1 2 4 5"
+        "8 2 5 9 1 5\n5",
+        "2 1 8 5 9 5"
       ],
       [
-        "3 1 3 2\n3",
-        "1 2 3 3"
+        "-1 3 -5\n0",
+        "-1 -5 3"
       ]
     ],
-    "why": "1 and 2 come before 4 and 5. Each pair keeps its input order."
+    "why": "The low group is 2 then 1. Both fives stay in the other group."
   },
   // Reverse a List Segment
   95: {
@@ -206,15 +206,15 @@ export default {
     "limits": "1 ≤ left ≤ right ≤ length ≤ 500. Both endpoints are included.",
     "examples": [
       [
-        "1 2 3 4\n2 3",
-        "1 3 2 4"
+        "7 6 5 8 1\n2 4",
+        "7 8 5 6 1"
       ],
       [
-        "1 2 3\n1 3",
-        "3 2 1"
+        "6 1 8\n2 2",
+        "6 1 8"
       ]
     ],
-    "why": "Positions 2 and 3 exchange places. Positions 1 and 4 are unchanged."
+    "why": "Only the middle segment 6, 5, 8 changes direction."
   },
   // Detect a Cycle in a Chain
   96: {
@@ -226,15 +226,15 @@ export default {
     "limits": "0–10,000 nodes. Use the index only to build the list, then pass the head alone.",
     "examples": [
       [
-        "3 2 0 -4\n1",
+        "9 1 5 9 2\n2",
         "true"
       ],
       [
-        "7 7\n-1",
+        "4 4 4 4\n-1",
         "false"
       ]
     ],
-    "why": "The last node links back to the node at index 1, so following links revisits it."
+    "why": "The tail links to the node labeled 5, which the traversal has already visited."
   },
   // Locate the Cycle Entrance
   97: {
@@ -246,15 +246,15 @@ export default {
     "limits": "0–10,000 nodes. Use the index only to build the list. The method must identify the actual node.",
     "examples": [
       [
-        "3 2 0 -4\n1",
-        "2"
+        "8 5 1 7 3\n3",
+        "7"
       ],
       [
-        "1 2\n-1",
+        "8 8 5\n-1",
         "null"
       ]
     ],
-    "why": "The tail points to index 1. That node stores the value 2."
+    "why": "The traversal enters the repeating segment at 7, then cycles through 3 and back to 7."
   },
   // Weave Head and Tail Nodes
   98: {
@@ -265,15 +265,15 @@ export default {
     "limits": "1–50,000 nodes. Modify links in place.",
     "examples": [
       [
-        "1 2 3 4",
-        "1 4 2 3"
+        "6 8 4 9 2 7",
+        "6 7 8 2 4 9"
       ],
       [
-        "1 2 3 4 5",
-        "1 5 2 4 3"
+        "3 8 6",
+        "3 6 8"
       ]
     ],
-    "why": "Taking the outermost remaining nodes in pairs gives 1 4 followed by 2 3."
+    "why": "Start with 6 and 7, then take 8 and 2 from the exposed ends."
   },
   // Insert Nodes into Sorted Position
   99: {
@@ -284,19 +284,18 @@ export default {
     "limits": "1–5,000 nodes. Reuse all nodes and keep repeated values.",
     "examples": [
       [
-        "4 2 1 3",
-        "1 2 3 4"
+        "9 4 6 4 3",
+        "3 4 4 6 9"
       ],
       [
-        "2 1 2",
-        "1 2 2"
+        "5 -6",
+        "-6 5"
       ]
     ],
-    "why": "The four original nodes must appear in the order 1, 2, 3, 4."
+    "why": "After inserting 6, the sorted part reads 4, 6, 9. The final 3 becomes the head."
   },
   // Merge Sort a Chain
   100: {
-    "task": "Sort a singly linked list in ascending order in O(n log n) time.",
     "input": [
       "List values from head to tail, separated by spaces. A blank line represents an empty list."
     ],
@@ -304,15 +303,15 @@ export default {
     "limits": "0–50,000 nodes. Values can be negative or repeated.",
     "examples": [
       [
-        "4 1 2",
-        "1 2 4"
+        "17 -5 0 2 -9 2",
+        "-9 -5 0 2 2 17"
       ],
       [
-        "3 -1 3",
-        "-1 3 3"
+        "13 13",
+        "13 13"
       ]
     ],
-    "why": "1 comes first, followed by 2 and then 4."
+    "why": "The two negative nodes lead the result, followed by zero and both copies of 2."
   },
   // First Shared Node
   101: {
@@ -325,15 +324,15 @@ export default {
     "limits": "Each list has up to 30,000 nodes. Each line uses spaces or a blank line for no nodes.",
     "examples": [
       [
-        "1 2\n3\n8 9",
-        "8"
+        "8 4 2\n4 2\n6 9",
+        "6"
       ],
       [
-        "2\n2\n5",
-        "5"
+        "3\n7 6 1\n12",
+        "12"
       ]
     ],
-    "why": "The two private prefixes lead into the same node holding 8. The next shared node is 9."
+    "why": "The prefixes end with identical values but are built separately. Only the suffix starting at 6 shares storage."
   },
   // Unlink Every Match
   102: {
@@ -345,15 +344,15 @@ export default {
     "limits": "0–10,000 nodes. Remove matching nodes even at the head.",
     "examples": [
       [
-        "2 1 2 3\n2",
-        "1 3"
+        "6 6 2 6 8 6\n6",
+        "2 8"
       ],
       [
-        "4 4\n4",
+        "11 11 11\n11",
         "[]"
       ]
     ],
-    "why": "Both nodes storing 2 are removed, leaving 1 followed by 3."
+    "why": "Skipping the leading sixes makes 2 the head. Only 8 survives after it."
   },
   // Reverse a Node Chain
   103: {
@@ -364,19 +363,18 @@ export default {
     "limits": "0–5,000 nodes. Reverse links between the existing nodes.",
     "examples": [
       [
-        "1 2 3 4",
-        "4 3 2 1"
+        "6 2 8 3 1",
+        "1 3 8 2 6"
       ],
       [
-        "5",
-        "5"
+        "4 9",
+        "9 4"
       ]
     ],
-    "why": "The old tail, 4, becomes the head. Each node now leads to its former predecessor."
+    "why": "The final link from 3 to 1 becomes the first link from 1 to 3."
   },
   // Mirror Check on a List
   104: {
-    "task": "Check whether the sequence of values in a linked list reads the same forward and backward. Leave the list unchanged when you return.",
     "input": [
       "List values from head to tail, separated by spaces. A blank line represents an empty list."
     ],
@@ -384,15 +382,15 @@ export default {
     "limits": "1–100,000 nodes. Restore the original links before returning.",
     "examples": [
       [
-        "1 2 2 1",
+        "7 4 9 4 7",
         "true"
       ],
       [
-        "1 2",
+        "3 3 8 3",
         "false"
       ]
     ],
-    "why": "Both directions give the sequence 1 2 2 1."
+    "why": "The outer sevens match and both neighbors of 9 are fours."
   },
   // Erase a Node Without the Head
   105: {
@@ -404,15 +402,15 @@ export default {
     "limits": "2–1,000 distinct values. The harness locates the specified node before invoking the method.",
     "examples": [
       [
-        "1 4 7\n4",
-        "1 7"
+        "18 4 5 9 7\n9",
+        "18 4 5 7"
       ],
       [
-        "3 5\n3",
-        "5"
+        "21 13 6\n21",
+        "13 6"
       ]
     ],
-    "why": "The node supplied holds 4. After the operation the sequence is 1 7."
+    "why": "The visible sequence must jump from 5 to 7 and be one node shorter."
   },
   // Regroup Nodes by Position Parity
   106: {
@@ -423,15 +421,15 @@ export default {
     "limits": "0–10,000 nodes. Count the head as position 1.",
     "examples": [
       [
-        "1 2 3 4 5",
-        "1 3 5 2 4"
+        "6 2 4 9 3 5",
+        "6 4 3 2 9 5"
       ],
       [
-        "8 7 6",
-        "8 6 7"
+        "11 15",
+        "11 15"
       ]
     ],
-    "why": "Odd positions give 1 3 5 and even positions give 2 4."
+    "why": "Positions 1, 3 and 5 supply 6, 4 and 3. The even positions follow."
   },
   // Add Forward Digit Chains
   107: {
@@ -443,15 +441,15 @@ export default {
     "limits": "1–100 decimal digits per list. No leading zeros except for 0.",
     "examples": [
       [
-        "7 2 4 3\n5 6 4",
-        "7 8 0 7"
+        "6 9 4\n8 7",
+        "7 8 1"
       ],
       [
-        "9 9\n1",
-        "1 0 0"
+        "8 3\n2 0",
+        "1 0 3"
       ]
     ],
-    "why": "7243 + 564 = 7807. The thousands digit stays at the head."
+    "why": "The units produce a carry and the tens do too, giving 694 + 87 = 781."
   },
   // Find the Second Middle Node
   108: {
@@ -462,15 +460,15 @@ export default {
     "limits": "1–100 nodes. The method returns the node itself.",
     "examples": [
       [
-        "1 2 3 4",
-        "3"
+        "5 7 4 2 6 9",
+        "2"
       ],
       [
-        "1 2 3",
-        "2"
+        "9 6 1 4 3",
+        "1"
       ]
     ],
-    "why": "The two middle values are 2 and 3. The second one is 3."
+    "why": "The two middle nodes hold 4 and 2. The latter is closer to the tail."
   },
   // Clone a Chain with Cross-Links
   109: {
@@ -481,15 +479,15 @@ export default {
     "limits": "0–1,000 nodes. Indices start at 0. Random links may point back to the same node.",
     "examples": [
       [
-        "[[7,null],[13,0]]",
-        "[[7,null],[13,0]]"
+        "[[4,2],[8,null],[4,0]]",
+        "[[4,2],[8,null],[4,0]]"
       ],
       [
-        "[[3,0]]",
-        "[[3,0]]"
+        "[[10,1],[12,1]]",
+        "[[10,1],[12,1]]"
       ]
     ],
-    "why": "The new node holding 13 points to the new node holding 7. The serialized values stay the same."
+    "why": "The two nodes labeled 4 point to each other. Their copies must form a separate pair."
   },
   // Flatten Nested Node Chains
   110: {
@@ -501,19 +499,18 @@ export default {
     "limits": "1–1,000 nodes. Use unique labels in this text format. A child line such as 2:4 5 attaches 4 then 5 to node 2.",
     "examples": [
       [
-        "1 2 3\n2:4 5",
-        "1 2 4 5 3"
+        "9 4 2\n9:6 7\n6:3",
+        "9 6 3 7 4 2"
       ],
       [
-        "1 2\n1:3 4\n3:5",
-        "1 3 5 4 2"
+        "5 8\n8:1",
+        "5 8 1"
       ]
     ],
-    "why": "The child chain 4 5 must follow 2 before traversal resumes at 3."
+    "why": "After 9, descend to 6 and then 3 before resuming with 7 and returning to 4."
   },
   // Build an Indexed Node List
   111: {
-    "task": "Implement a linked list with indexed reads, insertion and deletion. Insert before the requested index. Invalid reads return −1. Ignore invalid deletions and insertions beyond the size. A negative insertion index means the head.",
     "input": [
       "One command per line. Use addAtHead x, addAtTail x, addAtIndex i x, deleteAtIndex i or get i."
     ],
@@ -521,19 +518,18 @@ export default {
     "limits": "Start empty. Up to 2,000 commands. Index 0 is the head. Inserting at the size appends.",
     "examples": [
       [
-        "addAtHead 1\naddAtTail 2\nget 1",
-        "2"
+        "addAtTail 8\naddAtHead 5\naddAtIndex 1 7\nget 1\ndeleteAtIndex 1\nget 1",
+        "7 8"
       ],
       [
-        "get 0\naddAtIndex 0 7\nget 0",
-        "-1 7"
+        "addAtIndex 2 6\nget 0",
+        "-1"
       ]
     ],
-    "why": "After the two insertions the list is 1 2, so index 1 holds 2."
+    "why": "The middle insertion gives 5, 7, 8. Removing 7 moves 8 into slot 1."
   },
   // Balanced Brackets
   112: {
-    "task": "Check whether a sequence of brackets is balanced. Each closing bracket must match the type of the most recent unclosed opening bracket. Every opening bracket must eventually close.",
     "input": [
       "A single string made of () [] {}"
     ],
@@ -541,15 +537,15 @@ export default {
     "limits": "1–10,000 brackets. Every pair must close in the reverse order in which it opened.",
     "examples": [
       [
-        "([])",
+        "{[()]}[]",
         "true"
       ],
       [
-        "([)]",
+        "[({)}]",
         "false"
       ]
     ],
-    "why": "The square pair closes before the outer round pair. In the other example the two pairs cross."
+    "why": "The first six brackets close from the inside out. The last pair forms a second complete group."
   },
   // Longest Balanced Parenthesis Span
   113: {
@@ -560,15 +556,15 @@ export default {
     "limits": "0–30,000 characters. The chosen piece must be consecutive.",
     "examples": [
       [
-        "())(())",
-        "4"
+        ")()(()())(",
+        "8"
       ],
       [
-        "(((",
-        "0"
+        ")(()(",
+        "2"
       ]
     ],
-    "why": "The last four characters form (()). The earlier unmatched closer prevents a longer valid piece."
+    "why": "Ignoring the stray first and last characters leaves four matched pairs."
   },
   // Canonical Unix Path
   114: {
@@ -579,15 +575,15 @@ export default {
     "limits": "1–3,000 characters. Names like ... are literal directories.",
     "examples": [
       [
-        "/a/./b/../c/",
-        "/a/c"
+        "/logs//may/../june/./raw/",
+        "/logs/june/raw"
       ],
       [
-        "/../x//.../",
-        "/x/..."
+        "/../../.cache/.../",
+        "/.cache/..."
       ]
     ],
-    "why": "The dot keeps the current directory. Moving up from b returns to a before entering c."
+    "why": "Going up from may returns to logs. June and raw then extend that path."
   },
   // Largest Bar Chart Rectangle
   115: {
@@ -598,15 +594,15 @@ export default {
     "limits": "1–100,000 bars up to height 10,000. A rectangle spans consecutive whole bars.",
     "examples": [
       [
-        "2 1 5 6 2 3",
-        "10"
+        "4 7 5 3 1",
+        "12"
       ],
       [
-        "2 2 2",
-        "6"
+        "9 1 9",
+        "9"
       ]
     ],
-    "why": "The bars of heights 5 and 6 support a rectangle of width 2 and height 5."
+    "why": "A height of 3 fits the first four bars. The two taller middle bars yield only 10."
   },
   // Largest Filled Grid Rectangle
   116: {
@@ -617,15 +613,15 @@ export default {
     "limits": "Up to 200 rows and columns. Rectangle sides follow the grid axes.",
     "examples": [
       [
-        "101\n111",
-        "3"
+        "1110\n1111\n0011",
+        "6"
       ],
       [
-        "11\n11",
-        "4"
+        "010\n111\n010",
+        "3"
       ]
     ],
-    "why": "The bottom row contains three adjacent ones. The gap above prevents a larger rectangle."
+    "why": "The first three columns of the top two rows form a filled rectangle."
   },
   // Postfix Arithmetic
   117: {
@@ -636,15 +632,15 @@ export default {
     "limits": "1–10,000 tokens. Each operator combines the two preceding available results in left-to-right order.",
     "examples": [
       [
-        "2 1 + 3 *",
-        "9"
+        "18 4 - 3 /",
+        "4"
       ],
       [
-        "-7 2 /",
-        "-3"
+        "5 9 - 2 *",
+        "-8"
       ]
     ],
-    "why": "2 1 + produces 3. The following 3 and multiplication give 9."
+    "why": "Subtract 4 from 18 before dividing the resulting 14 by 3."
   },
   // Stack with Constant-Time Minimum
   118: {
@@ -655,15 +651,15 @@ export default {
     "limits": "Start empty. Up to 30,000 commands with signed 32-bit values. top reads the most recent item and getMin reads the least.",
     "examples": [
       [
-        "push 4\npush 1\ngetMin",
-        "1"
+        "push 8\npush -2\npush 3\ngetMin\npop\npop\ntop\ngetMin",
+        "-2 8 8"
       ],
       [
-        "push 3\npush 1\npop\ngetMin\ntop",
-        "3 3"
+        "push 9\npush 9\npop\ngetMin",
+        "9"
       ]
     ],
-    "why": "Both 4 and 1 remain on the stack. The smaller is 1."
+    "why": "The minimum stays at −2 until two removals leave only 8."
   },
   // Signed Expression Evaluator
   119: {
@@ -674,15 +670,15 @@ export default {
     "limits": "1–300,000 characters. All numbers and intermediate values fit signed 32 bits.",
     "examples": [
       [
-        "1-(2-3)",
-        "2"
+        "20 - (8 - (3 + 1))",
+        "16"
       ],
       [
-        "-(2 + 3)",
-        "-5"
+        "-(9-14)+2",
+        "7"
       ]
     ],
-    "why": "The parentheses give −1, so the expression is 1 − (−1) = 2."
+    "why": "The inner sum is 4. The outer subtraction therefore removes 4 from 20."
   },
   // Queue-Backed Stack
   120: {
@@ -693,15 +689,15 @@ export default {
     "limits": "Start empty. Up to 100 commands. top reads the most recent value and pop removes and returns it.",
     "examples": [
       [
-        "push 1\npush 2\npop",
-        "2"
+        "push 8\npush 3\ntop\npop\ntop",
+        "3 3 8"
       ],
       [
-        "empty\npush 5\ntop\npop\nempty",
-        "true 5 5 true"
+        "push 11\nempty\npop\nempty",
+        "false 11 true"
       ]
     ],
-    "why": "The last value pushed is 2. It must come out before 1."
+    "why": "Reading the top leaves 3 in place. Removing it exposes 8."
   },
   // Stack-Backed Queue
   121: {
@@ -712,15 +708,15 @@ export default {
     "limits": "Start empty. Up to 100 commands. peek reads the oldest item and pop removes and returns it.",
     "examples": [
       [
-        "push 1\npush 2\npop",
-        "1"
+        "push 7\npush 2\npeek\npop\npeek",
+        "7 7 2"
       ],
       [
-        "push 3\npeek\npop\nempty",
-        "3 3 true"
+        "empty\npush 9\npop\nempty",
+        "true 9 true"
       ]
     ],
-    "why": "1 entered first, so it leaves before 2."
+    "why": "The earlier 7 is visible first. Removing it exposes the later 2."
   },
   // Smallest Unique Letter Sequence
   122: {
@@ -731,19 +727,18 @@ export default {
     "limits": "1–10,000 letters. You may delete letters but must keep the others in their original order.",
     "examples": [
       [
-        "bcabc",
-        "abc"
+        "dbadbc",
+        "adbc"
       ],
       [
-        "cbacdcbc",
-        "acdb"
+        "zxyxz",
+        "xyz"
       ]
     ],
-    "why": "abc uses positions 2, 3 and 4 and contains each letter once."
+    "why": "Starting at a is possible because d and b reappear. The remaining d must come before b."
   },
   // Expand Nested Repetitions
   123: {
-    "task": "Expand the encoded text. A number followed by a bracketed piece repeats that entire piece the specified number of times. Repetitions may be nested. Literal letters remain unchanged.",
     "input": [
       "One encoded string"
     ],
@@ -751,15 +746,15 @@ export default {
     "limits": "1–100 encoded characters. Each count is 1–300. Expanded length ≤ 100,000.",
     "examples": [
       [
-        "2[a3[b]]",
-        "abbbabbb"
+        "q2[r2[s]]t",
+        "qrssrsst"
       ],
       [
-        "3[x]y",
-        "xxxy"
+        "2[ab]3[z]",
+        "ababzzz"
       ]
     ],
-    "why": "3[b] gives bbb, so the outer block repeats abbb twice."
+    "why": "The inner repeat yields ss. Two copies of rss sit between q and t."
   },
   // Smallest Number After Deletions
   124: {
@@ -771,15 +766,15 @@ export default {
     "limits": "1 ≤ k ≤ length ≤ 100,000. Remaining digits must keep their order.",
     "examples": [
       [
-        "1432219\n3",
-        "1219"
+        "638271\n3",
+        "271"
       ],
       [
-        "10200\n1",
-        "200"
+        "70041\n2",
+        "1"
       ]
     ],
-    "why": "Deleting 4, 3 and 2 leaves 1219. Removing a later digit instead cannot improve the earlier digits."
+    "why": "Dropping 6, 3 and 8 allows 2 to lead with two digits left."
   },
   // Next Larger Value Queries
   125: {
@@ -791,15 +786,15 @@ export default {
     "limits": "1–1,000 reference values. Each line contains distinct values.",
     "examples": [
       [
-        "4 1 2\n1 3 4 2",
-        "-1 3 -1"
+        "6 14 3\n6 3 9 14 2",
+        "9 -1 9"
       ],
       [
-        "2 1\n2 1 3",
-        "3 3"
+        "8 1\n1 5 8 4",
+        "-1 5"
       ]
     ],
-    "why": "Nothing greater follows 4 or 2. The first value greater than 1 is 3."
+    "why": "Both 6 and 3 first encounter a larger reading at 9. Nothing after 14 beats it."
   },
   // Next Larger Value on a Ring
   126: {
@@ -810,15 +805,15 @@ export default {
     "limits": "1–10,000 entries. Wrap from the last position to the first at most once.",
     "examples": [
       [
-        "1 2 1",
-        "2 -1 2"
+        "6 3 9 8 2",
+        "9 9 -1 9 6"
       ],
       [
-        "2 2",
-        "-1 -1"
+        "7 7 5",
+        "-1 -1 7"
       ]
     ],
-    "why": "Both copies of 1 reach 2, including the last copy after wrapping. No value exceeds 2."
+    "why": "The final 2 wraps to 6. The 8 must wrap farther to reach 9."
   },
   // Wait for a Warmer Day
   127: {
@@ -829,15 +824,15 @@ export default {
     "limits": "1–100,000 temperatures in [30, 100]. Equal temperatures are insufficient.",
     "examples": [
       [
-        "30 40 35 45",
-        "1 2 1 0"
+        "62 59 62 67 61 69",
+        "3 1 1 2 1 0"
       ],
       [
-        "50 50 49",
-        "0 0 0"
+        "75 71 71 60",
+        "0 0 0 0"
       ]
     ],
-    "why": "40 must wait two days for 45. The final reading never gets a warmer day."
+    "why": "Day three ties the initial 62. Only day four beats it, after three days."
   },
   // Stack Ordered by Frequency
   128: {
@@ -848,15 +843,15 @@ export default {
     "limits": "Start empty. Up to 20,000 commands. Count only entries still present.",
     "examples": [
       [
-        "push 5\npush 7\npush 5\npop",
-        "5"
+        "push 8\npush 3\npush 8\npush 3\npop\npop",
+        "3 8"
       ],
       [
-        "push 1\npush 2\npop\npop",
-        "2 1"
+        "push 6\npush 6\npush 9\npop",
+        "6"
       ]
     ],
-    "why": "5 appears twice while 7 appears once, so pop returns 5."
+    "why": "Both values occur twice, but 3 arrived last. Its removal leaves 8 ahead."
   },
   // Streaming Price Span
   129: {
@@ -867,15 +862,15 @@ export default {
     "limits": "1–10,000 prices in [1, 100,000]. Include today and stop at the first higher earlier price.",
     "examples": [
       [
-        "30 20 25 35",
-        "1 1 2 4"
+        "51 43 43 47 60",
+        "1 1 2 3 5"
       ],
       [
-        "7 7 7",
-        "1 2 3"
+        "12 9 4",
+        "1 1 1"
       ]
     ],
-    "why": "25 covers itself and 20. The final 35 covers all four days."
+    "why": "The 47 extends back over both 43s but stops at 51. The 60 covers every day."
   },
   // Cancel Equal Neighbors
   130: {
@@ -886,15 +881,15 @@ export default {
     "limits": "1–100,000 letters. Remove two equal neighbors at a time.",
     "examples": [
       [
-        "abbaca",
-        "ca"
+        "qrrppqz",
+        "z"
       ],
       [
-        "azxxzy",
-        "ay"
+        "nooook",
+        "nk"
       ]
     ],
-    "why": "Removing bb gives aaca. Removing the newly adjacent aa gives ca."
+    "why": "Removing rr and pp brings the two q letters together. Cancelling them leaves z."
   },
   // Repair Unbalanced Parentheses
   131: {
@@ -905,15 +900,15 @@ export default {
     "limits": "1–100,000 characters. Keep all letters in their original order.",
     "examples": [
       [
-        "a)b(c)d",
-        "ab(c)d"
+        ")x(y(z))w(",
+        "x(y(z))w"
       ],
       [
-        "((a",
-        "a"
+        ")sun((",
+        "sun"
       ]
     ],
-    "why": "The first closing bracket cannot match any earlier opener. Removing it leaves ab(c)d."
+    "why": "The first closer has no opener and the final opener has no closer. Everything inside is balanced."
   },
   // Apply Backspace Markers
   132: {
@@ -924,15 +919,15 @@ export default {
     "limits": "1–100,000 characters. Process stars in input order.",
     "examples": [
       [
-        "abc**d",
-        "ad"
+        "not*e**w",
+        "nw"
       ],
       [
-        "a*b",
-        "b"
+        "call**m",
+        "cam"
       ]
     ],
-    "why": "The first star takes c and the second takes b, leaving ad."
+    "why": "The first star drops t. The next two remove e and o before w arrives."
   },
   // Select by Descending Rank
   133: {
@@ -944,15 +939,15 @@ export default {
     "limits": "1 ≤ k ≤ length ≤ 100,000. Each value is in [−10,000, 10,000].",
     "examples": [
       [
-        "3 2 1 5 6 4\n2",
-        "5"
+        "12 7 12 3 10 8\n3",
+        "10"
       ],
       [
-        "5 5 1\n2",
-        "5"
+        "-3 -8 -1\n2",
+        "-3"
       ]
     ],
-    "why": "6 is largest and 5 is second largest."
+    "why": "Two twelves occupy the first two places, leaving 10 in third."
   },
   // Running Median
   134: {
@@ -963,15 +958,15 @@ export default {
     "limits": "Up to 50,000 commands. For an even count average the two middle values in sorted order.",
     "examples": [
       [
-        "addNum 2\naddNum 4\nfindMedian",
-        "3"
+        "addNum 9\naddNum -4\nfindMedian\naddNum 5\nfindMedian",
+        "2.5 5"
       ],
       [
-        "addNum 1\nfindMedian\naddNum 2\nfindMedian",
-        "1 1.5"
+        "addNum 14\naddNum 8\nfindMedian",
+        "11"
       ]
     ],
-    "why": "The two middle values are 2 and 4, so the median is 3."
+    "why": "The first two values average to 2.5. After the insertion, 5 falls between them."
   },
   // Frequency Leaders
   135: {
@@ -983,15 +978,15 @@ export default {
     "limits": "1–100,000 integers. 1 ≤ k ≤ distinct value count.",
     "examples": [
       [
-        "1 1 1 2 2 3\n2",
-        "2 1"
+        "7 5 3 7 5 7 1 7\n2",
+        "5 7"
       ],
       [
-        "9 9 8\n1",
-        "9"
+        "6 9 6 8\n1",
+        "6"
       ]
     ],
-    "why": "The two most frequent values are 2 with two occurrences and 1 with three. Either order is valid."
+    "why": "ID 7 appears four times and ID 5 twice. Every other ID appears once."
   },
   // Lowest Pair Totals
   136: {
@@ -1004,15 +999,15 @@ export default {
     "limits": "1–100,000 entries per array. 1 ≤ k ≤ 10,000. Return all pairs if fewer than k exist.",
     "examples": [
       [
-        "1 7 11\n2 4 6\n2",
-        "[[1,2],[1,4]]"
+        "3 8 16\n2 6 13\n3",
+        "[[3,2],[3,6],[8,2]]"
       ],
       [
-        "1 1\n2\n2",
-        "[[1,2],[1,2]]"
+        "4 4\n9\n5",
+        "[[4,9],[4,9]]"
       ]
     ],
-    "why": "The smallest sums are 3 and 5, from [1,2] and [1,4]."
+    "why": "The first three sums are 5, 9 and 10. The next is 14."
   },
   // Rank Selection in a Sorted Grid
   137: {
@@ -1024,15 +1019,15 @@ export default {
     "limits": "1 ≤ n ≤ 300 and 1 ≤ k ≤ n². Repeated entries occupy separate ranks.",
     "examples": [
       [
-        "[[1,3],[2,4]]\n3",
-        "3"
+        "[[1,5,7],[3,5,12],[4,9,16]]\n5",
+        "5"
       ],
       [
-        "[[1,1],[1,2]]\n2",
-        "1"
+        "[[-9,-2],[-4,8]]\n2",
+        "-4"
       ]
     ],
-    "why": "In ascending order the entries are 1, 2, 3, 4. Rank 3 holds 3."
+    "why": "In order the first five entries are 1, 3, 4, 5 and 5."
   },
   // Schedule Tasks with Cooldowns
   138: {
@@ -1044,15 +1039,15 @@ export default {
     "limits": "1–10,000 tasks. 0 ≤ n ≤ 100. Run tasks in any order, one per interval.",
     "examples": [
       [
-        "AAABBB\n2",
-        "8"
+        "QQQRRS\n2",
+        "7"
       ],
       [
-        "AAA\n0",
-        "3"
+        "ZZXY\n1",
+        "4"
       ]
     ],
-    "why": "A B idle A B idle A B takes eight intervals and keeps two intervals between repeated labels."
+    "why": "Q R S Q R idle Q fits in seven slots. Three Q jobs alone require that span."
   },
   // Track a Streaming Rank
   139: {
@@ -1065,15 +1060,15 @@ export default {
     "limits": "1 ≤ k ≤ 10,000. Up to 10,000 additions. The initial line may be blank.",
     "examples": [
       [
-        "2\n4 5\nadd 8",
-        "5"
+        "3\n11 4 9\nadd 8\nadd 16",
+        "8 9"
       ],
       [
-        "1\n2\nadd 1\nadd 5",
-        "2 5"
+        "2\n6\nadd 6\nadd 5",
+        "6 6"
       ]
     ],
-    "why": "After adding 8 the descending order is 8, 5, 4. Rank 2 gives 5."
+    "why": "The first top three are 11, 9 and 8. Inserting 16 displaces 8."
   },
   // Separate Identical Neighbors
   140: {
@@ -1084,19 +1079,18 @@ export default {
     "limits": "1–500 letters. Use every character exactly once.",
     "examples": [
       [
-        "aab",
-        "aba"
+        "ppqpq",
+        "pqpqp"
       ],
       [
-        "aaabb",
-        "ababa"
+        "ttttsss",
+        "tststst"
       ]
     ],
-    "why": "Putting b between the two a characters separates them."
+    "why": "The two q letters separate three copies of p."
   },
   // Nearest Points to the Origin
   141: {
-    "task": "Choose the k points with the smallest straight-line distances to the origin (0, 0). The set of selected points is unique.",
     "input": [
       "JSON array of [x,y] points",
       "Number k of points"
@@ -1105,15 +1099,15 @@ export default {
     "limits": "1 ≤ k ≤ point count ≤ 10,000. Coordinates are in [−10,000, 10,000].",
     "examples": [
       [
-        "[[1,3],[-2,2]]\n1",
-        "[[-2,2]]"
+        "[[4,1],[-1,1],[0,3],[6,2]]\n2",
+        "[[-1,1],[0,3]]"
       ],
       [
-        "[[0,0],[0,1]]\n1",
-        "[[0,0]]"
+        "[[7,7],[3,-1]]\n1",
+        "[[3,-1]]"
       ]
     ],
-    "why": "The two distances from the origin are √10 and √8. The second point is closer."
+    "why": "Squared distances of 2 and 9 beat 17 and 40."
   },
   // Repeated Weight Cancellation
   142: {
@@ -1121,18 +1115,18 @@ export default {
       "Space-separated stone weights"
     ],
     "output": "Remaining weight, or 0.",
-    "limits": "1–30 stones with weights from 1 to 1,000.",
+    "limits": "1–30 weights of 1 to 1,000 units each.",
     "examples": [
       [
-        "2 7 4 1 8 1",
-        "1"
+        "14 9 6 3",
+        "2"
       ],
       [
-        "8 8",
+        "13 7 6",
         "0"
       ]
     ],
-    "why": "8 and 7 leave 1. Next 4 and 2 leave 2. That 2 and a 1 leave 1, then two of the three remaining ones cancel."
+    "why": "The first cancellation leaves 5, 6 and 3. The next leaves 1 and 3, whose difference is 2."
   },
   // Left-Root-Right Traversal
   143: {
@@ -1143,15 +1137,15 @@ export default {
     "limits": "0–1,000 nodes. Visit every node once.",
     "examples": [
       [
-        "2 1 3",
-        "1 2 3"
+        "8 4 12 null 6",
+        "4 6 8 12"
       ],
       [
-        "1 null 2 3",
-        "1 3 2"
+        "7 9 null 2",
+        "2 9 7"
       ]
     ],
-    "why": "The left child 1 precedes root 2 and the right child 3 follows."
+    "why": "The branch rooted at 4 emits 4 then 6 before the root emits 8."
   },
   // Check Search Tree Bounds
   144: {
@@ -1162,15 +1156,15 @@ export default {
     "limits": "1–10,000 nodes with signed 32-bit keys. The ordering rule covers entire subtrees.",
     "examples": [
       [
-        "2 1 3",
-        "true"
+        "12 5 16 3 13",
+        "false"
       ],
       [
-        "5 1 7 null null 4 8",
-        "false"
+        "14 6 20 1 9 18 31",
+        "true"
       ]
     ],
-    "why": "1 is smaller than 2 and 3 is greater. Neither child has descendants."
+    "why": "Although 13 belongs to the right of 5 locally, it is too large for the left subtree of 12."
   },
   // Equal Tree Structures
   145: {
@@ -1182,15 +1176,15 @@ export default {
     "limits": "0–1,000 nodes per tree. Missing children must occur on the same sides.",
     "examples": [
       [
-        "2 1 3\n2 1 3",
+        "8 6 9 null 2\n8 6 9 null 2",
         "true"
       ],
       [
-        "1 2\n1 null 2",
+        "6 4 5\n6 5 4",
         "false"
       ]
     ],
-    "why": "The roots and both child positions have matching values."
+    "why": "Both snapshots put 2 at the path left then right and leave the opposite child of 6 empty."
   },
   // Mirror Symmetry in a Tree
   146: {
@@ -1201,15 +1195,15 @@ export default {
     "limits": "1–1,000 nodes. Compare left and right as mirror images.",
     "examples": [
       [
-        "1 2 2",
+        "7 9 9 4 null null 4",
         "true"
       ],
       [
-        "1 2 2 null 3 null 3",
+        "6 3 3 7 null 7",
         "false"
       ]
     ],
-    "why": "Each side consists of a single node holding 2."
+    "why": "The fours occupy opposite outer edges, and both inner positions are empty."
   },
   // Read a Tree by Level
   147: {
@@ -1220,15 +1214,15 @@ export default {
     "limits": "0–2,000 nodes. Begin at the root.",
     "examples": [
       [
-        "2 1 3",
-        "[[2],[1,3]]"
+        "15 8 21 6 null 18",
+        "[[15],[8,21],[6,18]]"
       ],
       [
-        "1 null 2 3",
-        "[[1],[2],[3]]"
+        "4 null 9 7",
+        "[[4],[9],[7]]"
       ]
     ],
-    "why": "2 is alone at depth 0. Its children 1 and 3 are at depth 1."
+    "why": "The grandchildren 6 and 18 share a level despite belonging to different parents."
   },
   // Alternate Direction by Tree Level
   148: {
@@ -1239,15 +1233,15 @@ export default {
     "limits": "0–2,000 nodes. Visit the root level left to right.",
     "examples": [
       [
-        "2 1 3",
-        "[[2],[3,1]]"
+        "8 5 1 null 4 7 6",
+        "[[8],[1,5],[4,7,6]]"
       ],
       [
-        "1 2 3 4 5",
-        "[[1],[3,2],[4,5]]"
+        "9 7 null 5",
+        "[[9],[7],[5]]"
       ]
     ],
-    "why": "The second level is read from right to left, giving 3 then 1."
+    "why": "The second row reads 1 before 5. The third returns to normal order."
   },
   // Longest Root-to-Leaf Depth
   149: {
@@ -1258,15 +1252,15 @@ export default {
     "limits": "0–10,000 nodes. A single root has depth 1.",
     "examples": [
       [
-        "2 1 3",
-        "2"
+        "9 3 6 1 null null 4 8",
+        "4"
       ],
       [
-        "1 null 2 null 3",
-        "3"
+        "13",
+        "1"
       ]
     ],
-    "why": "Both paths contain the root and one child."
+    "why": "The longest lookup follows 9, 3, 1 and 8."
   },
   // Rebuild from Root-First and Inorder Visits
   150: {
@@ -1278,15 +1272,15 @@ export default {
     "limits": "1–3,000 distinct nodes. Both lines contain the same values separated by spaces.",
     "examples": [
       [
-        "2 1 3\n1 2 3",
-        "2 1 3"
+        "9 5 7 12\n5 7 9 12",
+        "9 5 12 null 7"
       ],
       [
-        "1 2\n1 2",
-        "1 null 2"
+        "8 6 4\n4 6 8",
+        "8 6 null 4"
       ]
     ],
-    "why": "Root 2 has 1 on its left and 3 on its right, matching both orders."
+    "why": "The first recording gives root 9. The second places 5 and 7 on its left and 12 on its right."
   },
   // Rebuild from Inorder and Root-Last Visits
   151: {
@@ -1298,15 +1292,15 @@ export default {
     "limits": "1–3,000 distinct nodes. Both lines contain the same values separated by spaces.",
     "examples": [
       [
-        "1 2 3\n1 3 2",
-        "2 1 3"
+        "4 8 10 14\n4 10 14 8",
+        "8 4 14 null null 10"
       ],
       [
-        "2 1\n2 1",
-        "1 2"
+        "6 9 11\n11 9 6",
+        "6 null 9 null 11"
       ]
     ],
-    "why": "The tree with root 2 and children 1 and 3 gives postorder 1 3 2."
+    "why": "The last key of the second walk is 8. In the right subtree, 10 sits to the left of 14."
   },
   // Search Tree from a Sorted Sequence
   152: {
@@ -1317,15 +1311,15 @@ export default {
     "limits": "1–10,000 distinct entries. At each node the two subtree heights must differ by at most 1.",
     "examples": [
       [
-        "1 2 3",
-        "2 1 3"
+        "2 4 7 9 13 18 20",
+        "9 4 18 2 7 13 20"
       ],
       [
-        "9",
-        "9"
+        "-5 6 11",
+        "6 -5 11"
       ]
     ],
-    "why": "Root 2 has one smaller and one larger child, with both sides equally deep."
+    "why": "The median 9 divides the input into two groups of three. Each group forms a two-level tree."
   },
   // Check Subtree Height Differences
   153: {
@@ -1336,15 +1330,15 @@ export default {
     "limits": "0–5,000 nodes. Check every node, including the root.",
     "examples": [
       [
-        "1 2 null 3",
-        "false"
+        "9 5 8 2 null null 6",
+        "true"
       ],
       [
-        "1 2",
-        "true"
+        "5 null 6 null 7",
+        "false"
       ]
     ],
-    "why": "The root has two levels below it on the left and none on the right."
+    "why": "Both branches of 9 have height two, and each child has only a one-level imbalance."
   },
   // Nearest Leaf Depth
   154: {
@@ -1355,15 +1349,15 @@ export default {
     "limits": "0–100,000 nodes. Count the root and the leaf.",
     "examples": [
       [
-        "1 2 3 4",
+        "6 9 7 4 1",
         "2"
       ],
       [
-        "1 null 2",
-        "2"
+        "5 3 null 8",
+        "3"
       ]
     ],
-    "why": "The route 1 to 3 reaches a leaf in two nodes. The branch through 2 is longer."
+    "why": "The right branch reaches leaf 7 as soon as the walk leaves 6."
   },
   // Root-to-Leaf Target
   155: {
@@ -1375,15 +1369,15 @@ export default {
     "limits": "0–5,000 nodes with values in [−1,000, 1,000]. The last node must be a leaf.",
     "examples": [
       [
-        "1 2 3\n4",
+        "12 7 -3 8 null 5\n14",
         "true"
       ],
       [
-        "1 2\n1",
+        "8 3 4\n8",
         "false"
       ]
     ],
-    "why": "The path from 1 to the right child 3 sums to 4."
+    "why": "The route through −3 and 5 gives 12 − 3 + 5 = 14."
   },
   // List Root-to-Leaf Targets
   156: {
@@ -1395,15 +1389,15 @@ export default {
     "limits": "0–5,000 nodes with values in [−1,000, 1,000]. Include both endpoints.",
     "examples": [
       [
-        "1 2 3\n4",
-        "[[1,3]]"
+        "8 4 6 3 null 1\n15",
+        "[[8,4,3],[8,6,1]]"
       ],
       [
-        "1 2 3\n1",
+        "5 6 9\n5",
         "[]"
       ]
     ],
-    "why": "Only 1 followed by 3 reaches 4 at a leaf."
+    "why": "The two branches each contribute 7 after the root, so both routes qualify."
   },
   // Unroll a Tree in Preorder
   157: {
@@ -1414,15 +1408,15 @@ export default {
     "limits": "0–2,000 nodes. Preorder visits a node, its left subtree and then its right subtree.",
     "examples": [
       [
-        "1 2 3",
-        "1 2 3"
+        "7 2 8 4 5 null 6",
+        "7 2 4 5 8 6"
       ],
       [
-        "1 2 3 4",
-        "1 2 4 3"
+        "5 null 9 4",
+        "5 9 4"
       ]
     ],
-    "why": "The root 1 leads to its former left child 2 and then its former right child 3."
+    "why": "The full branch beginning at 2 must appear before the chain reaches 8."
   },
   // Link Peers in a Perfect Tree
   158: {
@@ -1433,15 +1427,15 @@ export default {
     "limits": "Up to 4,095 nodes. All internal nodes have two children and all leaves are at the same depth.",
     "examples": [
       [
-        "1 2 3",
-        "1 # 2 3 #"
+        "6 3 8 4 1 9 5",
+        "6 # 3 8 # 4 1 9 5 #"
       ],
       [
-        "7",
-        "7 #"
+        "11 6 2",
+        "11 # 6 2 #"
       ]
     ],
-    "why": "1 ends its own level. 2 links to 3, which ends the next level."
+    "why": "The bottom row crosses from 1 to 9 even though they have different parents."
   },
   // Link Peers in a Sparse Tree
   159: {
@@ -1452,15 +1446,15 @@ export default {
     "limits": "0–6,000 nodes. A link may cross between different parents.",
     "examples": [
       [
-        "1 2 3 null 4",
-        "1 # 2 3 # 4 #"
+        "5 3 7 null 8 null 6",
+        "5 # 3 7 # 8 6 #"
       ],
       [
-        "1 2 3 4 null null 5",
-        "1 # 2 3 # 4 5 #"
+        "9 null 4 1 2",
+        "9 # 4 # 1 2 #"
       ]
     ],
-    "why": "1 and 4 are alone on their levels. Only 2 has a neighbor, 3."
+    "why": "The only nodes on the last row are 8 and 6, so 8 links directly to 6."
   },
   // Highest-Scoring Tree Path
   160: {
@@ -1471,15 +1465,15 @@ export default {
     "limits": "1–30,000 nodes in [−1,000, 1,000]. Follow parent-child edges in either direction without repeating nodes.",
     "examples": [
       [
-        "-10 9 20 null null 15 7",
-        "42"
+        "-12 6 9 null null 8 7",
+        "24"
       ],
       [
-        "-5 -2 -9",
-        "-2"
+        "-11 -4 -6",
+        "-4"
       ]
     ],
-    "why": "15 → 20 → 7 totals 42. Including the negative root would reduce the sum."
+    "why": "The path 8 to 9 to 7 earns 24. Extending toward the root would incur a loss."
   },
   // Root-Left-Right Traversal
   161: {
@@ -1490,15 +1484,15 @@ export default {
     "limits": "0–1,000 nodes. Visit every node once.",
     "examples": [
       [
-        "2 1 3",
-        "2 1 3"
+        "6 5 7 4 null 8",
+        "6 5 4 7 8"
       ],
       [
-        "1 null 2 3",
-        "1 2 3"
+        "11 null 4 6",
+        "11 4 6"
       ]
     ],
-    "why": "Root 2 comes before its children 1 and 3."
+    "why": "The visit to 5 precedes its child 4, and both precede 7."
   },
   // Left-Right-Root Traversal
   162: {
@@ -1509,15 +1503,15 @@ export default {
     "limits": "0–1,000 nodes. Visit every node once.",
     "examples": [
       [
-        "2 1 3",
-        "1 3 2"
+        "6 5 7 4 null 8",
+        "4 5 8 7 6"
       ],
       [
-        "1 null 2 3",
-        "3 2 1"
+        "11 null 4 6",
+        "6 4 11"
       ]
     ],
-    "why": "The left and right children precede their parent 2."
+    "why": "Completing the two branches yields 4, 5 and then 8, 7. The root comes last."
   },
   // Visible Nodes from the Right
   163: {
@@ -1528,15 +1522,15 @@ export default {
     "limits": "0–1,000 nodes. Include one value per nonempty level.",
     "examples": [
       [
-        "1 2 3 null 4",
-        "1 3 4"
+        "8 5 3 6 7 null null 4",
+        "8 3 7 4"
       ],
       [
-        "1 2 null 3",
-        "1 2 3"
+        "2 9 null 6 1",
+        "2 9 1"
       ]
     ],
-    "why": "3 hides 2 at the second level. Only 4 reaches the third level."
+    "why": "Node 3 hides 5, but the next two levels are visible entirely from the branch under 5."
   },
   // Build a Prefix Dictionary
   164: {
@@ -1547,15 +1541,15 @@ export default {
     "limits": "Start empty. Up to 30,000 commands with 1–2,000 lowercase letters per argument.",
     "examples": [
       [
-        "insert cat\nsearch cat\nstartsWith ca",
-        "true true"
+        "insert harbor\nsearch har\nstartsWith har\nsearch harbor",
+        "false true true"
       ],
       [
-        "insert cat\nsearch ca\nstartsWith c",
-        "false true"
+        "insert dock\nstartsWith do\nsearch docks",
+        "true false"
       ]
     ],
-    "why": "cat is stored as a whole word and begins with ca. Both checks succeed."
+    "why": "The path for har exists inside harbor, but no stored label ends there."
   },
   // Dictionary Search with Wildcards
   165: {
@@ -1566,15 +1560,15 @@ export default {
     "limits": "Start empty. Up to 10,000 commands. Lengths 1–25 with at most two dots per search.",
     "examples": [
       [
-        "addWord cat\nsearch c.t",
-        "true"
+        "addWord orbit\nsearch o.b.t\nsearch or.t",
+        "true false"
       ],
       [
-        "addWord cat\nsearch ..\nsearch .at",
-        "false true"
+        "addWord mesh\nsearch ..sh\nsearch m.ss",
+        "true false"
       ]
     ],
-    "why": "The dot in c.t can stand for a, matching cat."
+    "why": "The first pattern spans all five letters. The second spans only four."
   },
   // Mirror a Tree in Place
   166: {
@@ -1585,15 +1579,15 @@ export default {
     "limits": "0–1,000 nodes. Swap children even if one child is missing.",
     "examples": [
       [
-        "1 2 3",
-        "1 3 2"
+        "9 4 8 2 null 5",
+        "9 8 4 null 5 null 2"
       ],
       [
-        "1 2",
-        "1 null 2"
+        "6 null 3",
+        "6 3"
       ]
     ],
-    "why": "The right child 3 becomes the left child and 1 moves to the right."
+    "why": "Swapping the root’s children brings 8 to the left. Its own child 5 moves to the right."
   },
   // Rank Selection in a Search Tree
   167: {
@@ -1605,14 +1599,14 @@ export default {
     "limits": "1 ≤ k ≤ node count ≤ 10,000. Every left subtree contains smaller keys and every right subtree larger keys.",
     "examples": [
       [
-        "2 1 3\n2",
-        "2"
+        "15 8 21 6 10 19 23\n4",
+        "15"
       ],
       [
-        "5 2 9\n1",
-        "2"
+        "12 4 18 null 7\n2",
+        "7"
       ]
     ],
-    "why": "The sorted keys are 1, 2, 3. The second is 2."
+    "why": "The keys 6, 8 and 10 precede 15, putting the root in fourth place."
   },
 };

@@ -9,7 +9,7 @@ test("blind question explains the task and keeps the public examples independent
   await expect(brief).toContainText("sell it on a later day");
   await expect(brief).toContainText("Expected output");
   await expect(brief).toContainText("Constraints");
-  await expect(brief).toContainText("Buying at 1");
+  await expect(brief).toContainText("Buying at 4 and selling at 12");
   await expect(brief).not.toContainText(
     /Best Single Trade|greedy|dynamic programming/i,
   );
@@ -47,13 +47,14 @@ test("study guide explains prerequisite direction and examples on a phone", asyn
   await page.getByLabel("Search collection").fill("Prerequisite Feasibility");
   await button(page, "Study guide").first().click();
   const brief = page.getByRole("dialog").locator(".interview-brief");
-  await expect(brief).toContainText(
-    "course b must be completed before course a",
+  await expect(brief).toContainText("requires b to finish before a");
+  await expect(brief).toContainText("None can be the first to finish");
+  await expect(brief.locator("samp").first()).toHaveText(
+    "5\n[[2,1],[3,2],[1,3],[4,0]]",
+    {
+      useInnerText: true,
+    },
   );
-  await expect(brief).toContainText("Neither can start");
-  await expect(brief.locator("samp").first()).toHaveText("2\n[[1,0],[0,1]]", {
-    useInnerText: true,
-  });
   await expect(page.getByText("Reveal approach & reasoning")).toBeVisible();
   expect(
     await page

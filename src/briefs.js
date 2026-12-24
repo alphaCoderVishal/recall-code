@@ -7,14 +7,7 @@ const briefs = { ...arrays, ...structures, ...graph };
 export function briefFor(q) {
   const brief = q.brief ?? briefs[q.number];
   if (!brief) throw Error(`Missing interview brief for ${q.id}`);
-  return {
-    ...brief,
-    task:
-      brief.task ??
-      q.context
-        .replace(/^Input: /, "You are given ")
-        .replace(/; ([a-z])/g, (_, c) => ". " + c.toUpperCase()),
-  };
+  return { ...brief, task: q.context };
 }
 
 // Immutable examples in the problem statement and editable copies in the runner.

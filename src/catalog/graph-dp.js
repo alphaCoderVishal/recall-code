@@ -7,8 +7,8 @@ export default [
     "slug": "count-connected-land-regions",
     "difficulty": "Medium",
     "tags": "Graph, BFS, Grid",
-    "context": "Given a nonempty rectangular grid of land (1) and water (0), return the number of land components using four-direction adjacency. Diagonals do not connect land. This implementation consumes land cells.",
-    "examples": "[[1,0],[0,1]] => 2: the two diagonal cells start separate floods.",
+    "context": "A satellite mask distinguishes land cells marked 1 from water marked 0. How many separate regions of land can a surveyor identify if travel stays on land and crosses only shared edges?",
+    "examples": "Input\n10110\n10001\n01101\nOutput\n4\nThe left column, upper middle pair, far right pair and lower middle pair are separate. Diagonal touches do not join them.",
     "solution": "Start a flood at each unseen land cell and increment the count. Mark when enqueuing: every land cell enters the queue once, and one flood visits exactly one connected component.",
     "timeComplexity": "O(rows * cols)",
     "spaceComplexity": "O(rows * cols) queue",
@@ -33,8 +33,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Count Connected Land Regions: trace this case without running code: [[1,0],[0,1]] ",
-        "back": "[[1,0],[0,1]] => 2: the two diagonal cells start separate floods."
+        "front": "Count Connected Land Regions: what result do you get on this input, and why?\n10110\n10001\n01101",
+        "back": "4\n\nThe left column, upper middle pair, far right pair and lower middle pair are separate. Diagonal touches do not join them."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.numIslands(new char[][]{{'1','0'},{'0','1'}})!=2)throw new AssertionError(); if(s.numIslands(new char[][]{{'0'}})!=0)throw new AssertionError();"
@@ -46,8 +46,8 @@ export default [
     "slug": "deep-copy-a-network",
     "difficulty": "Medium",
     "tags": "Graph, DFS, Identity map",
-    "context": "Given a node in an undirected connected graph, return a deep copy preserving values and neighbor relationships. Null denotes an empty graph. Copied nodes must not reuse original objects.",
-    "examples": "Two nodes 7--9 => two new objects with the same mutual edge; null => null.",
+    "context": "Make an independent in-memory replica of a connected undirected network given one node. Preserve labels, neighbor order and shared destinations. Each original node must have exactly one fresh counterpart.",
+    "examples": "Input\n[[2,3],[1,3],[1,2]]\nOutput\n[[2,3],[1,3],[1,2]]\nAll three nodes form a triangle. The two routes to the third node must reach the same copy.",
     "solution": "Map each original node identity to its clone before exploring neighbors. A repeated encounter returns the already allocated clone, preserving cycles and shared references.",
     "timeComplexity": "O(V + E)",
     "spaceComplexity": "O(V) map and recursion, plus O(V + E) output",
@@ -72,8 +72,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Deep Copy a Network: trace this case without running code: Two nodes 7--9 ",
-        "back": "Two nodes 7--9 => two new objects with the same mutual edge; null => null."
+        "front": "Deep Copy a Network: what result do you get on this input, and why?\n[[2,3],[1,3],[1,2]]",
+        "back": "[[2,3],[1,3],[1,2]]\n\nAll three nodes form a triangle. The two routes to the third node must reach the same copy."
       }
     ],
     "testCode": "Solution s = new Solution();\nNode a=new Node(7),b=new Node(9);a.neighbors.add(b);b.neighbors.add(a);Node c=s.cloneGraph(a);if(c==a||c.val!=7||c.neighbors.get(0)==b||c.neighbors.get(0).neighbors.get(0)!=c)throw new AssertionError();if(s.cloneGraph(null)!=null)throw new AssertionError();"
@@ -85,8 +85,8 @@ export default [
     "slug": "prerequisite-feasibility",
     "difficulty": "Medium",
     "tags": "Graph, Topological sort",
-    "context": "Courses are labeled 0 through n-1. Each prerequisite pair [a,b] requires b before a. Return whether every course can be completed.",
-    "examples": "n=3, [[1,0],[2,1]] => true; adding [0,2] creates a cycle => false.",
+    "context": "A training plan names modules from 0 to n − 1. Each pair [a,b] requires b to finish before a. Is there a schedule that completes every module?",
+    "examples": "Input\n5\n[[2,1],[3,2],[1,3],[4,0]]\nOutput\nfalse\nModules 1, 2 and 3 depend on one another in a cycle. None can be the first to finish.",
     "solution": "Build edges prerequisite -> dependent. Repeatedly remove indegree-zero courses. Their prerequisites are already removed; a remaining directed cycle prevents the processed count from reaching n.",
     "timeComplexity": "O(V + E)",
     "spaceComplexity": "O(V + E)",
@@ -111,8 +111,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Prerequisite Feasibility: trace this case without running code: n=3, [[1,0],[2,1]] ",
-        "back": "n=3, [[1,0],[2,1]] => true; adding [0,2] creates a cycle => false."
+        "front": "Prerequisite Feasibility: what result do you get on this input, and why?\n5\n[[2,1],[3,2],[1,3],[4,0]]",
+        "back": "false\n\nModules 1, 2 and 3 depend on one another in a cycle. None can be the first to finish."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(!s.canFinish(3,new int[][]{{1,0},{2,1}}))throw new AssertionError();if(s.canFinish(3,new int[][]{{1,0},{2,1},{0,2}}))throw new AssertionError();"
@@ -124,8 +124,8 @@ export default [
     "slug": "build-a-prerequisite-order",
     "difficulty": "Medium",
     "tags": "Graph, Topological sort",
-    "context": "Return any order of all n courses respecting prerequisite pairs [course, prerequisite]. Return an empty array if a directed cycle makes an order impossible.",
-    "examples": "n=3, [[1,0],[2,1]] => [0,1,2]; a mutual dependency => [].",
+    "context": "Produce an ordering of all modules that respects each prerequisite pair [a,b], where b must come before a. Return an empty list when the requirements conflict.",
+    "examples": "Input\n4\n[[0,3],[3,1],[1,2]]\nOutput\n2 1 3 0\nOnly 2 can begin. Completing it unlocks 1, then 3 and finally 0.",
     "solution": "Kahn traversal emits each indegree-zero course before its dependents. If exactly n vertices are emitted, every prerequisite edge points forward in the returned order.",
     "timeComplexity": "O(V + E)",
     "spaceComplexity": "O(V + E)",
@@ -150,8 +150,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Build a Prerequisite Order: trace this case without running code: n=3, [[1,0],[2,1]] ",
-        "back": "n=3, [[1,0],[2,1]] => [0,1,2]; a mutual dependency => []."
+        "front": "Build a Prerequisite Order: what result do you get on this input, and why?\n4\n[[0,3],[3,1],[1,2]]",
+        "back": "2 1 3 0\n\nOnly 2 can begin. Completing it unlocks 1, then 3 and finally 0."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(!Arrays.equals(s.findOrder(3,new int[][]{{1,0},{2,1}}),new int[]{0,1,2}))throw new AssertionError();if(s.findOrder(2,new int[][]{{0,1},{1,0}}).length!=0)throw new AssertionError();"
@@ -163,8 +163,8 @@ export default [
     "slug": "capture-enclosed-cells",
     "difficulty": "Medium",
     "tags": "Graph, Flood fill",
-    "context": "Modify a rectangular board of X and O in place: replace each O region that cannot reach the boundary through four-direction O cells with X.",
-    "examples": "XXX / XOX / XXX => all X; an O touching an edge survives.",
+    "context": "A stencil has open cells O and solid cells X. Fill each open cell with X unless a path of open cells reaches the outer edge. Paths can turn but cannot move diagonally.",
+    "examples": "Input\nXOXX\nXXOX\nXXXX\nOutput\nXOXX\nXXXX\nXXXX\nThe inner O touches the top opening only at a corner, so the inner cell is filled.",
     "solution": "Flood boundary O cells first, marking safe cells. Every unmarked O lacks a path to the boundary, so capture it; then restore marked cells.",
     "timeComplexity": "O(rows * cols)",
     "spaceComplexity": "O(rows * cols)",
@@ -189,8 +189,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Capture Enclosed Cells: trace this case without running code: XXX / XOX / XXX ",
-        "back": "XXX / XOX / XXX => all X; an O touching an edge survives."
+        "front": "Capture Enclosed Cells: what result do you get on this input, and why?\nXOXX\nXXOX\nXXXX",
+        "back": "XOXX\nXXXX\nXXXX\n\nThe inner O touches the top opening only at a corner, so the inner cell is filled."
       }
     ],
     "testCode": "Solution s = new Solution();\nchar[][] a={{'X','X','X'},{'X','O','X'},{'X','X','X'}};s.solve(a);if(a[1][1]!='X')throw new AssertionError();char[][] b={{'O'}};s.solve(b);if(b[0][0]!='O')throw new AssertionError();"
@@ -202,8 +202,8 @@ export default [
     "slug": "ratios-along-a-graph",
     "difficulty": "Medium",
     "tags": "Graph, Weighted traversal",
-    "context": "Consistent positive equations a/b=value define ratios between named variables. Answer each ratio query; return -1 when either variable is unknown or no connecting equations exist.",
-    "examples": "p/q=4 and q/r=2 => p/r=8, r/p=0.125; unknown z/z => -1.",
+    "context": "A calibration table gives positive consistent ratios between named units. Infer each requested quotient through known relationships. Unknown units and unrelated groups yield −1.",
+    "examples": "Input\nrod span 4\nspan mark 5\nrod mark\nmark span\nOutput\n20 0.2\nEach rod spans four units of five marks. A mark is one fifth of a span.",
     "solution": "Store a forward weighted edge and its reciprocal. DFS multiplies weights along a path; telescoping ratios give the requested quotient. A visited set prevents cycles.",
     "timeComplexity": "O(E + Q(V + E))",
     "spaceComplexity": "O(V + E)",
@@ -228,8 +228,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Ratios Along a Graph: trace this case without running code: p/q=4 and q/r=2 ",
-        "back": "p/q=4 and q/r=2 => p/r=8, r/p=0.125; unknown z/z => -1."
+        "front": "Ratios Along a Graph: what result do you get on this input, and why?\nrod span 4\nspan mark 5\nrod mark\nmark span",
+        "back": "20 0.2\n\nEach rod spans four units of five marks. A mark is one fifth of a span."
       }
     ],
     "testCode": "Solution s = new Solution();\ndouble[] a=s.calcEquation(List.of(List.of(\"p\",\"q\"),List.of(\"q\",\"r\")),new double[]{4,2},List.of(List.of(\"p\",\"r\"),List.of(\"z\",\"z\")));if(Math.abs(a[0]-8)>1e-9)throw new AssertionError();if(a[1]!=-1)throw new AssertionError();"
@@ -241,24 +241,24 @@ export default [
     "slug": "count-network-components",
     "difficulty": "Medium",
     "tags": "Graph, Connected components",
-    "context": "A symmetric adjacency matrix represents directly connected cities. Count connected components, including isolated cities.",
-    "examples": "[[1,1,0],[1,1,0],[0,0,1]] => 2 components.",
-    "solution": "Start DFS from each unvisited city. Mark all reachable cities; each new DFS root represents exactly one province.",
+    "context": "A symmetric connection matrix lists direct links between sites. Group sites whenever a chain of links connects them, even through intermediaries. How many groups remain?",
+    "examples": "Input\n[[1,0,1,0],[0,1,0,1],[1,0,1,0],[0,1,0,1]]\nOutput\n2\nSites 0 and 2 share one network. Sites 1 and 3 form another.",
+    "solution": "Start a traversal at any unvisited site and mark all the sites it reaches. That search accounts for exactly one group. Repeat until no unvisited site remains.",
     "timeComplexity": "O(n²)",
     "spaceComplexity": "O(n)",
-    "pitfall": "The matrix diagonal does not create extra provinces; visited state belongs to cities.",
+    "pitfall": "A diagonal entry refers to the current site. Mark the site before scanning the row so that self-links cannot restart the traversal.",
     "followUp": "If edges arrive online, how would union-find maintain the count?",
-    "code": "import java.util.*;\n\nclass Solution {\n\n    public int findCircleNum(int[][] a) {\n        boolean[] seen = new boolean[a.length];\n        int ans = 0;\n        for (int i = 0; i < a.length; i++) if (!seen[i]) {\n            ans++;\n            dfs(i, a, seen);\n        }\n        return ans;\n    }\n\n    private void dfs(int u, int[][] a, boolean[] seen) {\n        seen[u] = true;\n        for (int v = 0; v < a.length; v++) if (a[u][v] == 1 && !seen[v]) dfs(\n            v,\n            a,\n            seen\n        );\n    }\n}\n",
+    "code": "import java.util.*;\n\nclass Solution {\n\n    public int countGroups(int[][] a) {\n        boolean[] seen = new boolean[a.length];\n        int ans = 0;\n        for (int i = 0; i < a.length; i++) if (!seen[i]) {\n            ans++;\n            dfs(i, a, seen);\n        }\n        return ans;\n    }\n\n    private void dfs(int u, int[][] a, boolean[] seen) {\n        seen[u] = true;\n        for (int v = 0; v < a.length; v++) if (a[u][v] == 1 && !seen[v]) dfs(\n            v,\n            a,\n            seen\n        );\n    }\n}\n",
     "cards": [
       {
         "type": "Key insight",
         "front": "Count Network Components: what state or invariant makes the solution work?",
-        "back": "Start DFS from each unvisited city. Mark all reachable cities; each new DFS root represents exactly one province."
+        "back": "Start a traversal at any unvisited site and mark all the sites it reaches. That search accounts for exactly one group. Repeat until no unvisited site remains."
       },
       {
         "type": "Edge case",
         "front": "Count Network Components: what implementation trap should you check before submitting?",
-        "back": "The matrix diagonal does not create extra provinces; visited state belongs to cities."
+        "back": "A diagonal entry refers to the current site. Mark the site before scanning the row so that self-links cannot restart the traversal."
       },
       {
         "type": "Complexity",
@@ -267,11 +267,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Count Network Components: trace this case without running code: [[1,1,0],[1,1,0],[0,0,1]] ",
-        "back": "[[1,1,0],[1,1,0],[0,0,1]] => 2 components."
+        "front": "Count Network Components: what result do you get on this input, and why?\n[[1,0,1,0],[0,1,0,1],[1,0,1,0],[0,1,0,1]]",
+        "back": "2\n\nSites 0 and 2 share one network. Sites 1 and 3 form another."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.findCircleNum(new int[][]{{1,1,0},{1,1,0},{0,0,1}})!=2)throw new AssertionError();if(s.findCircleNum(new int[][]{{1}})!=1)throw new AssertionError();"
+    "testCode": "Solution s = new Solution();\nif(s.countGroups(new int[][]{{1,1,0},{1,1,0},{0,0,1}})!=2)throw new AssertionError();if(s.countGroups(new int[][]{{1}})!=1)throw new AssertionError();"
   },
   {
     "id": "rc-175",
@@ -280,8 +280,8 @@ export default [
     "slug": "reach-every-locked-room",
     "difficulty": "Medium",
     "tags": "Graph, Reachability",
-    "context": "Room 0 is open; each room lists keys to other numbered rooms. Return whether collecting reachable keys lets you visit every room.",
-    "examples": "[[1],[2],[]] => true; [[1],[],[]] => false because room 2 stays unreachable.",
+    "context": "Begin in room 0. Visiting a room gives permanent access to every room on its key list. Does this process let you enter every room in the building?",
+    "examples": "Input\n[[2,3],[],[1],[2]]\nOutput\ntrue\nThe first room opens 2 and 3. Room 2 supplies the remaining key for 1.",
     "solution": "Treat keys as directed edges. Traverse from room 0 and count distinct visited rooms; access expands only from rooms already reached.",
     "timeComplexity": "O(V + E)",
     "spaceComplexity": "O(V)",
@@ -306,8 +306,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Reach Every Locked Room: trace this case without running code: [[1],[2],[]] ",
-        "back": "[[1],[2],[]] => true; [[1],[],[]] => false because room 2 stays unreachable."
+        "front": "Reach Every Locked Room: what result do you get on this input, and why?\n[[2,3],[],[1],[2]]",
+        "back": "true\n\nThe first room opens 2 and 3. Room 2 supplies the remaining key for 1."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(!s.canVisitAllRooms(List.of(List.of(1),List.of(2),List.of())))throw new AssertionError();if(s.canVisitAllRooms(List.of(List.of(1),List.of(),List.of())))throw new AssertionError();"
@@ -319,14 +319,14 @@ export default [
     "slug": "grid-propagation-time",
     "difficulty": "Medium",
     "tags": "Graph, Multi-source BFS",
-    "context": "Each minute, every active node (2) activates waiting neighbors (1) along shared edges. Empty cells (0) cannot relay signals. Return elapsed minutes or -1 if some node cannot be reached.",
-    "examples": "[[2,1,1]] => 2 minutes; [[1,0,2]] => -1.",
+    "context": "A network occupies a grid. Each minute all active nodes activate waiting neighbors across shared edges. Newly active nodes begin transmitting the next minute. How long until none are waiting?",
+    "examples": "Input\n2111\n1001\n1112\nOutput\n2\nThe two senders cover the perimeter together. Every waiting node is at most two links from a sender.",
     "solution": "Enqueue all initially active cells as distance zero. Each BFS layer is one simultaneous minute. Decrement waiting count exactly when a waiting cell becomes active.",
     "timeComplexity": "O(rows * cols)",
     "spaceComplexity": "O(rows * cols)",
     "pitfall": "Starting a separate BFS per active cell incorrectly serializes simultaneous spread.",
     "followUp": "How would unequal transmission times change BFS into a shortest-path problem?",
-    "code": "import java.util.*;\n\nclass Solution {\n\n    public int orangesRotting(int[][] g) {\n        int m = g.length,\n            n = g[0].length,\n            fresh = 0,\n            t = 0;\n        Queue<Integer> q = new ArrayDeque<>();\n        for (int r = 0; r < m; r++) for (int c = 0; c < n; c++) if (\n            g[r][c] == 2\n        ) q.add(r * n + c);\n        else if (g[r][c] == 1) fresh++;\n        int[] d = { 1, 0, -1, 0, 1 };\n        while (fresh > 0 && !q.isEmpty()) {\n            int size = q.size();\n            while (size-- > 0) {\n                int v = q.remove();\n                for (int k = 0; k < 4; k++) {\n                    int r = v / n + d[k],\n                        c = (v % n) + d[k + 1];\n                    if (r >= 0 && r < m && c >= 0 && c < n && g[r][c] == 1) {\n                        g[r][c] = 2;\n                        fresh--;\n                        q.add(r * n + c);\n                    }\n                }\n            }\n            t++;\n        }\n        return fresh == 0 ? t : -1;\n    }\n}\n",
+    "code": "import java.util.*;\n\nclass Solution {\n\n    public int activationTime(int[][] g) {\n        int m = g.length,\n            n = g[0].length,\n            fresh = 0,\n            t = 0;\n        Queue<Integer> q = new ArrayDeque<>();\n        for (int r = 0; r < m; r++) for (int c = 0; c < n; c++) if (\n            g[r][c] == 2\n        ) q.add(r * n + c);\n        else if (g[r][c] == 1) fresh++;\n        int[] d = { 1, 0, -1, 0, 1 };\n        while (fresh > 0 && !q.isEmpty()) {\n            int size = q.size();\n            while (size-- > 0) {\n                int v = q.remove();\n                for (int k = 0; k < 4; k++) {\n                    int r = v / n + d[k],\n                        c = (v % n) + d[k + 1];\n                    if (r >= 0 && r < m && c >= 0 && c < n && g[r][c] == 1) {\n                        g[r][c] = 2;\n                        fresh--;\n                        q.add(r * n + c);\n                    }\n                }\n            }\n            t++;\n        }\n        return fresh == 0 ? t : -1;\n    }\n}\n",
     "cards": [
       {
         "type": "Key insight",
@@ -345,11 +345,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Grid Propagation Time: trace this case without running code: [[2,1,1]] ",
-        "back": "[[2,1,1]] => 2 minutes; [[1,0,2]] => -1."
+        "front": "Grid Propagation Time: what result do you get on this input, and why?\n2111\n1001\n1112",
+        "back": "2\n\nThe two senders cover the perimeter together. Every waiting node is at most two links from a sender."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.orangesRotting(new int[][]{{2,1,1}})!=2)throw new AssertionError();if(s.orangesRotting(new int[][]{{1,0,2}})!=-1)throw new AssertionError();"
+    "testCode": "Solution s = new Solution();\nif(s.activationTime(new int[][]{{2,1,1}})!=2)throw new AssertionError();if(s.activationTime(new int[][]{{1,0,2}})!=-1)throw new AssertionError();"
   },
   {
     "id": "rc-177",
@@ -358,24 +358,24 @@ export default [
     "slug": "shortest-valid-sequence-mutation",
     "difficulty": "Medium",
     "tags": "Graph, BFS",
-    "context": "Genes have eight characters from A,C,G,T. Change one character per mutation; every resulting gene must be in the bank. Return the minimum mutations from start to end, or -1.",
-    "examples": "AAAAAAAA to AAAAAAAC with bank [AAAAAAAC] => 1; empty bank => -1.",
-    "solution": "BFS over bank strings, generating all one-position substitutions. Remove a gene from the unused bank when enqueuing, so its first visit uses the fewest mutations.",
+    "context": "A display stores eight symbols chosen from A, C, G and T. Change one position per command. Each resulting display must be on the approved list. Find the fewest commands from start to goal.",
+    "examples": "Input\nACGTACGT\nTCGTACGA\nTCGTACGT TCGTACGA\nOutput\n2\nFirst change the leftmost symbol to T. Then change the rightmost symbol to A.",
+    "solution": "Treat each approved display as a vertex. Explore one edit at a time in breadth-first order. Mark each newly discovered display immediately, since every command costs one step and the earliest arrival is optimal.",
     "timeComplexity": "O(B * L² * 4), L=8",
     "spaceComplexity": "O(B * L)",
-    "pitfall": "The starting gene need not be in the bank, but the ending gene must be reachable through bank entries.",
+    "pitfall": "The initial state is available for free. After a change, even the final display needs approval.",
     "followUp": "When would bidirectional BFS reduce the search?",
-    "code": "import java.util.*;\n\nclass Solution {\n\n    public int minMutation(String start, String end, String[] bank) {\n        Set<String> left = new HashSet<>(Arrays.asList(bank));\n        Queue<String> q = new ArrayDeque<>();\n        q.add(start);\n        left.remove(start);\n        int steps = 0;\n        while (!q.isEmpty()) {\n            int z = q.size();\n            while (z-- > 0) {\n                String u = q.remove();\n                if (u.equals(end)) return steps;\n                char[] a = u.toCharArray();\n                for (int i = 0; i < a.length; i++) {\n                    char old = a[i];\n                    for (char c : new char[] { 'A', 'C', 'G', 'T' }) {\n                        a[i] = c;\n                        String v = new String(a);\n                        if (left.remove(v)) q.add(v);\n                    }\n                    a[i] = old;\n                }\n            }\n            steps++;\n        }\n        return -1;\n    }\n}\n",
+    "code": "import java.util.*;\n\nclass Solution {\n\n    public int fewestChanges(String start, String end, String[] approved) {\n        Set<String> left = new HashSet<>(Arrays.asList(approved));\n        Queue<String> q = new ArrayDeque<>();\n        q.add(start);\n        left.remove(start);\n        int steps = 0;\n        while (!q.isEmpty()) {\n            int z = q.size();\n            while (z-- > 0) {\n                String u = q.remove();\n                if (u.equals(end)) return steps;\n                char[] a = u.toCharArray();\n                for (int i = 0; i < a.length; i++) {\n                    char old = a[i];\n                    for (char c : new char[] { 'A', 'C', 'G', 'T' }) {\n                        a[i] = c;\n                        String v = new String(a);\n                        if (left.remove(v)) q.add(v);\n                    }\n                    a[i] = old;\n                }\n            }\n            steps++;\n        }\n        return -1;\n    }\n}\n",
     "cards": [
       {
         "type": "Key insight",
         "front": "Shortest Valid Sequence Mutation: what state or invariant makes the solution work?",
-        "back": "BFS over bank strings, generating all one-position substitutions. Remove a gene from the unused bank when enqueuing, so its first visit uses the fewest mutations."
+        "back": "Treat each approved display as a vertex. Explore one edit at a time in breadth-first order. Mark each newly discovered display immediately, since every command costs one step and the earliest arrival is optimal."
       },
       {
         "type": "Edge case",
         "front": "Shortest Valid Sequence Mutation: what implementation trap should you check before submitting?",
-        "back": "The starting gene need not be in the bank, but the ending gene must be reachable through bank entries."
+        "back": "The initial state is available for free. After a change, even the final display needs approval."
       },
       {
         "type": "Complexity",
@@ -384,11 +384,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Shortest Valid Sequence Mutation: trace this case without running code: AAAAAAAA to AAAAAAAC with bank [AAAAAAAC] ",
-        "back": "AAAAAAAA to AAAAAAAC with bank [AAAAAAAC] => 1; empty bank => -1."
+        "front": "Shortest Valid Sequence Mutation: what result do you get on this input, and why?\nACGTACGT\nTCGTACGA\nTCGTACGT TCGTACGA",
+        "back": "2\n\nFirst change the leftmost symbol to T. Then change the rightmost symbol to A."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.minMutation(\"AAAAAAAA\",\"AAAAAAAC\",new String[]{\"AAAAAAAC\"})!=1)throw new AssertionError();if(s.minMutation(\"AAAAAAAA\",\"AAAAAAAC\",new String[]{})!=-1)throw new AssertionError();"
+    "testCode": "Solution s = new Solution();\nif(s.fewestChanges(\"AAAAAAAA\",\"AAAAAAAC\",new String[]{\"AAAAAAAC\"})!=1)throw new AssertionError();if(s.fewestChanges(\"AAAAAAAA\",\"AAAAAAAC\",new String[]{})!=-1)throw new AssertionError();"
   },
   {
     "id": "rc-178",
@@ -397,14 +397,14 @@ export default [
     "slug": "shortest-one-letter-transformation",
     "difficulty": "Hard",
     "tags": "Graph, BFS",
-    "context": "Transform a lowercase word into a distinct same-length target, changing one character at a time. Every new word must belong to the dictionary. Return the minimum number of words in a valid sequence, or zero.",
-    "examples": "cat to dog, dictionary [cot,dot,dog] => 4 words: cat,cot,dot,dog.",
+    "context": "Build a word chain by changing exactly one letter at a time. Every word after the first must occur in the dictionary. Return the length in words of a shortest chain, or zero if none exists.",
+    "examples": "Input\ncold\nwarm\ncord card ward warm worn\nOutput\n5\nThe chain cold, cord, card, ward, warm changes each of the four differing positions once.",
     "solution": "Explore one-character dictionary neighbors by BFS. Layer depth counts words, starting at one. Remove visited words on enqueue so each dictionary vertex is processed once.",
     "timeComplexity": "O(26 * N * L²), including Java string creation",
     "spaceComplexity": "O(N * L)",
     "pitfall": "Return word count rather than mutation count, and return zero if the target is absent.",
     "followUp": "Design wildcard buckets or bidirectional BFS; compare their memory costs.",
-    "code": "import java.util.*;\n\nclass Solution {\n\n    public int ladderLength(String begin, String end, List<String> words) {\n        Set<String> left = new HashSet<>(words);\n        if (!left.contains(end)) return 0;\n        Queue<String> q = new ArrayDeque<>();\n        q.add(begin);\n        left.remove(begin);\n        int depth = 1;\n        while (!q.isEmpty()) {\n            int z = q.size();\n            while (z-- > 0) {\n                String u = q.remove();\n                if (u.equals(end)) return depth;\n                char[] a = u.toCharArray();\n                for (int i = 0; i < a.length; i++) {\n                    char old = a[i];\n                    for (char c = 'a'; c <= 'z'; c++) {\n                        a[i] = c;\n                        String v = new String(a);\n                        if (left.remove(v)) q.add(v);\n                    }\n                    a[i] = old;\n                }\n            }\n            depth++;\n        }\n        return 0;\n    }\n}\n",
+    "code": "import java.util.*;\n\nclass Solution {\n\n    public int chainLength(String begin, String end, List<String> words) {\n        Set<String> left = new HashSet<>(words);\n        if (!left.contains(end)) return 0;\n        Queue<String> q = new ArrayDeque<>();\n        q.add(begin);\n        left.remove(begin);\n        int depth = 1;\n        while (!q.isEmpty()) {\n            int z = q.size();\n            while (z-- > 0) {\n                String u = q.remove();\n                if (u.equals(end)) return depth;\n                char[] a = u.toCharArray();\n                for (int i = 0; i < a.length; i++) {\n                    char old = a[i];\n                    for (char c = 'a'; c <= 'z'; c++) {\n                        a[i] = c;\n                        String v = new String(a);\n                        if (left.remove(v)) q.add(v);\n                    }\n                    a[i] = old;\n                }\n            }\n            depth++;\n        }\n        return 0;\n    }\n}\n",
     "cards": [
       {
         "type": "Key insight",
@@ -423,11 +423,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Shortest One-Letter Transformation: trace this case without running code: cat to dog, dictionary [cot,dot,dog] ",
-        "back": "cat to dog, dictionary [cot,dot,dog] => 4 words: cat,cot,dot,dog."
+        "front": "Shortest One-Letter Transformation: what result do you get on this input, and why?\ncold\nwarm\ncord card ward warm worn",
+        "back": "5\n\nThe chain cold, cord, card, ward, warm changes each of the four differing positions once."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.ladderLength(\"cat\",\"dog\",List.of(\"cot\",\"dot\",\"dog\"))!=4)throw new AssertionError();if(s.ladderLength(\"cat\",\"dog\",List.of(\"cot\",\"dot\"))!=0)throw new AssertionError();"
+    "testCode": "Solution s = new Solution();\nif(s.chainLength(\"cat\",\"dog\",List.of(\"cot\",\"dot\",\"dog\"))!=4)throw new AssertionError();if(s.chainLength(\"cat\",\"dog\",List.of(\"cot\",\"dot\"))!=0)throw new AssertionError();"
   },
   {
     "id": "rc-179",
@@ -436,24 +436,24 @@ export default [
     "slug": "shortest-route-with-board-portals",
     "difficulty": "Medium",
     "tags": "Graph, BFS, Coordinate mapping",
-    "context": "An n by n board numbers squares in alternating left/right rows from the bottom. Roll 1..6, then apply at most one snake or ladder on the landing square. Return the fewest rolls to n², or -1.",
-    "examples": "A 2x2 board with no jumps => 1 roll from square 1 to 4.",
-    "solution": "BFS uses square numbers as states and dice outcomes as edges. Convert a square to its serpentine coordinates, apply its single forced jump, and mark the resulting square.",
+    "context": "Navigate a numbered square panel from cell 1 to cell n². Each action advances one to six labels. A destination with a redirect immediately sends you to its indicated label once. Minimize actions.",
+    "examples": "Input\n[[-1,-1,-1],[-1,-1,-1],[-1,9,-1]]\nOutput\n1\nAdvance one position to cell 2. Its redirect takes you straight to cell 9.",
+    "solution": "Search the numbered cells in layers. Map each possible advance into its row and column, follow the redirect once if present and enqueue the final cell of the action. Its first appearance determines the shortest distance.",
     "timeComplexity": "O(n²)",
     "spaceComplexity": "O(n²)",
-    "pitfall": "Do not chain several ladders within a single roll; the rules allow only one jump.",
-    "followUp": "How would you return the sequence of rolls and landing squares?",
-    "code": "import java.util.*;\n\nclass Solution {\n\n    public int snakesAndLadders(int[][] b) {\n        int n = b.length,\n            target = n * n;\n        boolean[] seen = new boolean[target + 1];\n        Queue<Integer> q = new ArrayDeque<>();\n        q.add(1);\n        seen[1] = true;\n        int rolls = 0;\n        while (!q.isEmpty()) {\n            int z = q.size();\n            while (z-- > 0) {\n                int u = q.remove();\n                if (u == target) return rolls;\n                for (int v = u + 1; v <= Math.min(u + 6, target); v++) {\n                    int row = (v - 1) / n,\n                        col = (v - 1) % n;\n                    int jump = b[n - 1 - row][row % 2 == 0 ? col : n - 1 - col];\n                    int w = jump == -1 ? v : jump;\n                    if (!seen[w]) {\n                        seen[w] = true;\n                        q.add(w);\n                    }\n                }\n            }\n            rolls++;\n        }\n        return -1;\n    }\n}\n",
+    "pitfall": "A redirect landing on another redirect ends the current action immediately. Do not follow the second one.",
+    "followUp": "How could you report the actual advances on a shortest route?",
+    "code": "import java.util.*;\n\nclass Solution {\n\n    public int panelDistance(int[][] b) {\n        int n = b.length,\n            target = n * n;\n        boolean[] seen = new boolean[target + 1];\n        Queue<Integer> q = new ArrayDeque<>();\n        q.add(1);\n        seen[1] = true;\n        int rolls = 0;\n        while (!q.isEmpty()) {\n            int z = q.size();\n            while (z-- > 0) {\n                int u = q.remove();\n                if (u == target) return rolls;\n                for (int v = u + 1; v <= Math.min(u + 6, target); v++) {\n                    int row = (v - 1) / n,\n                        col = (v - 1) % n;\n                    int jump = b[n - 1 - row][row % 2 == 0 ? col : n - 1 - col];\n                    int w = jump == -1 ? v : jump;\n                    if (!seen[w]) {\n                        seen[w] = true;\n                        q.add(w);\n                    }\n                }\n            }\n            rolls++;\n        }\n        return -1;\n    }\n}\n",
     "cards": [
       {
         "type": "Key insight",
         "front": "Shortest Route with Board Portals: what state or invariant makes the solution work?",
-        "back": "BFS uses square numbers as states and dice outcomes as edges. Convert a square to its serpentine coordinates, apply its single forced jump, and mark the resulting square."
+        "back": "Search the numbered cells in layers. Map each possible advance into its row and column, follow the redirect once if present and enqueue the final cell of the action. Its first appearance determines the shortest distance."
       },
       {
         "type": "Edge case",
         "front": "Shortest Route with Board Portals: what implementation trap should you check before submitting?",
-        "back": "Do not chain several ladders within a single roll; the rules allow only one jump."
+        "back": "A redirect landing on another redirect ends the current action immediately. Do not follow the second one."
       },
       {
         "type": "Complexity",
@@ -462,11 +462,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Shortest Route with Board Portals: trace this case without running code: A 2x2 board with no jumps ",
-        "back": "A 2x2 board with no jumps => 1 roll from square 1 to 4."
+        "front": "Shortest Route with Board Portals: what result do you get on this input, and why?\n[[-1,-1,-1],[-1,-1,-1],[-1,9,-1]]",
+        "back": "1\n\nAdvance one position to cell 2. Its redirect takes you straight to cell 9."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.snakesAndLadders(new int[][]{{-1,-1},{-1,-1}})!=1)throw new AssertionError();if(s.snakesAndLadders(new int[][]{{-1,-1,-1},{-1,-1,-1},{-1,-1,-1}})!=2)throw new AssertionError();"
+    "testCode": "Solution s = new Solution();\nif(s.panelDistance(new int[][]{{-1,-1},{-1,-1}})!=1)throw new AssertionError();if(s.panelDistance(new int[][]{{-1,-1,-1},{-1,-1,-1},{-1,-1,-1}})!=2)throw new AssertionError();"
   },
   {
     "id": "rc-180",
@@ -475,14 +475,14 @@ export default [
     "slug": "dial-combination-search",
     "difficulty": "Medium",
     "tags": "Graph, BFS",
-    "context": "A four-wheel decimal lock starts at 0000. One move rotates one wheel by one step with wraparound. Forbidden combinations cannot be entered. Return minimum moves to the target, or -1.",
-    "examples": "No forbidden states, target 0009 => 1 via wraparound; forbidden 0000 => -1.",
+    "context": "A four-digit display starts at 0000. Each press increments or decrements one digit modulo ten. Find the least number of presses to reach the target while avoiding every forbidden display.",
+    "examples": "Input\n0001\n0002\nOutput\n4\nUse 0010, 0011 and 0012 before 0002. The direct two-press path would pass through 0001.",
     "solution": "BFS explores eight neighboring combinations per state. Use the forbidden set as a combined blocked/visited set; first arrival has minimum moves.",
     "timeComplexity": "O(10⁴) for fixed four-wheel lock",
     "spaceComplexity": "O(10⁴)",
     "pitfall": "Check whether the starting state is forbidden before accepting even target 0000.",
     "followUp": "Generalize the state-space size to w wheels with base b.",
-    "code": "import java.util.*;\n\nclass Solution {\n\n    public int openLock(String[] dead, String target) {\n        Set<String> seen = new HashSet<>(Arrays.asList(dead));\n        if (!seen.add(\"0000\")) return -1;\n        Queue<String> q = new ArrayDeque<>();\n        q.add(\"0000\");\n        int steps = 0;\n        while (!q.isEmpty()) {\n            int z = q.size();\n            while (z-- > 0) {\n                String u = q.remove();\n                if (u.equals(target)) return steps;\n                char[] a = u.toCharArray();\n                for (int i = 0; i < 4; i++) {\n                    char old = a[i];\n                    for (int d : new int[] { -1, 1 }) {\n                        a[i] = (char) ('0' + ((old - '0' + d + 10) % 10));\n                        String v = new String(a);\n                        if (seen.add(v)) q.add(v);\n                    }\n                    a[i] = old;\n                }\n            }\n            steps++;\n        }\n        return -1;\n    }\n}\n",
+    "code": "import java.util.*;\n\nclass Solution {\n\n    public int displayMoves(String[] dead, String target) {\n        Set<String> seen = new HashSet<>(Arrays.asList(dead));\n        if (!seen.add(\"0000\")) return -1;\n        Queue<String> q = new ArrayDeque<>();\n        q.add(\"0000\");\n        int steps = 0;\n        while (!q.isEmpty()) {\n            int z = q.size();\n            while (z-- > 0) {\n                String u = q.remove();\n                if (u.equals(target)) return steps;\n                char[] a = u.toCharArray();\n                for (int i = 0; i < 4; i++) {\n                    char old = a[i];\n                    for (int d : new int[] { -1, 1 }) {\n                        a[i] = (char) ('0' + ((old - '0' + d + 10) % 10));\n                        String v = new String(a);\n                        if (seen.add(v)) q.add(v);\n                    }\n                    a[i] = old;\n                }\n            }\n            steps++;\n        }\n        return -1;\n    }\n}\n",
     "cards": [
       {
         "type": "Key insight",
@@ -501,11 +501,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Dial Combination Search: trace this case without running code: No forbidden states, target 0009 ",
-        "back": "No forbidden states, target 0009 => 1 via wraparound; forbidden 0000 => -1."
+        "front": "Dial Combination Search: what result do you get on this input, and why?\n0001\n0002",
+        "back": "4\n\nUse 0010, 0011 and 0012 before 0002. The direct two-press path would pass through 0001."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.openLock(new String[]{},\"0009\")!=1)throw new AssertionError();if(s.openLock(new String[]{\"0000\"},\"0000\")!=-1)throw new AssertionError();"
+    "testCode": "Solution s = new Solution();\nif(s.displayMoves(new String[]{},\"0009\")!=1)throw new AssertionError();if(s.displayMoves(new String[]{\"0000\"},\"0000\")!=-1)throw new AssertionError();"
   },
   {
     "id": "rc-181",
@@ -514,8 +514,8 @@ export default [
     "slug": "two-color-a-graph",
     "difficulty": "Medium",
     "tags": "Graph, Two-coloring",
-    "context": "An undirected graph is supplied as adjacency lists. Return whether its vertices can be split into two groups so every edge joins different groups. The graph may be disconnected.",
-    "examples": "A path 0--1--2 => true; a triangle => false.",
+    "context": "Assign one of two colors to every vertex of an undirected network. Can you make the endpoints of every edge different, even across disconnected components?",
+    "examples": "Input\n[[1,3],[0,2],[1,3],[0,2],[]]\nOutput\ntrue\nAlternate colors around the four-cycle. The isolated vertex can use either color.",
     "solution": "BFS each uncolored component and assign opposite colors across edges. An equal-color edge is an odd-cycle contradiction; without contradictions the colors form the partition.",
     "timeComplexity": "O(V + E)",
     "spaceComplexity": "O(V)",
@@ -540,8 +540,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Two-Color a Graph: trace this case without running code: A path 0--1--2 ",
-        "back": "A path 0--1--2 => true; a triangle => false."
+        "front": "Two-Color a Graph: what result do you get on this input, and why?\n[[1,3],[0,2],[1,3],[0,2],[]]",
+        "back": "true\n\nAlternate colors around the four-cycle. The isolated vertex can use either color."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(!s.isBipartite(new int[][]{{1},{0,2},{1}}))throw new AssertionError();if(s.isBipartite(new int[][]{{1,2},{0,2},{0,1}}))throw new AssertionError();"
@@ -553,8 +553,8 @@ export default [
     "slug": "split-incompatible-pairs",
     "difficulty": "Medium",
     "tags": "Graph, Two-coloring",
-    "context": "People are labeled 1..n; each dislike pair must be placed in different groups. Return whether two groups suffice.",
-    "examples": "n=3, dislikes [[1,2],[2,3]] => true; add [1,3] => false.",
+    "context": "Split IDs 1 through n into two groups so that no listed conflict pair shares a group. Decide whether all conflicts can be honored.",
+    "examples": "Input\n5\n[[1,4],[2,4],[2,5],[3,5]]\nOutput\ntrue\nPlacing 1, 2 and 3 together opposite 4 and 5 separates every listed pair.",
     "solution": "Construct an undirected dislike graph and two-color each component. Every processed edge enforces opposite colors, and a conflict proves no valid partition exists.",
     "timeComplexity": "O(n + dislikes.length)",
     "spaceComplexity": "O(n + dislikes.length)",
@@ -579,8 +579,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Split Incompatible Pairs: trace this case without running code: n=3, dislikes [[1,2],[2,3]] ",
-        "back": "n=3, dislikes [[1,2],[2,3]] => true; add [1,3] => false."
+        "front": "Split Incompatible Pairs: what result do you get on this input, and why?\n5\n[[1,4],[2,4],[2,5],[3,5]]",
+        "back": "true\n\nPlacing 1, 2 and 3 together opposite 4 and 5 separates every listed pair."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(!s.possibleBipartition(3,new int[][]{{1,2},{2,3}}))throw new AssertionError();if(s.possibleBipartition(3,new int[][]{{1,2},{2,3},{1,3}}))throw new AssertionError();"
@@ -592,8 +592,8 @@ export default [
     "slug": "find-the-extra-tree-edge",
     "difficulty": "Medium",
     "tags": "Graph, Union-find",
-    "context": "An undirected tree on labels 1..n has one additional edge. Return the edge whose removal restores a tree; when several removals work, return the one appearing last in input order.",
-    "examples": "[[1,2],[2,3],[1,3]] => [1,3], whose endpoints are already connected.",
+    "context": "One extra link was added to a tree on labels 1 through n. Find the latest listed link you can remove to recover a tree. Retain its input orientation.",
+    "examples": "Input\n[[1,4],[2,4],[2,3],[1,3],[3,5]]\nOutput\n1 3\nThe path through 4 and 2 already joins 1 to 3. The final link to 5 must remain.",
     "solution": "Union endpoints in input order. A failed union identifies the edge closing the unique cycle; because its other cycle edges appeared earlier, it is the last removable cycle edge.",
     "timeComplexity": "O(n α(n))",
     "spaceComplexity": "O(n)",
@@ -618,8 +618,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Find the Extra Tree Edge: trace this case without running code: [[1,2],[2,3],[1,3]] ",
-        "back": "[[1,2],[2,3],[1,3]] => [1,3], whose endpoints are already connected."
+        "front": "Find the Extra Tree Edge: what result do you get on this input, and why?\n[[1,4],[2,4],[2,3],[1,3],[3,5]]",
+        "back": "1 3\n\nThe path through 4 and 2 already joins 1 to 3. The final link to 5 must remain."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(!Arrays.equals(s.findRedundantConnection(new int[][]{{1,2},{2,3},{1,3}}),new int[]{1,3}))throw new AssertionError();if(!Arrays.equals(s.findRedundantConnection(new int[][]{{1,2},{1,3},{2,3}}),new int[]{2,3}))throw new AssertionError();"
@@ -631,8 +631,8 @@ export default [
     "slug": "minimum-cable-reassignments",
     "difficulty": "Medium",
     "tags": "Graph, Union-find",
-    "context": "There are n computers and undirected cables. One operation moves a redundant cable to connect a different pair. Return the minimum moves needed for full connectivity, or -1.",
-    "examples": "n=4 with triangle edges among 0,1,2 => 1 move to connect computer 3; one cable => -1.",
+    "context": "A network technician can detach a cable and reconnect it between any two computers. Find the least number of cable moves needed for full connectivity. No extra cables are available.",
+    "examples": "Input\n6\n[[0,2],[2,4],[0,4],[1,3],[3,5]]\nOutput\n1\nThe triangle among 0, 2 and 4 has a spare cable that can join the two groups.",
     "solution": "At least n-1 cables are necessary. If enough cables exist, count components with union-find; exactly components-1 spare cables can join them, because the remaining cables exceed a spanning forest by that amount.",
     "timeComplexity": "O(n + E α(n))",
     "spaceComplexity": "O(n)",
@@ -657,8 +657,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Minimum Cable Reassignments: trace this case without running code: n=4 with triangle edges among 0,1,2 ",
-        "back": "n=4 with triangle edges among 0,1,2 => 1 move to connect computer 3; one cable => -1."
+        "front": "Minimum Cable Reassignments: what result do you get on this input, and why?\n6\n[[0,2],[2,4],[0,4],[1,3],[3,5]]",
+        "back": "1\n\nThe triangle among 0, 2 and 4 has a spare cable that can join the two groups."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.makeConnected(4,new int[][]{{0,1},{1,2},{2,0}})!=1)throw new AssertionError();if(s.makeConnected(4,new int[][]{{0,1}})!=-1)throw new AssertionError();"
@@ -670,8 +670,8 @@ export default [
     "slug": "unify-records-by-shared-email",
     "difficulty": "Medium",
     "tags": "Graph, Union-find",
-    "context": "Each account contains a name followed by emails. Accounts sharing any email belong to the same person. Merge connected accounts, sorting unique emails; equal names alone do not imply identity.",
-    "examples": "[Ana,a@x,b@x] and [Ana,b@x,c@x] => [Ana,a@x,b@x,c@x].",
+    "context": "Combine directory entries linked by a shared email, including indirect matches. Keep one name followed by the sorted set of addresses. Two identical names alone are insufficient evidence.",
+    "examples": "Input\n[[\"Ira\",\"z@a\",\"m@b\"],[\"Ira\",\"b@c\",\"z@a\"],[\"Ira\",\"b@c\",\"d@a\"]]\nOutput\n[[\"Ira\",\"b@c\",\"d@a\",\"m@b\",\"z@a\"]]\nThe middle entry shares z@a with the first and b@c with the last, joining all three.",
     "solution": "Assign every email an owning account index and union accounts whenever an email repeats. Group emails by final representative, sort each group, and prepend the representative name.",
     "timeComplexity": "O(M α(A) + M log M), M=email occurrences, A=accounts",
     "spaceComplexity": "O(M + A)",
@@ -696,8 +696,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Unify Records by Shared Email: trace this case without running code: [Ana,a@x,b@x] and [Ana,b@x,c@x] ",
-        "back": "[Ana,a@x,b@x] and [Ana,b@x,c@x] => [Ana,a@x,b@x,c@x]."
+        "front": "Unify Records by Shared Email: what result do you get on this input, and why?\n[[\"Ira\",\"z@a\",\"m@b\"],[\"Ira\",\"b@c\",\"z@a\"],[\"Ira\",\"b@c\",\"d@a\"]]",
+        "back": "[[\"Ira\",\"b@c\",\"d@a\",\"m@b\",\"z@a\"]]\n\nThe middle entry shares z@a with the first and b@c with the last, joining all three."
       }
     ],
     "testCode": "Solution s = new Solution();\nvar a=s.accountsMerge(List.of(List.of(\"Ana\",\"a@x\",\"b@x\"),List.of(\"Ana\",\"b@x\",\"c@x\")));if(a.size()!=1||!a.get(0).equals(List.of(\"Ana\",\"a@x\",\"b@x\",\"c@x\")))throw new AssertionError();if(s.accountsMerge(List.of(List.of(\"Ana\",\"a@x\"),List.of(\"Ana\",\"b@x\"))).size()!=2)throw new AssertionError();"
@@ -709,8 +709,8 @@ export default [
     "slug": "signal-arrival-times",
     "difficulty": "Medium",
     "tags": "Graph, Dijkstra",
-    "context": "Directed edges [u,v,w] give nonnegative travel times on nodes 1..n. A signal begins at k. Return the time when all nodes receive it, or -1 if any node is unreachable.",
-    "examples": "1->2 costs 3, 2->3 costs 4 => delay 7 from node 1.",
+    "context": "A message starts at k and travels through directed links with the listed delays. A receiver forwards immediately on every outgoing link. When will all nodes numbered 1 through n have a copy?",
+    "examples": "Input\n[[3,1,6],[3,2,2],[2,1,1],[1,4,5]]\n4 3\nOutput\n8\nRouting through 2 reaches 1 at time 3. The last receiver, 4, gets the message at time 8.",
     "solution": "Dijkstra finalizes the smallest known arrival time because edge costs are nonnegative. Relax outgoing edges and skip stale queue entries; the maximum shortest distance is the total delay.",
     "timeComplexity": "O((V + E) log(V + E))",
     "spaceComplexity": "O(V + E)",
@@ -735,8 +735,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Signal Arrival Times: trace this case without running code: 1->2 costs 3, 2->3 costs 4 ",
-        "back": "1->2 costs 3, 2->3 costs 4 => delay 7 from node 1."
+        "front": "Signal Arrival Times: what result do you get on this input, and why?\n[[3,1,6],[3,2,2],[2,1,1],[1,4,5]]\n4 3",
+        "back": "8\n\nRouting through 2 reaches 1 at time 3. The last receiver, 4, gets the message at time 8."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.networkDelayTime(new int[][]{{1,2,3},{2,3,4}},3,1)!=7)throw new AssertionError();if(s.networkDelayTime(new int[][]{{1,2,3}},3,1)!=-1)throw new AssertionError();"
@@ -748,8 +748,8 @@ export default [
     "slug": "lowest-fare-with-a-stop-limit",
     "difficulty": "Medium",
     "tags": "Graph, Bellman-Ford, Dynamic programming",
-    "context": "Directed flights have positive prices. Return the cheapest cost from source to destination using at most k intermediate stops, or -1. A route may use at most k+1 edges.",
-    "examples": "0->1=3, 1->2=3, 0->2=9: k=0 => 9; k=1 => 6.",
+    "context": "Choose a route through directed flights with at most k intermediate cities. Return the lowest combined price between the requested endpoints or −1 if the stop limit rules out all routes.",
+    "examples": "Input\n4\n[[0,1,26],[1,2,9],[2,3,18],[0,2,44],[0,3,85]]\n0 3 1\nOutput\n62\nGoing through 2 costs 44 + 18. The cheaper route through both 1 and 2 exceeds the stop limit.",
     "solution": "Run k+1 bounded Bellman-Ford rounds. Read only the previous distance array and write a clone, so round i represents routes using at most i edges.",
     "timeComplexity": "O((k + 1)(V + E))",
     "spaceComplexity": "O(V)",
@@ -774,8 +774,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Lowest Fare with a Stop Limit: trace this case without running code: 0->1=3, 1->2=3, 0->2=9: k=0 ",
-        "back": "0->1=3, 1->2=3, 0->2=9: k=0 => 9; k=1 => 6."
+        "front": "Lowest Fare with a Stop Limit: what result do you get on this input, and why?\n4\n[[0,1,26],[1,2,9],[2,3,18],[0,2,44],[0,3,85]]\n0 3 1",
+        "back": "62\n\nGoing through 2 costs 44 + 18. The cheaper route through both 1 and 2 exceeds the stop limit."
       }
     ],
     "testCode": "Solution s = new Solution();\nint[][] f={{0,1,3},{1,2,3},{0,2,9}};if(s.findCheapestPrice(3,f,0,2,0)!=9)throw new AssertionError();if(s.findCheapestPrice(3,f,0,2,1)!=6)throw new AssertionError();"
@@ -787,8 +787,8 @@ export default [
     "slug": "connect-points-by-manhattan-cost",
     "difficulty": "Medium",
     "tags": "Graph, Minimum spanning tree, Prim",
-    "context": "Connect all 2D points with minimum total Manhattan edge cost so every point can reach every other. Return the total cost of a minimum spanning tree.",
-    "examples": "[(0,0),(2,0),(2,3)] => 5 by edges of lengths 2 and 3.",
+    "context": "Join all survey points into one network. A connection costs the Manhattan distance between its endpoints. Minimize the sum paid for the chosen connections.",
+    "examples": "Input\n[[-2,1],[2,1],[2,4],[6,4]]\nOutput\n11\nLink consecutive listed points at costs 4, 3 and 4. No cheaper edge crosses either outer gap.",
     "solution": "Dense Prim keeps each unchosen point’s cheapest edge to the chosen set. Repeatedly add the minimum such point; the cut property guarantees a safe spanning-tree edge.",
     "timeComplexity": "O(n²)",
     "spaceComplexity": "O(n)",
@@ -813,8 +813,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Connect Points by Manhattan Cost: trace this case without running code: [(0,0),(2,0),(2,3)] ",
-        "back": "[(0,0),(2,0),(2,3)] => 5 by edges of lengths 2 and 3."
+        "front": "Connect Points by Manhattan Cost: what result do you get on this input, and why?\n[[-2,1],[2,1],[2,4],[6,4]]",
+        "back": "11\n\nLink consecutive listed points at costs 4, 3 and 4. No cheaper edge crosses either outer gap."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.minCostConnectPoints(new int[][]{{0,0},{2,0},{2,3}})!=5)throw new AssertionError();if(s.minCostConnectPoints(new int[][]{{4,7}})!=0)throw new AssertionError();"
@@ -826,8 +826,8 @@ export default [
     "slug": "minimum-bottleneck-grid-route",
     "difficulty": "Medium",
     "tags": "Graph, Dijkstra, Minimax",
-    "context": "Travel from the top-left to bottom-right of a height grid using four-direction steps. A path’s effort is its largest adjacent height difference. Return the minimum possible effort.",
-    "examples": "[[1,4],[2,3]] => effort 1 via down then right.",
+    "context": "Walk from the upper left corner of an elevation grid to the lower right using shared edges. Rate a route by its largest single change in height. Find the lowest possible rating.",
+    "examples": "Input\n[[3,10,8],[5,6,9]]\nOutput\n3\nFollowing 3, 5, 6, 9 costs at most 3 per step. A limit of 2 leaves the last column unreachable.",
     "solution": "Use Dijkstra with path extension max(current effort, edge difference). This cost never decreases when extending a path, so extracting the smallest effort safely finalizes a cell.",
     "timeComplexity": "O(rows * cols * log(rows * cols))",
     "spaceComplexity": "O(rows * cols)",
@@ -852,8 +852,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Minimum Bottleneck Grid Route: trace this case without running code: [[1,4],[2,3]] ",
-        "back": "[[1,4],[2,3]] => effort 1 via down then right."
+        "front": "Minimum Bottleneck Grid Route: what result do you get on this input, and why?\n[[3,10,8],[5,6,9]]",
+        "back": "3\n\nFollowing 3, 5, 6, 9 costs at most 3 per step. A limit of 2 leaves the last column unreachable."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.minimumEffortPath(new int[][]{{1,4},{2,3}})!=1)throw new AssertionError();if(s.minimumEffortPath(new int[][]{{8}})!=0)throw new AssertionError();"
@@ -865,8 +865,8 @@ export default [
     "slug": "enumerate-directed-routes",
     "difficulty": "Medium",
     "tags": "Graph, DAG, Backtracking",
-    "context": "Given adjacency lists for a directed acyclic graph labeled 0..n-1, return every path from 0 to n-1. Output order is arbitrary.",
-    "examples": "[[1,2],[3],[3],[]] => [0,1,3] and [0,2,3].",
+    "context": "Enumerate every route from node 0 to the last node of a directed acyclic graph. Treat two different sequences of visited nodes as different routes.",
+    "examples": "Input\n[[1,3],[2],[3],[]]\nOutput\n[[0,1,2,3],[0,3]]\nOne route takes the direct edge to 3. The other passes through both intermediate nodes.",
     "solution": "Backtrack with the current path. Append a neighbor, explore its suffixes, and remove it. The DAG assumption prevents cycles; copy a path only at the target.",
     "timeComplexity": "O(total emitted path length + explored prefixes), O(n * 2^n) upper bound",
     "spaceComplexity": "O(n) working recursion, plus output",
@@ -891,8 +891,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Enumerate Directed Routes: trace this case without running code: [[1,2],[3],[3],[]] ",
-        "back": "[[1,2],[3],[3],[]] => [0,1,3] and [0,2,3]."
+        "front": "Enumerate Directed Routes: what result do you get on this input, and why?\n[[1,3],[2],[3],[]]",
+        "back": "[[0,1,2,3],[0,3]]\n\nOne route takes the direct edge to 3. The other passes through both intermediate nodes."
       }
     ],
     "testCode": "Solution s = new Solution();\nvar a=s.allPathsSourceTarget(new int[][]{{1,2},{3},{3},{}});if(a.size()!=2||!a.contains(List.of(0,2,3)))throw new AssertionError();if(!s.allPathsSourceTarget(new int[][]{{1},{}}).equals(List.of(List.of(0,1))))throw new AssertionError();"
@@ -904,8 +904,8 @@ export default [
     "slug": "shortest-eight-way-grid-route",
     "difficulty": "Medium",
     "tags": "Graph, BFS, Grid",
-    "context": "In a square binary grid, zero is open and one is blocked. Move in eight directions from top-left to bottom-right. Return the fewest cells on a clear path, or -1. This solution marks the grid.",
-    "examples": "[[0,1],[1,0]] => 2 using a diagonal; blocked start => -1.",
+    "context": "In a square grid, 0 permits travel and 1 blocks it. From the top left, find a route visiting the fewest cells to the bottom right. Steps may cross an edge or a corner.",
+    "examples": "Input\n000\n110\n000\nOutput\n4\nThe route right, diagonally down-right, down visits four cells. The central obstacle prevents a shorter route.",
     "solution": "BFS over open cells counts layers from one. The first destination visit is shortest because every allowed move costs one.",
     "timeComplexity": "O(n²)",
     "spaceComplexity": "O(n²)",
@@ -930,8 +930,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Shortest Eight-Way Grid Route: trace this case without running code: [[0,1],[1,0]] ",
-        "back": "[[0,1],[1,0]] => 2 using a diagonal; blocked start => -1."
+        "front": "Shortest Eight-Way Grid Route: what result do you get on this input, and why?\n000\n110\n000",
+        "back": "4\n\nThe route right, diagonally down-right, down visits four cells. The central obstacle prevents a shorter route."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.shortestPathBinaryMatrix(new int[][]{{0,1},{1,0}})!=2)throw new AssertionError();if(s.shortestPathBinaryMatrix(new int[][]{{1}})!=-1)throw new AssertionError();"
@@ -943,8 +943,8 @@ export default [
     "slug": "nearest-maze-boundary",
     "difficulty": "Medium",
     "tags": "Graph, BFS, Grid",
-    "context": "A maze uses dots for open cells and plus signs for walls. From an open entrance, find the fewest four-direction steps to another boundary open cell. The entrance itself is not an exit.",
-    "examples": "One row \"...\", entrance at middle => 1; a single open cell => -1.",
+    "context": "From the marked start in a maze, reach any other boundary cell using the fewest horizontal or vertical moves. Walk only on dots. Plus signs are walls and the start cannot be an exit.",
+    "examples": "Input\n+++.+\n+...+\n+++++\n1 1\nOutput\n3\nMove right twice along the middle corridor and then up to the only open edge.",
     "solution": "BFS from the entrance and test boundary status after at least one step. Mark cells on enqueue; the first eligible boundary cell is the closest exit.",
     "timeComplexity": "O(rows * cols)",
     "spaceComplexity": "O(rows * cols)",
@@ -969,8 +969,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Nearest Maze Boundary: trace this case without running code: One row \"...\", entrance at middle ",
-        "back": "One row \"...\", entrance at middle => 1; a single open cell => -1."
+        "front": "Nearest Maze Boundary: what result do you get on this input, and why?\n+++.+\n+...+\n+++++\n1 1",
+        "back": "3\n\nMove right twice along the middle corridor and then up to the only open edge."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.nearestExit(new char[][]{{'.','.','.'}},new int[]{0,1})!=1)throw new AssertionError();if(s.nearestExit(new char[][]{{'.'}},new int[]{0,0})!=-1)throw new AssertionError();"
@@ -982,19 +982,19 @@ export default [
     "slug": "drainage-to-opposite-borders",
     "difficulty": "Medium",
     "tags": "Graph, Reverse reachability",
-    "context": "Water moves from a cell to an equal-or-lower four-direction neighbor. Top/left borders meet the Pacific; bottom/right meet the Atlantic. Return all cells that can drain to both.",
-    "examples": "[[1,2],[4,3]] => [0,1], [1,0], [1,1] reach both oceans.",
-    "solution": "Reverse the flow: flood inland from each ocean through equal-or-higher heights. Intersect the two reachable sets. Reverse paths correspond exactly to valid downhill drainage paths.",
+    "context": "A drainage tray has two collectors. One covers the top and left edges, the other the bottom and right. Find cells from which each collector can be reached by moving to equal or lower edge neighbors.",
+    "examples": "Input\n[[9,5],[6,2]]\nOutput\n[[0,0],[0,1],[1,0]]\nThe two side corners already touch both collectors. The high corner drains toward either, while 2 cannot climb out.",
+    "solution": "Work backward from one collector, visiting neighbors at least as high as the current cell. Repeat from the other collector. A marked cell has a downhill or level path to the corresponding edge, so report the intersection of the two sets.",
     "timeComplexity": "O(rows * cols)",
     "spaceComplexity": "O(rows * cols)",
     "pitfall": "In the reversed traversal, compare neighbor >= current; using <= explores the wrong direction.",
-    "followUp": "How would you support a third coastline or reservoir?",
-    "code": "import java.util.*;\n\nclass Solution {\n\n    public List<List<Integer>> pacificAtlantic(int[][] h) {\n        int m = h.length,\n            n = h[0].length;\n        boolean[][] p = new boolean[m][n],\n            a = new boolean[m][n];\n        Queue<Integer> pq = new ArrayDeque<>(),\n            aq = new ArrayDeque<>();\n        for (int r = 0; r < m; r++) for (int c = 0; c < n; c++) {\n            if (r == 0 || c == 0) {\n                p[r][c] = true;\n                pq.add(r * n + c);\n            }\n            if (r == m - 1 || c == n - 1) {\n                a[r][c] = true;\n                aq.add(r * n + c);\n            }\n        }\n        flood(h, p, pq);\n        flood(h, a, aq);\n        List<List<Integer>> ans = new ArrayList<>();\n        for (int r = 0; r < m; r++) for (int c = 0; c < n; c++) if (\n            p[r][c] && a[r][c]\n        ) ans.add(List.of(r, c));\n        return ans;\n    }\n\n    private void flood(int[][] h, boolean[][] seen, Queue<Integer> q) {\n        int m = h.length,\n            n = h[0].length;\n        int[] d = { 1, 0, -1, 0, 1 };\n        while (!q.isEmpty()) {\n            int u = q.remove(),\n                r = u / n,\n                c = u % n;\n            for (int k = 0; k < 4; k++) {\n                int x = r + d[k],\n                    y = c + d[k + 1];\n                if (\n                    x >= 0 &&\n                    x < m &&\n                    y >= 0 &&\n                    y < n &&\n                    !seen[x][y] &&\n                    h[x][y] >= h[r][c]\n                ) {\n                    seen[x][y] = true;\n                    q.add(x * n + y);\n                }\n            }\n        }\n    }\n}\n",
+    "followUp": "How would you handle three collectors placed at arbitrary edges?",
+    "code": "import java.util.*;\n\nclass Solution {\n\n    public List<List<Integer>> sharedDrainage(int[][] h) {\n        int m = h.length,\n            n = h[0].length;\n        boolean[][] p = new boolean[m][n],\n            a = new boolean[m][n];\n        Queue<Integer> pq = new ArrayDeque<>(),\n            aq = new ArrayDeque<>();\n        for (int r = 0; r < m; r++) for (int c = 0; c < n; c++) {\n            if (r == 0 || c == 0) {\n                p[r][c] = true;\n                pq.add(r * n + c);\n            }\n            if (r == m - 1 || c == n - 1) {\n                a[r][c] = true;\n                aq.add(r * n + c);\n            }\n        }\n        flood(h, p, pq);\n        flood(h, a, aq);\n        List<List<Integer>> ans = new ArrayList<>();\n        for (int r = 0; r < m; r++) for (int c = 0; c < n; c++) if (\n            p[r][c] && a[r][c]\n        ) ans.add(List.of(r, c));\n        return ans;\n    }\n\n    private void flood(int[][] h, boolean[][] seen, Queue<Integer> q) {\n        int m = h.length,\n            n = h[0].length;\n        int[] d = { 1, 0, -1, 0, 1 };\n        while (!q.isEmpty()) {\n            int u = q.remove(),\n                r = u / n,\n                c = u % n;\n            for (int k = 0; k < 4; k++) {\n                int x = r + d[k],\n                    y = c + d[k + 1];\n                if (\n                    x >= 0 &&\n                    x < m &&\n                    y >= 0 &&\n                    y < n &&\n                    !seen[x][y] &&\n                    h[x][y] >= h[r][c]\n                ) {\n                    seen[x][y] = true;\n                    q.add(x * n + y);\n                }\n            }\n        }\n    }\n}\n",
     "cards": [
       {
         "type": "Key insight",
         "front": "Drainage to Opposite Borders: what state or invariant makes the solution work?",
-        "back": "Reverse the flow: flood inland from each ocean through equal-or-higher heights. Intersect the two reachable sets. Reverse paths correspond exactly to valid downhill drainage paths."
+        "back": "Work backward from one collector, visiting neighbors at least as high as the current cell. Repeat from the other collector. A marked cell has a downhill or level path to the corresponding edge, so report the intersection of the two sets."
       },
       {
         "type": "Edge case",
@@ -1008,11 +1008,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Drainage to Opposite Borders: trace this case without running code: [[1,2],[4,3]] ",
-        "back": "[[1,2],[4,3]] => [0,1], [1,0], [1,1] reach both oceans."
+        "front": "Drainage to Opposite Borders: what result do you get on this input, and why?\n[[9,5],[6,2]]",
+        "back": "[[0,0],[0,1],[1,0]]\n\nThe two side corners already touch both collectors. The high corner drains toward either, while 2 cannot climb out."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.pacificAtlantic(new int[][]{{1,2},{4,3}}).size()!=3)throw new AssertionError();if(!s.pacificAtlantic(new int[][]{{9}}).equals(List.of(List.of(0,0))))throw new AssertionError();"
+    "testCode": "Solution s = new Solution();\nif(s.sharedDrainage(new int[][]{{1,2},{4,3}}).size()!=3)throw new AssertionError();if(!s.sharedDrainage(new int[][]{{9}}).equals(List.of(List.of(0,0))))throw new AssertionError();"
   },
   {
     "id": "rc-194",
@@ -1021,8 +1021,8 @@ export default [
     "slug": "largest-connected-land-region",
     "difficulty": "Medium",
     "tags": "Graph, Flood fill",
-    "context": "A nonempty rectangular zero/one grid represents water/land. Return the largest four-direction land-component size, or zero if no land exists. The grid may be modified.",
-    "examples": "[[1,1,0],[0,1,0],[1,0,1]] => 3.",
+    "context": "Measure the largest connected patch of land on a survey grid. Ones mark land and zeros mark water. Count cells connected by a sequence of horizontal or vertical land steps, returning zero for no land.",
+    "examples": "Input\n1011\n1010\n0011\nOutput\n5\nThe right patch contains two cells at the top, one in the middle and two at the bottom.",
     "solution": "Flood each unseen land component, counting removed land cells. Track the maximum component count. Mark on enqueue to count each cell once.",
     "timeComplexity": "O(rows * cols)",
     "spaceComplexity": "O(rows * cols)",
@@ -1047,8 +1047,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Largest Connected Land Region: trace this case without running code: [[1,1,0],[0,1,0],[1,0,1]] ",
-        "back": "[[1,1,0],[0,1,0],[1,0,1]] => 3."
+        "front": "Largest Connected Land Region: what result do you get on this input, and why?\n1011\n1010\n0011",
+        "back": "5\n\nThe right patch contains two cells at the top, one in the middle and two at the bottom."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.maxAreaOfIsland(new int[][]{{1,1,0},{0,1,0},{1,0,1}})!=3)throw new AssertionError();if(s.maxAreaOfIsland(new int[][]{{0}})!=0)throw new AssertionError();"
@@ -1060,8 +1060,8 @@ export default [
     "slug": "coastline-length",
     "difficulty": "Easy",
     "tags": "Grid, Counting",
-    "context": "A rectangular binary grid has one four-direction island without internal lakes. Return its perimeter, counting land edges adjacent to water or outside the grid.",
-    "examples": "[[1,1]] => 6: eight initial sides minus two sides at the shared edge.",
+    "context": "A single lake-free landmass occupies the ones of a binary map. Measure its boundary by counting land edges beside water or outside the map.",
+    "examples": "Input\n0110\n1110\n0100\nOutput\n12\nSix cells supply 24 edges before joining. Six shared sides remove two edges each.",
     "solution": "Add four for each land cell, then subtract two for each land neighbor above or to the left. Each shared edge is seen once and removes two exposed sides.",
     "timeComplexity": "O(rows * cols)",
     "spaceComplexity": "O(1)",
@@ -1086,8 +1086,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Coastline Length: trace this case without running code: [[1,1]] ",
-        "back": "[[1,1]] => 6: eight initial sides minus two sides at the shared edge."
+        "front": "Coastline Length: what result do you get on this input, and why?\n0110\n1110\n0100",
+        "back": "12\n\nSix cells supply 24 edges before joining. Six shared sides remove two edges each."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.islandPerimeter(new int[][]{{1,1}})!=6)throw new AssertionError();if(s.islandPerimeter(new int[][]{{1}})!=4)throw new AssertionError();"
@@ -1099,8 +1099,8 @@ export default [
     "slug": "keypad-word-generator",
     "difficulty": "Medium",
     "tags": "Backtracking, Cartesian product",
-    "context": "Given digits 2..9, return every letter string produced by choosing one keypad letter per digit. Empty input returns an empty list.",
-    "examples": "digits=\"27\" => 12 results, from ap through cs; empty digits => [].",
+    "context": "A keypad emits one letter per digit, using digits 2 through 9. List every possible text in digit order. Return an empty list for an empty dial sequence.",
+    "examples": "Input\n58\nOutput\njt ju jv kt ku kv lt lu lv\nChoose j, k or l for the first position and t, u or v for the second. The choices multiply to nine.",
     "solution": "At position i choose each letter mapped to digit i, recurse, then remove it. A full-length path contains exactly one choice for every position.",
     "timeComplexity": "O(L * 4^L)",
     "spaceComplexity": "O(L) working space plus output",
@@ -1125,8 +1125,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Keypad Word Generator: trace this case without running code: digits=\"27\" ",
-        "back": "digits=\"27\" => 12 results, from ap through cs; empty digits => []."
+        "front": "Keypad Word Generator: what result do you get on this input, and why?\n58",
+        "back": "jt ju jv kt ku kv lt lu lv\n\nChoose j, k or l for the first position and t, u or v for the second. The choices multiply to nine."
       }
     ],
     "testCode": "Solution s = new Solution();\nvar a=s.letterCombinations(\"27\");if(a.size()!=12||!a.contains(\"cs\"))throw new AssertionError();if(!s.letterCombinations(\"\").isEmpty())throw new AssertionError();"
@@ -1138,8 +1138,8 @@ export default [
     "slug": "reusable-values-for-a-target",
     "difficulty": "Medium",
     "tags": "Backtracking, Unbounded choices",
-    "context": "Distinct positive candidates may be reused any number of times. Return unique combinations summing to a positive target; combination order does not matter.",
-    "examples": "candidates=[2,5], target=7 => [[2,5]]; target=3 => [].",
+    "context": "A machine dispenses any number of units of each listed size. Enumerate all size combinations that total the exact target. Ignore the order of dispensing.",
+    "examples": "Input\n4 6 9\n18\nOutput\n[[4,4,4,6],[6,6,6],[9,9]]\nUsing a 9 requires another 9 because every other size is even. Without nines there are two options.",
     "solution": "Sort candidates and recurse with a minimum allowed index. Choosing i recurses at i again to allow reuse. Nondecreasing choices give one canonical ordering per combination.",
     "timeComplexity": "O(n^(T/min + 1)) coarse upper bound, plus output",
     "spaceComplexity": "O(T/min) recursion plus output",
@@ -1164,8 +1164,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Reusable Values for a Target: trace this case without running code: candidates=[2,5], target=7 ",
-        "back": "candidates=[2,5], target=7 => [[2,5]]; target=3 => []."
+        "front": "Reusable Values for a Target: what result do you get on this input, and why?\n4 6 9\n18",
+        "back": "[[4,4,4,6],[6,6,6],[9,9]]\n\nUsing a 9 requires another 9 because every other size is even. Without nines there are two options."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(!s.combinationSum(new int[]{2,5},7).equals(List.of(List.of(2,5))))throw new AssertionError();if(!s.combinationSum(new int[]{2,5},3).isEmpty())throw new AssertionError();"
@@ -1177,8 +1177,8 @@ export default [
     "slug": "single-use-values-for-a-target",
     "difficulty": "Medium",
     "tags": "Backtracking, Duplicate handling",
-    "context": "Candidates may repeat, but each array position can be used at most once. Return unique value combinations summing to the positive target.",
-    "examples": "[1,1,2], target=2 => [[1,1],[2]], each once.",
+    "context": "From a batch of positive weights, select entries totaling the requested weight. Each entry is available once. Report each sorted set of chosen values with multiplicity only once.",
+    "examples": "Input\n3 4 3 7 1\n7\nOutput\n[[1,3,3],[3,4],[7]]\nEither copy of 3 can join 4 but both give the same combination. The two threes can also join 1.",
     "solution": "Sort, advance to i+1 after choosing an element, and skip equal values only among siblings at the same recursion depth. This removes duplicate combinations while allowing repeated values from distinct positions.",
     "timeComplexity": "O(n * 2^n)",
     "spaceComplexity": "O(n) working space plus output",
@@ -1203,8 +1203,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Single-Use Values for a Target: trace this case without running code: [1,1,2], target=2 ",
-        "back": "[1,1,2], target=2 => [[1,1],[2]], each once."
+        "front": "Single-Use Values for a Target: what result do you get on this input, and why?\n3 4 3 7 1\n7",
+        "back": "[[1,3,3],[3,4],[7]]\n\nEither copy of 3 can join 4 but both give the same combination. The two threes can also join 1."
       }
     ],
     "testCode": "Solution s = new Solution();\nvar a=s.combinationSum2(new int[]{1,1,2},2);if(a.size()!=2||!a.contains(List.of(1,1))||!a.contains(List.of(2)))throw new AssertionError();if(!s.combinationSum2(new int[]{3},2).isEmpty())throw new AssertionError();"
@@ -1216,8 +1216,8 @@ export default [
     "slug": "enumerate-distinct-value-orders",
     "difficulty": "Medium",
     "tags": "Backtracking, Permutations",
-    "context": "Return every ordering of an array of distinct integers. Each input element must appear exactly once in each result.",
-    "examples": "[4,7] => [[4,7],[7,4]]; [4] => [[4]].",
+    "context": "A dispatcher must schedule each distinct job ID once. Generate the full collection of possible schedules, preserving the order inside each schedule.",
+    "examples": "Input\n-4 7\nOutput\n[[-4,7],[7,-4]]\nEach job can run first. That choice determines the remaining slot.",
     "solution": "Track used indices and choose any unused element for the next slot. Backtrack the chosen index and copy the completed path; each root-to-leaf path is one permutation.",
     "timeComplexity": "O(n * n!)",
     "spaceComplexity": "O(n) working space plus output",
@@ -1242,8 +1242,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Enumerate Distinct-Value Orders: trace this case without running code: [4,7] ",
-        "back": "[4,7] => [[4,7],[7,4]]; [4] => [[4]]."
+        "front": "Enumerate Distinct-Value Orders: what result do you get on this input, and why?\n-4 7",
+        "back": "[[-4,7],[7,-4]]\n\nEach job can run first. That choice determines the remaining slot."
       }
     ],
     "testCode": "Solution s = new Solution();\nvar a=s.permute(new int[]{4,7});if(a.size()!=2||!a.contains(List.of(7,4)))throw new AssertionError();if(!s.permute(new int[]{4}).equals(List.of(List.of(4))))throw new AssertionError();"
@@ -1255,8 +1255,8 @@ export default [
     "slug": "enumerate-orders-with-ties",
     "difficulty": "Medium",
     "tags": "Backtracking, Duplicate handling",
-    "context": "Return distinct permutations of an integer array that may contain duplicate values. Every position is used exactly once.",
-    "examples": "[1,1,2] => three distinct orderings; [2,2] => one.",
+    "context": "List the possible sequences formed by rearranging a batch containing repeated labels. Exchanging two copies of the same label must not produce a duplicate sequence.",
+    "examples": "Input\n4 9 9\nOutput\n[[4,9,9],[9,4,9],[9,9,4]]\nThere are three choices for the position of 4. Both remaining slots must hold 9.",
     "solution": "Sort and track used positions. Skip a duplicate value when its previous equal position is unused, enforcing a canonical order among indistinguishable copies at each depth.",
     "timeComplexity": "O(n * n!) upper bound",
     "spaceComplexity": "O(n) working space plus output",
@@ -1281,8 +1281,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Enumerate Orders with Ties: trace this case without running code: [1,1,2] ",
-        "back": "[1,1,2] => three distinct orderings; [2,2] => one."
+        "front": "Enumerate Orders with Ties: what result do you get on this input, and why?\n4 9 9",
+        "back": "[[4,9,9],[9,4,9],[9,9,4]]\n\nThere are three choices for the position of 4. Both remaining slots must hold 9."
       }
     ],
     "testCode": "Solution s = new Solution();\nvar a=s.permuteUnique(new int[]{1,1,2});if(a.size()!=3||new HashSet<>(a).size()!=3)throw new AssertionError();if(!s.permuteUnique(new int[]{2,2}).equals(List.of(List.of(2,2))))throw new AssertionError();"
@@ -1294,8 +1294,8 @@ export default [
     "slug": "choose-a-fixed-size-group",
     "difficulty": "Medium",
     "tags": "Backtracking, Combinations",
-    "context": "Return all subsets of size k chosen from integers 1..n. Order within a combination and output order are not significant.",
-    "examples": "n=4,k=2 => six pairs; n=3,k=3 => [[1,2,3]].",
+    "context": "Choose k different representatives from IDs 1 through n. List every possible group once, using increasing order within each group.",
+    "examples": "Input\n4 3\nOutput\n[[1,2,3],[1,2,4],[1,3,4],[2,3,4]]\nEvery three-person group is determined by the single person omitted.",
     "solution": "Build strictly increasing choices. If need positions remain, the next value cannot exceed n-need+1; pruning this bound avoids branches with too few remaining values.",
     "timeComplexity": "O(k * C(n,k))",
     "spaceComplexity": "O(k) working space plus output",
@@ -1320,8 +1320,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Choose a Fixed-Size Group: trace this case without running code: n=4,k=2 ",
-        "back": "n=4,k=2 => six pairs; n=3,k=3 => [[1,2,3]]."
+        "front": "Choose a Fixed-Size Group: what result do you get on this input, and why?\n4 3",
+        "back": "[[1,2,3],[1,2,4],[1,3,4],[2,3,4]]\n\nEvery three-person group is determined by the single person omitted."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.combine(4,2).size()!=6)throw new AssertionError();if(!s.combine(3,3).equals(List.of(List.of(1,2,3))))throw new AssertionError();"
@@ -1333,8 +1333,8 @@ export default [
     "slug": "enumerate-a-power-set",
     "difficulty": "Medium",
     "tags": "Backtracking, Power set",
-    "context": "Return all subsets of an array of distinct integers, including the empty subset and the whole array.",
-    "examples": "[2,5] => [],[2],[5],[2,5], four subsets.",
+    "context": "Each distinct feature ID can be enabled or disabled independently. List the enabled IDs for every possible configuration, including the configuration with all features disabled.",
+    "examples": "Input\n-2 7\nOutput\n[[],[-2],[-2,7],[7]]\nEach of the two features has two states. This gives four configurations.",
     "solution": "Record the current path at every recursion node. Append only later indices so each subset is represented in input order exactly once.",
     "timeComplexity": "O(n * 2^n)",
     "spaceComplexity": "O(n) working space plus output",
@@ -1359,8 +1359,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Enumerate a Power Set: trace this case without running code: [2,5] ",
-        "back": "[2,5] => [],[2],[5],[2,5], four subsets."
+        "front": "Enumerate a Power Set: what result do you get on this input, and why?\n-2 7",
+        "back": "[[],[-2],[-2,7],[7]]\n\nEach of the two features has two states. This gives four configurations."
       }
     ],
     "testCode": "Solution s = new Solution();\nvar a=s.subsets(new int[]{2,5});if(a.size()!=4||!a.contains(List.of())||!a.contains(List.of(2,5)))throw new AssertionError();if(s.subsets(new int[]{7}).size()!=2)throw new AssertionError();"
@@ -1372,8 +1372,8 @@ export default [
     "slug": "power-set-with-repeated-inputs",
     "difficulty": "Medium",
     "tags": "Backtracking, Duplicate handling",
-    "context": "Return unique subsets of an integer array that may contain duplicate values. The empty subset is included.",
-    "examples": "[2,2] => [],[2],[2,2]; duplicate singleton results are omitted.",
+    "context": "A stockroom has multiple copies of some item types. List each possible selection once, distinguishing how many copies of a type are taken but ignoring their identities.",
+    "examples": "Input\n3 3 6\nOutput\n[[],[3],[3,3],[3,3,6],[3,6],[6]]\nTake zero, one or two threes. Each choice works with or without the six.",
     "solution": "Sort the array. Record each path and skip equal values only when they would begin sibling branches at the same depth. Deeper equal values remain allowed.",
     "timeComplexity": "O(n * 2^n) upper bound",
     "spaceComplexity": "O(n) working space plus output",
@@ -1398,8 +1398,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Power Set with Repeated Inputs: trace this case without running code: [2,2] ",
-        "back": "[2,2] => [],[2],[2,2]; duplicate singleton results are omitted."
+        "front": "Power Set with Repeated Inputs: what result do you get on this input, and why?\n3 3 6",
+        "back": "[[],[3],[3,3],[3,3,6],[3,6],[6]]\n\nTake zero, one or two threes. Each choice works with or without the six."
       }
     ],
     "testCode": "Solution s = new Solution();\nvar a=s.subsetsWithDup(new int[]{2,2});if(a.size()!=3||!a.contains(List.of(2,2)))throw new AssertionError();if(s.subsetsWithDup(new int[]{1,2,2}).size()!=6)throw new AssertionError();"
@@ -1411,8 +1411,8 @@ export default [
     "slug": "trace-a-word-on-a-grid",
     "difficulty": "Medium",
     "tags": "Backtracking, Grid",
-    "context": "Given a letter grid and a nonempty word, return whether a four-direction path spells the word without reusing any cell. The grid must be restored after the search.",
-    "examples": "board=[AB], word=AB => true; word=ABA => false because A cannot be reused.",
+    "context": "Read the requested word by starting anywhere on a letter grid and moving one cell horizontally or vertically per letter. A route cannot reuse a cell. Does a route exist?",
+    "examples": "Input\nLAM\nOEP\nLOG\nLAMP\nOutput\ntrue\nRead L, A and M along the top and move down one cell to P.",
     "solution": "Try each matching start. During DFS temporarily mark the current cell, search the next letter in four directions, and restore the cell on every return. The marked path enforces no reuse.",
     "timeComplexity": "O(rows * cols * 4^L) upper bound",
     "spaceComplexity": "O(L) recursion",
@@ -1437,8 +1437,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Trace a Word on a Grid: trace this case without running code: board=[AB], word=AB ",
-        "back": "board=[AB], word=AB => true; word=ABA => false because A cannot be reused."
+        "front": "Trace a Word on a Grid: what result do you get on this input, and why?\nLAM\nOEP\nLOG\nLAMP",
+        "back": "true\n\nRead L, A and M along the top and move down one cell to P."
       }
     ],
     "testCode": "Solution s = new Solution();\nchar[][] a={{'A','B'}};if(!s.exist(a,\"AB\")||a[0][0]!='A')throw new AssertionError();if(s.exist(a,\"ABA\"))throw new AssertionError();"
@@ -1450,8 +1450,8 @@ export default [
     "slug": "split-into-mirror-strings",
     "difficulty": "Medium",
     "tags": "Backtracking, Dynamic programming",
-    "context": "Split a nonempty string into contiguous pieces so every piece reads the same forward and backward. Return all valid partitions.",
-    "examples": "\"aba\" => [a,b,a] and [aba].",
+    "context": "Cut a word into consecutive pieces so every piece reads the same in either direction. Enumerate every valid placement of cuts, including no cuts when possible.",
+    "examples": "Input\neve\nOutput\n[[\"e\",\"v\",\"e\"],[\"eve\"]]\nThe whole word is symmetric and so are all single letters. Neither two-letter piece is symmetric.",
     "solution": "Precompute palindrome intervals using equal endpoints and the inner interval. Backtrack over every palindromic prefix of the remaining suffix; copied paths partition the entire string.",
     "timeComplexity": "O(n² + n * 2^n)",
     "spaceComplexity": "O(n²) working space plus output",
@@ -1476,8 +1476,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Split into Mirror Strings: trace this case without running code: \"aba\" ",
-        "back": "\"aba\" => [a,b,a] and [aba]."
+        "front": "Split into Mirror Strings: what result do you get on this input, and why?\neve",
+        "back": "[[\"e\",\"v\",\"e\"],[\"eve\"]]\n\nThe whole word is symmetric and so are all single letters. Neither two-letter piece is symmetric."
       }
     ],
     "testCode": "Solution s = new Solution();\nvar a=s.partition(\"aba\");if(a.size()!=2||!a.contains(List.of(\"aba\")))throw new AssertionError();if(!s.partition(\"ab\").equals(List.of(List.of(\"a\",\"b\"))))throw new AssertionError();"
@@ -1489,8 +1489,8 @@ export default [
     "slug": "place-nonattacking-queens",
     "difficulty": "Hard",
     "tags": "Backtracking, Constraint search",
-    "context": "Place n queens on an n by n board so none share a row, column, or diagonal. Return every board using Q for queens and dots for empty cells.",
-    "examples": "n=1 => [[Q]]; n=2 => no boards.",
+    "context": "Place n queens on an n by n board without sharing any row, column or diagonal. Return every layout, using Q for queens and dots for empty squares.",
+    "examples": "Input\n4\nOutput\n[[\".Q..\",\"...Q\",\"Q...\",\"..Q.\"],[\"..Q.\",\"Q...\",\"...Q\",\".Q..\"]]\nReading columns from one, the placements 2, 4, 1, 3 and 3, 1, 4, 2 avoid all diagonal clashes.",
     "solution": "Place one queen per row. Track occupied columns and the diagonals r+c and r-c+n-1. Each placement preserves nonattacking constraints; undo all marks on backtracking.",
     "timeComplexity": "O(n * n! + S * n²), S=number of solutions",
     "spaceComplexity": "O(n²) working board plus output",
@@ -1515,8 +1515,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Place Nonattacking Queens: trace this case without running code: n=1 ",
-        "back": "n=1 => [[Q]]; n=2 => no boards."
+        "front": "Place Nonattacking Queens: what result do you get on this input, and why?\n4",
+        "back": "[[\".Q..\",\"...Q\",\"Q...\",\"..Q.\"],[\"..Q.\",\"Q...\",\"...Q\",\".Q..\"]]\n\nReading columns from one, the placements 2, 4, 1, 3 and 3, 1, 4, 2 avoid all diagonal clashes."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(!s.solveNQueens(1).equals(List.of(List.of(\"Q\"))))throw new AssertionError();if(!s.solveNQueens(2).isEmpty()||s.solveNQueens(4).size()!=2)throw new AssertionError();"
@@ -1528,8 +1528,8 @@ export default [
     "slug": "count-nonattacking-queen-layouts",
     "difficulty": "Hard",
     "tags": "Backtracking, Bitmask",
-    "context": "Count nonattacking arrangements of n queens on an n by n board; unlike N-Queens, board strings are not required. The problem bounds n at 9.",
-    "examples": "n=1 => 1 arrangement; n=4 => 2.",
+    "context": "Count ways to put n queens on a square board of side n so every row and column contains one queen and every diagonal contains at most one.",
+    "examples": "Input\n5\nOutput\n10\nEach of the five first-row columns admits two complete placements.",
     "solution": "Track occupied columns and diagonal attacks for the current row in bit masks. Available bits are the board mask minus attacks. Isolate one low bit, recurse with shifted diagonal masks, and sum complete placements.",
     "timeComplexity": "O(n!) upper bound",
     "spaceComplexity": "O(n) recursion",
@@ -1554,8 +1554,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Count Nonattacking Queen Layouts: trace this case without running code: n=1 ",
-        "back": "n=1 => 1 arrangement; n=4 => 2."
+        "front": "Count Nonattacking Queen Layouts: what result do you get on this input, and why?\n5",
+        "back": "10\n\nEach of the five first-row columns admits two complete placements."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.totalNQueens(1)!=1)throw new AssertionError();if(s.totalNQueens(4)!=2||s.totalNQueens(2)!=0)throw new AssertionError();"
@@ -1567,8 +1567,8 @@ export default [
     "slug": "fixed-size-digit-totals",
     "difficulty": "Medium",
     "tags": "Backtracking, Combinations",
-    "context": "Choose exactly k distinct digits from 1..9 whose sum equals n. Return all combinations, using each digit at most once.",
-    "examples": "k=3,n=6 => [[1,2,3]]; k=2,n=2 => [].",
+    "context": "Build a panel of exactly k distinct digits drawn from 1 through 9 whose total is n. List each panel once in increasing digit order.",
+    "examples": "Input\n3 10\nOutput\n[[1,2,7],[1,3,6],[1,4,5],[2,3,5]]\nThree panels include 1. Without 1 the only feasible smallest pair is 2 and 3.",
     "solution": "Build increasing digits while tracking remaining count and sum. Emit only when both reach zero. Positivity allows stopping when the candidate exceeds the remaining sum.",
     "timeComplexity": "O(k * C(9,k)) output-scale bound",
     "spaceComplexity": "O(k) working space plus output",
@@ -1593,8 +1593,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Fixed-Size Digit Totals: trace this case without running code: k=3,n=6 ",
-        "back": "k=3,n=6 => [[1,2,3]]; k=2,n=2 => []."
+        "front": "Fixed-Size Digit Totals: what result do you get on this input, and why?\n3 10",
+        "back": "[[1,2,7],[1,3,6],[1,4,5],[2,3,5]]\n\nThree panels include 1. Without 1 the only feasible smallest pair is 2 and 3."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(!s.combinationSum3(3,6).equals(List.of(List.of(1,2,3))))throw new AssertionError();if(!s.combinationSum3(2,2).isEmpty())throw new AssertionError();"
@@ -1606,8 +1606,8 @@ export default [
     "slug": "count-one-and-two-step-routes",
     "difficulty": "Easy",
     "tags": "Dynamic programming, Fibonacci",
-    "context": "A staircase has n positive steps. Each move climbs one or two steps. Return the number of different ordered move sequences reaching the top.",
-    "examples": "n=4 => 5: 1111,112,121,211,22.",
+    "context": "A cursor starts at zero and moves forward one or two positions per command. Count command sequences that end exactly at position n.",
+    "examples": "Input\n6\nOutput\n13\nThe last command comes from position 5 or 4. Their eight and five routes combine to thirteen.",
     "solution": "The last move comes from step n-1 or n-2, disjoint cases, so ways[n]=ways[n-1]+ways[n-2]. Keep only those two predecessor counts.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -1632,8 +1632,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Count One- and Two-Step Routes: trace this case without running code: n=4 ",
-        "back": "n=4 => 5: 1111,112,121,211,22."
+        "front": "Count One- and Two-Step Routes: what result do you get on this input, and why?\n6",
+        "back": "13\n\nThe last command comes from position 5 or 4. Their eight and five routes combine to thirteen."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.climbStairs(4)!=5)throw new AssertionError();if(s.climbStairs(1)!=1)throw new AssertionError();"
@@ -1645,14 +1645,14 @@ export default [
     "slug": "maximum-nonadjacent-total",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Take or skip",
-    "context": "Each time slot offers a nonnegative payout. Select slots to maximize total payout. Consecutive slots cannot both be selected.",
-    "examples": "[4,1,5] => 9 by choosing the first and last slots; [0] => 0.",
+    "context": "A broadcast schedule lists a payment for each slot. Accepting a slot prevents using either immediate neighbor. Find the largest payment available from the line.",
+    "examples": "Input\n8 3 4 12 5 6\nOutput\n26\nTaking 8, 12 and 6 avoids every conflict. The 12 alone beats the adjacent 4 and 5 together.",
     "solution": "At each slot choose between skipping it (best through previous slot) and taking it (value plus best through two slots back). The two stored states summarize all legal prefixes.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
     "pitfall": "Update both states from old values; overwriting the two-back state too early can combine adjacent slots.",
     "followUp": "How would you reconstruct the chosen slot indices?",
-    "code": "import java.util.*;\n\nclass Solution {\n\n    public int rob(int[] nums) {\n        int prev2 = 0,\n            prev1 = 0;\n        for (int x : nums) {\n            int cur = Math.max(prev1, prev2 + x);\n            prev2 = prev1;\n            prev1 = cur;\n        }\n        return prev1;\n    }\n}\n",
+    "code": "import java.util.*;\n\nclass Solution {\n\n    public int bestSchedule(int[] nums) {\n        int prev2 = 0,\n            prev1 = 0;\n        for (int x : nums) {\n            int cur = Math.max(prev1, prev2 + x);\n            prev2 = prev1;\n            prev1 = cur;\n        }\n        return prev1;\n    }\n}\n",
     "cards": [
       {
         "type": "Key insight",
@@ -1671,11 +1671,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Maximum Nonadjacent Total: trace this case without running code: [4,1,5] ",
-        "back": "[4,1,5] => 9 by choosing the first and last slots; [0] => 0."
+        "front": "Maximum Nonadjacent Total: what result do you get on this input, and why?\n8 3 4 12 5 6",
+        "back": "26\n\nTaking 8, 12 and 6 avoids every conflict. The 12 alone beats the adjacent 4 and 5 together."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.rob(new int[]{4,1,5})!=9)throw new AssertionError();if(s.rob(new int[]{0})!=0)throw new AssertionError();"
+    "testCode": "Solution s = new Solution();\nif(s.bestSchedule(new int[]{4,1,5})!=9)throw new AssertionError();if(s.bestSchedule(new int[]{0})!=0)throw new AssertionError();"
   },
   {
     "id": "rc-211",
@@ -1684,14 +1684,14 @@ export default [
     "slug": "maximum-nonadjacent-circular-total",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Circular constraint",
-    "context": "Each time slot offers a nonnegative payout. Select slots to maximize total payout. Consecutive slots cannot both be selected. The schedule repeats in a circle. If there are at least two slots, the final slot also conflicts with the first.",
-    "examples": "[4,1,5] => 5 because 4 and 5 are adjacent around the circle; [6] => 6.",
+    "context": "Choose paid slots in a repeating timetable where the last and first slots are adjacent. No two chosen slots may be neighbors. Maximize total payment.",
+    "examples": "Input\n9 3 5 7 10\nOutput\n16\nChoosing 9 with 7 earns 16. The apparently better pair of 9 and 10 conflicts at the wrap.",
     "solution": "Every valid selection excludes either the first slot or the last. Solve the two linear ranges and take their maximum; handle the single-slot overlap separately.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
     "pitfall": "A one-element input must return that value; both exclusion ranges would otherwise be empty.",
     "followUp": "How would the state change if slots within distance two also conflicted?",
-    "code": "import java.util.*;\n\nclass Solution {\n\n    public int rob(int[] a) {\n        if (a.length == 1) return a[0];\n        return Math.max(line(a, 0, a.length - 2), line(a, 1, a.length - 1));\n    }\n\n    private int line(int[] a, int lo, int hi) {\n        int p = 0,\n            q = 0;\n        for (int i = lo; i <= hi; i++) {\n            int cur = Math.max(q, p + a[i]);\n            p = q;\n            q = cur;\n        }\n        return q;\n    }\n}\n",
+    "code": "import java.util.*;\n\nclass Solution {\n\n    public int bestCircularSchedule(int[] a) {\n        if (a.length == 1) return a[0];\n        return Math.max(line(a, 0, a.length - 2), line(a, 1, a.length - 1));\n    }\n\n    private int line(int[] a, int lo, int hi) {\n        int p = 0,\n            q = 0;\n        for (int i = lo; i <= hi; i++) {\n            int cur = Math.max(q, p + a[i]);\n            p = q;\n            q = cur;\n        }\n        return q;\n    }\n}\n",
     "cards": [
       {
         "type": "Key insight",
@@ -1710,11 +1710,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Maximum Nonadjacent Circular Total: trace this case without running code: [4,1,5] ",
-        "back": "[4,1,5] => 5 because 4 and 5 are adjacent around the circle; [6] => 6."
+        "front": "Maximum Nonadjacent Circular Total: what result do you get on this input, and why?\n9 3 5 7 10",
+        "back": "16\n\nChoosing 9 with 7 earns 16. The apparently better pair of 9 and 10 conflicts at the wrap."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.rob(new int[]{4,1,5})!=5)throw new AssertionError();if(s.rob(new int[]{6})!=6)throw new AssertionError();"
+    "testCode": "Solution s = new Solution();\nif(s.bestCircularSchedule(new int[]{4,1,5})!=5)throw new AssertionError();if(s.bestCircularSchedule(new int[]{6})!=6)throw new AssertionError();"
   },
   {
     "id": "rc-212",
@@ -1723,8 +1723,8 @@ export default [
     "slug": "fewest-coins-for-a-total",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Unbounded knapsack",
-    "context": "Positive coin denominations have unlimited supply. Return the minimum number making an exact nonnegative amount, or -1 when impossible.",
-    "examples": "coins=[3,4], amount=6 => 2; amount=5 => -1.",
+    "context": "A cash drawer has unlimited coins of the listed positive denominations. Find the fewest coins that pay the exact amount. Return −1 if it cannot be paid.",
+    "examples": "Input\n3 7 9\n17\nOutput\n3\nTwo sevens and a three make 17. No pair of listed denominations sums to 17.",
     "solution": "Let dp[x] be the minimum coins for amount x, with dp[0]=0. For every coin c<=x, extend an optimal solution to x-c. Increasing amounts ensure all predecessors are ready.",
     "timeComplexity": "O(amount * number of coins)",
     "spaceComplexity": "O(amount)",
@@ -1749,8 +1749,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Fewest Coins for a Total: trace this case without running code: coins=[3,4], amount=6 ",
-        "back": "coins=[3,4], amount=6 => 2; amount=5 => -1."
+        "front": "Fewest Coins for a Total: what result do you get on this input, and why?\n3 7 9\n17",
+        "back": "3\n\nTwo sevens and a three make 17. No pair of listed denominations sums to 17."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.coinChange(new int[]{3,4},6)!=2)throw new AssertionError();if(s.coinChange(new int[]{3,4},5)!=-1||s.coinChange(new int[]{3},0)!=0)throw new AssertionError();"
@@ -1762,8 +1762,8 @@ export default [
     "slug": "count-coin-combinations",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Unbounded knapsack",
-    "context": "Distinct positive coin denominations can be reused. Count unordered combinations summing to amount; amount zero has one empty combination. The final count fits a signed 32-bit integer.",
-    "examples": "coins=[1,3], amount=4 => 2: four ones, or one plus three.",
+    "context": "Count distinct ways to pay an exact amount from an unlimited supply of each coin type. Two payments are the same if they use the same quantity of every denomination.",
+    "examples": "Input\n12\n3 4 6\nOutput\n4\nThe options are four threes, three fours, two sixes, or one six with two threes.",
     "solution": "Initialize ways[0]=1. Process each denomination outside and amounts increasingly inside; ways[x] adds combinations ending with that denomination while preserving a canonical denomination order.",
     "timeComplexity": "O(amount * number of coins)",
     "spaceComplexity": "O(amount)",
@@ -1788,8 +1788,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Count Coin Combinations: trace this case without running code: coins=[1,3], amount=4 ",
-        "back": "coins=[1,3], amount=4 => 2: four ones, or one plus three."
+        "front": "Count Coin Combinations: what result do you get on this input, and why?\n12\n3 4 6",
+        "back": "4\n\nThe options are four threes, three fours, two sixes, or one six with two threes."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.change(4,new int[]{1,3})!=2)throw new AssertionError();if(s.change(0,new int[]{2})!=1||s.change(3,new int[]{2})!=0)throw new AssertionError();"
@@ -1801,8 +1801,8 @@ export default [
     "slug": "longest-strictly-rising-sequence",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Subsequences",
-    "context": "Return the length of a strictly increasing subsequence of an integer array. Chosen elements preserve input order but need not be contiguous.",
-    "examples": "[3,1,2,2,4] => 3 using [1,2,4]; equal values cannot extend it.",
+    "context": "Select readings in their original order, allowing gaps. Each selection must exceed the previous one. Find the largest number of readings you can select.",
+    "examples": "Input\n8 2 6 3 7 4 11\nOutput\n4\nThe readings 2, 3, 4 and 11 form a rising sequence. Neither 6 nor 7 fits between 3 and 4.",
     "solution": "Let dp[i] be the longest valid subsequence ending exactly at i. Start at one and extend every earlier j with nums[j]<nums[i]. Taking the maximum covers all possible final indices.",
     "timeComplexity": "O(n²)",
     "spaceComplexity": "O(n)",
@@ -1827,8 +1827,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Longest Strictly Rising Sequence: trace this case without running code: [3,1,2,2,4] ",
-        "back": "[3,1,2,2,4] => 3 using [1,2,4]; equal values cannot extend it."
+        "front": "Longest Strictly Rising Sequence: what result do you get on this input, and why?\n8 2 6 3 7 4 11",
+        "back": "4\n\nThe readings 2, 3, 4 and 11 form a rising sequence. Neither 6 nor 7 fits between 3 and 4."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.lengthOfLIS(new int[]{3,1,2,2,4})!=3)throw new AssertionError();if(s.lengthOfLIS(new int[]{5,5,5})!=1)throw new AssertionError();"
@@ -1840,8 +1840,8 @@ export default [
     "slug": "longest-shared-subsequence",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Two strings",
-    "context": "Given two strings, return the length of their longest common subsequence. Characters may be skipped, but relative order must be preserved.",
-    "examples": "\"axby\" and \"aby\" => 3 from \"aby\"; \"ab\" and \"cd\" => 0.",
+    "context": "Two words may lose letters without reordering the survivors. Find the maximum length of an identical result obtainable from both.",
+    "examples": "Input\nplanet\nplate\nOutput\n4\nBoth can keep plat. Keeping e as well would reverse its order relative to t in one word.",
     "solution": "dp[i][j] compares prefixes. Equal final characters extend dp[i-1][j-1]; otherwise discard one final character and take max(dp[i-1][j],dp[i][j-1]).",
     "timeComplexity": "O(mn)",
     "spaceComplexity": "O(mn)",
@@ -1866,8 +1866,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Longest Shared Subsequence: trace this case without running code: \"axby\" and \"aby\" ",
-        "back": "\"axby\" and \"aby\" => 3 from \"aby\"; \"ab\" and \"cd\" => 0."
+        "front": "Longest Shared Subsequence: what result do you get on this input, and why?\nplanet\nplate",
+        "back": "4\n\nBoth can keep plat. Keeping e as well would reverse its order relative to t in one word."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.longestCommonSubsequence(\"axby\",\"aby\")!=3)throw new AssertionError();if(s.longestCommonSubsequence(\"ab\",\"cd\")!=0)throw new AssertionError();"
@@ -1879,8 +1879,8 @@ export default [
     "slug": "minimum-text-edits",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Two strings",
-    "context": "Return the minimum number of single-character insertions, deletions, and replacements needed to transform one string into another. Each operation costs one; empty strings are allowed.",
-    "examples": "\"cat\" to \"cut\" => 1 replacement; \"\" to \"abc\" => 3 insertions.",
+    "context": "Turn one word into another at minimum cost. One operation inserts one letter, removes one letter or replaces one letter. Each operation costs one.",
+    "examples": "Input\nbake\nbrakes\nOutput\n2\nInsert r after b and append s. The length difference rules out using fewer steps.",
     "solution": "dp[i][j] is the cost between prefixes. Matching characters reuse the diagonal; otherwise add one to the minimum of delete, insert, or replace predecessor. Empty-prefix borders equal prefix length.",
     "timeComplexity": "O(mn)",
     "spaceComplexity": "O(mn)",
@@ -1905,8 +1905,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Minimum Text Edits: trace this case without running code: \"cat\" to \"cut\" ",
-        "back": "\"cat\" to \"cut\" => 1 replacement; \"\" to \"abc\" => 3 insertions."
+        "front": "Minimum Text Edits: what result do you get on this input, and why?\nbake\nbrakes",
+        "back": "2\n\nInsert r after b and append s. The length difference rules out using fewer steps."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.minDistance(\"cat\",\"cut\")!=1)throw new AssertionError();if(s.minDistance(\"\",\"abc\")!=3)throw new AssertionError();"
@@ -1918,8 +1918,8 @@ export default [
     "slug": "segment-text-with-a-dictionary",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Prefix feasibility",
-    "context": "Given a string and a dictionary of nonempty words, return whether the string can be segmented into dictionary words. Words may be reused.",
-    "examples": "\"redblue\" with [red,blue] => true; \"redblu\" => false.",
+    "context": "A message lost all word separators. Can it be fully reconstructed as successive entries from a dictionary? Each entry may be used repeatedly.",
+    "examples": "Input\nfoglampfog\nlamp fog ago\nOutput\ntrue\nUse fog twice with lamp between the occurrences.",
     "solution": "dp[i] means the first i characters can be segmented. For each endpoint, test a dictionary suffix after a feasible prefix. dp[0]=true seeds the first word.",
     "timeComplexity": "O(n² * L) upper bound with substring hashing, L=max word length",
     "spaceComplexity": "O(n + dictionary characters)",
@@ -1944,8 +1944,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Segment Text with a Dictionary: trace this case without running code: \"redblue\" with [red,blue] ",
-        "back": "\"redblue\" with [red,blue] => true; \"redblu\" => false."
+        "front": "Segment Text with a Dictionary: what result do you get on this input, and why?\nfoglampfog\nlamp fog ago",
+        "back": "true\n\nUse fog twice with lamp between the occurrences."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(!s.wordBreak(\"redblue\",List.of(\"red\",\"blue\")))throw new AssertionError();if(s.wordBreak(\"redblu\",List.of(\"red\",\"blue\")))throw new AssertionError();"
@@ -1957,8 +1957,8 @@ export default [
     "slug": "split-into-equal-totals",
     "difficulty": "Medium",
     "tags": "Dynamic programming, 0/1 knapsack",
-    "context": "Given positive integers, return whether they can be divided into two subsets with equal sums. Every input element belongs to exactly one subset.",
-    "examples": "[2,3,5] => true via [2,3] and [5]; [1,2,4] => false.",
+    "context": "Divide an entire set of parcels into two groups with equal total weight. Each parcel must go to exactly one group. Return whether such a split exists.",
+    "examples": "Input\n8 3 7 4 6\nOutput\ntrue\nThe 8 and 6 weigh 14 together. The other three also weigh 14.",
     "solution": "An odd total is impossible. Otherwise ask whether a subset reaches total/2. For each item, update reachable sums downward so that item contributes at most once.",
     "timeComplexity": "O(n * total)",
     "spaceComplexity": "O(total)",
@@ -1983,8 +1983,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Split into Equal Totals: trace this case without running code: [2,3,5] ",
-        "back": "[2,3,5] => true via [2,3] and [5]; [1,2,4] => false."
+        "front": "Split into Equal Totals: what result do you get on this input, and why?\n8 3 7 4 6",
+        "back": "true\n\nThe 8 and 6 weigh 14 together. The other three also weigh 14."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(!s.canPartition(new int[]{2,3,5}))throw new AssertionError();if(s.canPartition(new int[]{1,2,4})||s.canPartition(new int[]{1,2,5}))throw new AssertionError();"
@@ -1996,8 +1996,8 @@ export default [
     "slug": "assign-signs-to-reach-a-target",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Subset counting",
-    "context": "Assign either plus or minus to every nonnegative integer, including zeros. Count assignments whose signed sum equals target. Equal values at different positions are distinct choices.",
-    "examples": "[0,1], target=1 => 2 because either sign on zero works; [1,2], target=0 => 0.",
+    "context": "Assign a plus or minus to every reading and add the signed readings. Count assignments reaching the target, distinguishing the two signs even on zero.",
+    "examples": "Input\n2 3 5 0\n0\nOutput\n4\nEither 5 cancels 2 + 3 or the signs all reverse. The independent sign on zero doubles those two possibilities.",
     "solution": "If positive-signed elements sum to P and all numbers sum to S, then 2P=S+target. Reject impossible range/parity and count 0/1 subsets summing to P. Descending updates use each position once; zeros correctly double counts.",
     "timeComplexity": "O(n * (S + target)) within feasible range",
     "spaceComplexity": "O(S + target)",
@@ -2022,8 +2022,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Assign Signs to Reach a Target: trace this case without running code: [0,1], target=1 ",
-        "back": "[0,1], target=1 => 2 because either sign on zero works; [1,2], target=0 => 0."
+        "front": "Assign Signs to Reach a Target: what result do you get on this input, and why?\n2 3 5 0\n0",
+        "back": "4\n\nEither 5 cancels 2 + 3 or the signs all reverse. The independent sign on zero doubles those two possibilities."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.findTargetSumWays(new int[]{0,1},1)!=2)throw new AssertionError();if(s.findTargetSumWays(new int[]{1,2},0)!=0||s.findTargetSumWays(new int[]{1},-1)!=1)throw new AssertionError();"
@@ -2035,8 +2035,8 @@ export default [
     "slug": "count-right-and-down-routes",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Grid paths",
-    "context": "Count paths from the top-left to bottom-right of an m by n grid, moving only down or right. Dimensions are positive; the answer fits a signed 32-bit integer.",
-    "examples": "m=2,n=3 => 3 paths: RRD,RDR,DRR.",
+    "context": "Count routes from the top left cell to the bottom right cell of a rectangular floor. Each move crosses one edge to the right or downward.",
+    "examples": "Input\n4 5\nOutput\n35\nEach route uses three down moves among seven moves. There are 35 ways to choose those positions.",
     "solution": "Paths into a cell arrive from above or left. One row of counts starts at ones; updating left-to-right adds the new left count to the old above count.",
     "timeComplexity": "O(mn)",
     "spaceComplexity": "O(n)",
@@ -2061,8 +2061,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Count Right-and-Down Routes: trace this case without running code: m=2,n=3 ",
-        "back": "m=2,n=3 => 3 paths: RRD,RDR,DRR."
+        "front": "Count Right-and-Down Routes: what result do you get on this input, and why?\n4 5",
+        "back": "35\n\nEach route uses three down moves among seven moves. There are 35 ways to choose those positions."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.uniquePaths(2,3)!=3)throw new AssertionError();if(s.uniquePaths(1,7)!=1)throw new AssertionError();"
@@ -2074,8 +2074,8 @@ export default [
     "slug": "count-routes-around-obstacles",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Grid paths",
-    "context": "Count top-left to bottom-right paths moving right/down in a rectangular grid where 1 blocks a cell and 0 allows passage. A blocked start or end yields zero.",
-    "examples": "[[0,1],[0,0]] => 1; [[1]] => 0.",
+    "context": "A grid marks blocked cells with ones and open cells with zeros. How many ways lead from the upper left to the lower right using only right and down moves through open cells?",
+    "examples": "Input\n0000\n0100\n0000\nOutput\n4\nOf ten unrestricted routes, six pass through the obstacle. The other four avoid it.",
     "solution": "Keep one row of path counts. A blocked cell resets its count to zero; otherwise add the left count to the old count from above. Seed only the start with one.",
     "timeComplexity": "O(rows * cols)",
     "spaceComplexity": "O(cols)",
@@ -2100,8 +2100,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Count Routes Around Obstacles: trace this case without running code: [[0,1],[0,0]] ",
-        "back": "[[0,1],[0,0]] => 1; [[1]] => 0."
+        "front": "Count Routes Around Obstacles: what result do you get on this input, and why?\n0000\n0100\n0000",
+        "back": "4\n\nOf ten unrestricted routes, six pass through the obstacle. The other four avoid it."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.uniquePathsWithObstacles(new int[][]{{0,1},{0,0}})!=1)throw new AssertionError();if(s.uniquePathsWithObstacles(new int[][]{{1}})!=0)throw new AssertionError();"
@@ -2113,8 +2113,8 @@ export default [
     "slug": "cheapest-right-and-down-route",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Grid paths",
-    "context": "Return the minimum sum along a top-left to bottom-right path through a nonnegative rectangular grid, moving only right or down. Include both endpoint values.",
-    "examples": "[[1,4],[2,3]] => 6 using 1,2,3.",
+    "context": "Pay the listed cost of each cell visited, including the starting cell. Find the cheapest way across a rectangle from top left to bottom right using right and down steps only.",
+    "examples": "Input\n[[4,2,8],[6,1,3]]\nOutput\n10\nGo right, down and right to pay 4 + 2 + 1 + 3.",
     "solution": "Each cell’s best sum is its value plus the minimum reachable predecessor from above or left. Rolling storage retains above values until overwritten and left values after update.",
     "timeComplexity": "O(rows * cols)",
     "spaceComplexity": "O(cols)",
@@ -2139,8 +2139,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Cheapest Right-and-Down Route: trace this case without running code: [[1,4],[2,3]] ",
-        "back": "[[1,4],[2,3]] => 6 using 1,2,3."
+        "front": "Cheapest Right-and-Down Route: what result do you get on this input, and why?\n[[4,2,8],[6,1,3]]",
+        "back": "10\n\nGo right, down and right to pay 4 + 2 + 1 + 3."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.minPathSum(new int[][]{{1,4},{2,3}})!=6)throw new AssertionError();if(s.minPathSum(new int[][]{{7}})!=7)throw new AssertionError();"
@@ -2152,8 +2152,8 @@ export default [
     "slug": "cheapest-descent-through-rows",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Bottom-up",
-    "context": "A triangle has row r containing r+1 integers. Move from a cell to either directly below index or index+1 in the next row. Return the minimum top-to-bottom sum; values may be negative.",
-    "examples": "[[2],[3,4],[6,1,5]] => 6 via 2,3,1.",
+    "context": "Descend from the top of a triangular cost table to its last row. From column j choose column j or j + 1 in the next row. Minimize the sum including both endpoints.",
+    "examples": "Input\n[[6],[2,4],[7,-3,5],[2,9,4,6]]\nOutput\n9\nThe low route follows 6, 2, −3 and 4. The 2 at the bottom left is unreachable from −3.",
     "solution": "Process rows bottom-up. dp[c] becomes value[r][c]+min(dp[c],dp[c+1]), where both predecessor values still describe the row below. The top state is the optimum.",
     "timeComplexity": "O(number of triangle cells)",
     "spaceComplexity": "O(number of rows)",
@@ -2178,8 +2178,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Cheapest Descent Through Rows: trace this case without running code: [[2],[3,4],[6,1,5]] ",
-        "back": "[[2],[3,4],[6,1,5]] => 6 via 2,3,1."
+        "front": "Cheapest Descent Through Rows: what result do you get on this input, and why?\n[[6],[2,4],[7,-3,5],[2,9,4,6]]",
+        "back": "9\n\nThe low route follows 6, 2, −3 and 4. The 2 at the bottom left is unreachable from −3."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.minimumTotal(List.of(List.of(2),List.of(3,4),List.of(6,1,5)))!=6)throw new AssertionError();if(s.minimumTotal(List.of(List.of(-3)))!=-3)throw new AssertionError();"
@@ -2191,8 +2191,8 @@ export default [
     "slug": "largest-filled-grid-square",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Grid",
-    "context": "A rectangular character matrix contains 0 and 1. Return the area of its largest all-ones square, not its side length.",
-    "examples": "[[1,1],[1,1]] => area 4; [[1,0],[1,1]] => area 1.",
+    "context": "Find the largest square section of a binary image made entirely of ones. Return the number of cells in that square, counting zero for a blank image.",
+    "examples": "Input\n0111\n1111\n0111\nOutput\n9\nThe last three columns contain a solid three-by-three square.",
     "solution": "For a 1 cell, the largest square ending there has side one plus the minimum of upper, left, and upper-left square sides. A zero ends no square. Track the largest side and square it.",
     "timeComplexity": "O(rows * cols)",
     "spaceComplexity": "O(rows * cols)",
@@ -2217,8 +2217,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Largest Filled Grid Square: trace this case without running code: [[1,1],[1,1]] ",
-        "back": "[[1,1],[1,1]] => area 4; [[1,0],[1,1]] => area 1."
+        "front": "Largest Filled Grid Square: what result do you get on this input, and why?\n0111\n1111\n0111",
+        "back": "9\n\nThe last three columns contain a solid three-by-three square."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.maximalSquare(new char[][]{{'1','1'},{'1','1'}})!=4)throw new AssertionError();if(s.maximalSquare(new char[][]{{'1','0'},{'1','1'}})!=1)throw new AssertionError();"
@@ -2230,8 +2230,8 @@ export default [
     "slug": "highest-product-slice",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Extremal states",
-    "context": "Return the largest product of a nonempty contiguous subarray of integers. Negative values and zero are allowed; relevant products fit the problem’s 32-bit bounds.",
-    "examples": "[-2,3,-4] => 24; [-2,0,-1] => 0.",
+    "context": "A row of signed multipliers may include zeros. Select at least one consecutive entry and maximize the product of the selected entries.",
+    "examples": "Input\n4 -3 2 -5 0 -8\nOutput\n120\nThe first four factors contain two negatives. Their product is 120 and crossing zero would erase it.",
     "solution": "Track both maximum and minimum products ending here. Multiplying by a negative swaps their roles. The next extrema are chosen from x, x*oldMax, and x*oldMin; a zero naturally restarts the states.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -2256,8 +2256,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Highest Product Slice: trace this case without running code: [-2,3,-4] ",
-        "back": "[-2,3,-4] => 24; [-2,0,-1] => 0."
+        "front": "Highest Product Slice: what result do you get on this input, and why?\n4 -3 2 -5 0 -8",
+        "back": "120\n\nThe first four factors contain two negatives. Their product is 120 and crossing zero would erase it."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.maxProduct(new int[]{-2,3,-4})!=24)throw new AssertionError();if(s.maxProduct(new int[]{-2,0,-1})!=0)throw new AssertionError();"
@@ -2269,8 +2269,8 @@ export default [
     "slug": "count-numeric-message-decodings",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Prefix counting",
-    "context": "A digit string encodes letters using numbers 1..26. Count ways to split it into valid codes. Zero alone and codes with leading zero are invalid; the answer fits an integer.",
-    "examples": "\"121\" => 3: 1|2|1,12|1,1|21; \"01\" => 0.",
+    "context": "A stream stores letter numbers without separators. Count the ways to parse it into codes 1 through 26, rejecting empty codes and leading zeros.",
+    "examples": "Input\n1210\nOutput\n2\nThe final zero must pair with 1. The preceding 12 works either together or separately.",
     "solution": "dp[i] counts decodings of the first i digits. Add dp[i-1] for a nonzero single digit and dp[i-2] for a two-digit value 10..26. These choices differ in final code length.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -2295,8 +2295,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Count Numeric Message Decodings: trace this case without running code: \"121\" ",
-        "back": "\"121\" => 3: 1|2|1,12|1,1|21; \"01\" => 0."
+        "front": "Count Numeric Message Decodings: what result do you get on this input, and why?\n1210",
+        "back": "2\n\nThe final zero must pair with 1. The preceding 12 works either together or separately."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.numDecodings(\"121\")!=3)throw new AssertionError();if(s.numDecodings(\"01\")!=0||s.numDecodings(\"10\")!=1)throw new AssertionError();"
@@ -2308,8 +2308,8 @@ export default [
     "slug": "longest-mirror-substring",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Palindrome intervals",
-    "context": "Given a nonempty string, return any longest contiguous substring that reads the same in both directions. If several tie, any is acceptable.",
-    "examples": "\"cabbad\" => \"abba\"; \"a\" => \"a\".",
+    "context": "Find a longest contiguous piece of the input that reads identically in reverse. Return the piece itself, choosing any one in case of a tie.",
+    "examples": "Input\nxlevel73\nOutput\nlevel\nThe five letters of level mirror around v. The surrounding x and 7 differ.",
     "solution": "An interval is palindromic when its endpoints match and its interior is palindromic, with length one or two as base cases. Fill start indices backward so inner intervals are ready, tracking the longest.",
     "timeComplexity": "O(n²)",
     "spaceComplexity": "O(n²)",
@@ -2334,8 +2334,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Longest Mirror Substring: trace this case without running code: \"cabbad\" ",
-        "back": "\"cabbad\" => \"abba\"; \"a\" => \"a\"."
+        "front": "Longest Mirror Substring: what result do you get on this input, and why?\nxlevel73",
+        "back": "level\n\nThe five letters of level mirror around v. The surrounding x and 7 differ."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(!s.longestPalindrome(\"cabbad\").equals(\"abba\"))throw new AssertionError();if(!s.longestPalindrome(\"a\").equals(\"a\"))throw new AssertionError();"
@@ -2347,8 +2347,8 @@ export default [
     "slug": "count-mirror-substrings",
     "difficulty": "Medium",
     "tags": "Palindrome, Center expansion",
-    "context": "Count palindromic contiguous substrings of a string. Different start/end positions count separately even when their text is equal.",
-    "examples": "\"aaa\" => 6: three length-one, two length-two, one length-three.",
+    "context": "Count pairs of start and end positions defining a substring that reads the same in reverse. Count equal text at different positions separately.",
+    "examples": "Input\nnoon\nOutput\n6\nThe four individual letters qualify, along with oo and noon.",
     "solution": "Each palindrome has one center: either a character or a gap. Expand around all 2n-1 centers and count every successful equal-endpoint expansion exactly once.",
     "timeComplexity": "O(n²)",
     "spaceComplexity": "O(1)",
@@ -2373,8 +2373,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Count Mirror Substrings: trace this case without running code: \"aaa\" ",
-        "back": "\"aaa\" => 6: three length-one, two length-two, one length-three."
+        "front": "Count Mirror Substrings: what result do you get on this input, and why?\nnoon",
+        "back": "6\n\nThe four individual letters qualify, along with oo and noon."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.countSubstrings(\"aaa\")!=6)throw new AssertionError();if(s.countSubstrings(\"abc\")!=3)throw new AssertionError();"
@@ -2386,8 +2386,8 @@ export default [
     "slug": "weave-two-strings-in-order",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Two strings",
-    "context": "Return whether a target can be formed by merging two strings while preserving the order of characters within each source. Empty sources are allowed; every character must be used.",
-    "examples": "a=\"ab\", b=\"cd\", target=\"acbd\" => true; target=\"adbc\" => false.",
+    "context": "Two ordered streams produce a combined text by taking the next character of either stream on every step. Decide whether all characters can be consumed to produce the target exactly.",
+    "examples": "Input\nmap\nsun\nmsaunp\nOutput\ntrue\nThe letters m, a, p retain their order, as do s, u, n.",
     "solution": "dp[i][j] means prefixes of lengths i and j can form target prefix i+j. The last character comes from a[i-1] or b[j-1], provided the matching predecessor state is reachable.",
     "timeComplexity": "O(mn)",
     "spaceComplexity": "O(mn)",
@@ -2412,8 +2412,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Weave Two Strings in Order: trace this case without running code: a=\"ab\", b=\"cd\", target=\"acbd\" ",
-        "back": "a=\"ab\", b=\"cd\", target=\"acbd\" => true; target=\"adbc\" => false."
+        "front": "Weave Two Strings in Order: what result do you get on this input, and why?\nmap\nsun\nmsaunp",
+        "back": "true\n\nThe letters m, a, p retain their order, as do s, u, n."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(!s.isInterleave(\"ab\",\"cd\",\"acbd\"))throw new AssertionError();if(s.isInterleave(\"ab\",\"cd\",\"adbc\")||!s.isInterleave(\"\",\"\",\"\"))throw new AssertionError();"
@@ -2425,8 +2425,8 @@ export default [
     "slug": "count-subsequence-matches",
     "difficulty": "Hard",
     "tags": "Dynamic programming, Subsequence counting",
-    "context": "Count how many index selections from source s form target t in order. Repeated letters at different positions create distinct subsequences. The requested answer fits a signed 32-bit integer.",
-    "examples": "s=\"aaa\", t=\"aa\" => 3 index pairs; s=\"ab\", t=\"abc\" => 0.",
+    "context": "Choose increasing positions in a source word that spell the target word. Count how many different position sequences work.",
+    "examples": "Input\nbanana\nban\nOutput\n3\nUsing the first a permits either following n. Using the middle a permits only the last n.",
     "solution": "dp[j] counts ways to form the first j target letters from the processed source prefix. For each source character, update matching target positions backward so the same source position is never reused.",
     "timeComplexity": "O(|s| * |t|)",
     "spaceComplexity": "O(|t|)",
@@ -2451,8 +2451,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Count Subsequence Matches: trace this case without running code: s=\"aaa\", t=\"aa\" ",
-        "back": "s=\"aaa\", t=\"aa\" => 3 index pairs; s=\"ab\", t=\"abc\" => 0."
+        "front": "Count Subsequence Matches: what result do you get on this input, and why?\nbanana\nban",
+        "back": "3\n\nUsing the first a permits either following n. Using the middle a permits only the last n."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.numDistinct(\"aaa\",\"aa\")!=3)throw new AssertionError();if(s.numDistinct(\"ab\",\"abc\")!=0)throw new AssertionError();"
@@ -2464,14 +2464,14 @@ export default [
     "slug": "best-reward-for-removing-neighbors",
     "difficulty": "Hard",
     "tags": "Dynamic programming, Interval DP",
-    "context": "Remove every token in an integer array. Removing one earns its value times the values of its currently adjacent tokens, using virtual boundary value 1. Return the maximum total.",
-    "examples": "[2,3] => 9: Remove 2 for 6, then 3 for 3; [5] => 5.",
+    "context": "Remove every token from a line, one at a time. Each removal earns the token’s value times the values of its current neighbors. Use 1 for a missing neighbor. Maximize the final reward.",
+    "examples": "Input\n2 4 3\nOutput\n33\nRemoving 4 first earns 24. Then remove 2 for 6 and finally 3 for 3.",
     "solution": "Pad with ones and choose the last token k removed in each open interval (l,r). Its neighbors are then fixed at l and r, so the two subinterval optima are independent. Maximize left+right+a[l]*a[k]*a[r].",
     "timeComplexity": "O(n³)",
     "spaceComplexity": "O(n²)",
     "pitfall": "Choosing the first token leaves changing boundaries; choosing the last fixes them and enables independent subproblems.",
     "followUp": "How would you reconstruct a maximizing removal order from the chosen split points?",
-    "code": "import java.util.*;\n\nclass Solution {\n\n    public int maxCoins(int[] nums) {\n        int n = nums.length;\n        int[] a = new int[n + 2];\n        a[0] = a[n + 1] = 1;\n        System.arraycopy(nums, 0, a, 1, n);\n        int[][] dp = new int[n + 2][n + 2];\n        for (int len = 2; len < n + 2; len++) for (\n            int l = 0;\n            l + len < n + 2;\n            l++\n        ) {\n            int r = l + len;\n            for (int k = l + 1; k < r; k++) dp[l][r] = Math.max(\n                dp[l][r],\n                dp[l][k] + dp[k][r] + a[l] * a[k] * a[r]\n            );\n        }\n        return dp[0][n + 1];\n    }\n}\n",
+    "code": "import java.util.*;\n\nclass Solution {\n\n    public int tokenReward(int[] nums) {\n        int n = nums.length;\n        int[] a = new int[n + 2];\n        a[0] = a[n + 1] = 1;\n        System.arraycopy(nums, 0, a, 1, n);\n        int[][] dp = new int[n + 2][n + 2];\n        for (int len = 2; len < n + 2; len++) for (\n            int l = 0;\n            l + len < n + 2;\n            l++\n        ) {\n            int r = l + len;\n            for (int k = l + 1; k < r; k++) dp[l][r] = Math.max(\n                dp[l][r],\n                dp[l][k] + dp[k][r] + a[l] * a[k] * a[r]\n            );\n        }\n        return dp[0][n + 1];\n    }\n}\n",
     "cards": [
       {
         "type": "Key insight",
@@ -2490,11 +2490,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Best Reward for Removing Neighbors: trace this case without running code: [2,3] ",
-        "back": "[2,3] => 9: Remove 2 for 6, then 3 for 3; [5] => 5."
+        "front": "Best Reward for Removing Neighbors: what result do you get on this input, and why?\n2 4 3",
+        "back": "33\n\nRemoving 4 first earns 24. Then remove 2 for 6 and finally 3 for 3."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.maxCoins(new int[]{2,3})!=9)throw new AssertionError();if(s.maxCoins(new int[]{5})!=5)throw new AssertionError();"
+    "testCode": "Solution s = new Solution();\nif(s.tokenReward(new int[]{2,3})!=9)throw new AssertionError();if(s.tokenReward(new int[]{5})!=5)throw new AssertionError();"
   },
   {
     "id": "rc-232",
@@ -2503,8 +2503,8 @@ export default [
     "slug": "trading-with-a-rest-day",
     "difficulty": "Medium",
     "tags": "Dynamic programming, State machine",
-    "context": "Given daily prices, maximize profit with any number of transactions while holding at most one share. After selling, the next day is a cooldown when buying is forbidden.",
-    "examples": "[1,2,3,0,2] => 3; [5] => 0.",
+    "context": "Trade one unit at a time using the given daily prices. A sale forces a full day without buying immediately afterward. With no fees, maximize realized profit.",
+    "examples": "Input\n4 9 3 2 8\nOutput\n11\nSell at 9 after buying at 4, rest on day three, then earn 6 on the remaining rise.",
     "solution": "Maintain hold, sold-today, and rest states. A purchase comes only from yesterday’s rest; today’s rest may come from yesterday’s sale. Compute all transitions from old states to enforce a full cooldown.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -2529,8 +2529,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Trading with a Rest Day: trace this case without running code: [1,2,3,0,2] ",
-        "back": "[1,2,3,0,2] => 3; [5] => 0."
+        "front": "Trading with a Rest Day: what result do you get on this input, and why?\n4 9 3 2 8",
+        "back": "11\n\nSell at 9 after buying at 4, rest on day three, then earn 6 on the remaining rise."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.maxProfit(new int[]{1,2,3,0,2})!=3)throw new AssertionError();if(s.maxProfit(new int[]{5})!=0)throw new AssertionError();"
@@ -2542,8 +2542,8 @@ export default [
     "slug": "trading-with-a-fixed-fee",
     "difficulty": "Medium",
     "tags": "Dynamic programming, State machine",
-    "context": "Maximize profit over daily prices while holding at most one share. Every completed buy/sell transaction incurs a fixed nonnegative fee; any number of transactions is allowed.",
-    "examples": "[1,4,2,7], fee=2 => 4; staying invested from 1 to 7 avoids an extra fee.",
+    "context": "A trading account may hold zero or one unit. Each completed buy and sell pair incurs the same fee. Maximize the gain after paying all fees.",
+    "examples": "Input\n2 9 4 12\n3\nOutput\n9\nThe two rises pay 7 and 8 before fees. Deduct 3 from each.",
     "solution": "Track cash without a share and hold with a share. Sell from old hold and charge the fee once; buy from old cash. Taking maxima preserves the best result for each holding state.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -2568,8 +2568,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Trading with a Fixed Fee: trace this case without running code: [1,4,2,7], fee=2 ",
-        "back": "[1,4,2,7], fee=2 => 4; staying invested from 1 to 7 avoids an extra fee."
+        "front": "Trading with a Fixed Fee: what result do you get on this input, and why?\n2 9 4 12\n3",
+        "back": "9\n\nThe two rises pay 7 and 8 before fees. Deduct 3 from each."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.maxProfit(new int[]{1,4,2,7},2)!=4)throw new AssertionError();if(s.maxProfit(new int[]{7,3,1},2)!=0)throw new AssertionError();"
@@ -2581,8 +2581,8 @@ export default [
     "slug": "profit-with-two-trades",
     "difficulty": "Hard",
     "tags": "Dynamic programming, Transaction states",
-    "context": "Given daily prices, return maximum profit using at most two complete transactions and never holding more than one share.",
-    "examples": "[1,4,2,7] => 8 by profits 3 and 5; falling prices => 0.",
+    "context": "Starting with no inventory, choose up to two nonoverlapping buy and sell pairs. Each trade handles one unit. What is the largest total gain?",
+    "examples": "Input\n8 2 9 4 11 3 8\nOutput\n14\nBuy at 2 and sell at 9, then buy at 4 and sell at 11. Each trade earns 7.",
     "solution": "Track best balances after first buy, first sell, second buy, and second sell. Each state either persists or performs its corresponding action from the previous state. Reverse update order reads previous-day states.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -2607,8 +2607,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Profit with Two Trades: trace this case without running code: [1,4,2,7] ",
-        "back": "[1,4,2,7] => 8 by profits 3 and 5; falling prices => 0."
+        "front": "Profit with Two Trades: what result do you get on this input, and why?\n8 2 9 4 11 3 8",
+        "back": "14\n\nBuy at 2 and sell at 9, then buy at 4 and sell at 11. Each trade earns 7."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.maxProfit(new int[]{1,4,2,7})!=8)throw new AssertionError();if(s.maxProfit(new int[]{8,4,1})!=0)throw new AssertionError();"
@@ -2620,8 +2620,8 @@ export default [
     "slug": "profit-with-a-trade-limit",
     "difficulty": "Hard",
     "tags": "Dynamic programming, Transaction states",
-    "context": "Given prices and a nonnegative transaction limit k, maximize profit with at most k buy/sell pairs, holding at most one share at a time.",
-    "examples": "[1,4,2,7], k=1 => 6; k=2 => 8.",
+    "context": "A desk is allowed at most k trades across a sequence of daily prices. One trade buys a unit and later sells it. Hold at most one unit and maximize total gain.",
+    "examples": "Input\n2\n9 2 7 4 12 3 6\nOutput\n13\nThe trades from 2 to 7 and 4 to 12 earn 5 and 8. The later gain of 3 cannot improve that total.",
     "solution": "For transaction number t, maintain buy[t] and sell[t]. A buy uses sell[t-1]-price; a sale uses buy[t]+price. Update t downward. When k>=n/2 the limit cannot bind, so collect every positive adjacent rise.",
     "timeComplexity": "O(n * min(k,n)), with O(n) unlimited branch",
     "spaceComplexity": "O(k), O(1) in unlimited branch",
@@ -2646,8 +2646,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Profit with a Trade Limit: trace this case without running code: [1,4,2,7], k=1 ",
-        "back": "[1,4,2,7], k=1 => 6; k=2 => 8."
+        "front": "Profit with a Trade Limit: what result do you get on this input, and why?\n2\n9 2 7 4 12 3 6",
+        "back": "13\n\nThe trades from 2 to 7 and 4 to 12 earn 5 and 8. The later gain of 3 cannot improve that total."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.maxProfit(1,new int[]{1,4,2,7})!=6)throw new AssertionError();if(s.maxProfit(2,new int[]{1,4,2,7})!=8||s.maxProfit(0,new int[]{1,4})!=0)throw new AssertionError();"
@@ -2659,8 +2659,8 @@ export default [
     "slug": "cheapest-step-sequence",
     "difficulty": "Easy",
     "tags": "Dynamic programming, Rolling state",
-    "context": "Each staircase step has a nonnegative cost paid when leaving it. Start at step 0 or 1 and move one or two steps. Return the minimum cost to reach just beyond the final step.",
-    "examples": "[4,2,7] => 2 by starting at step 1 and jumping to the top.",
+    "context": "A staircase charges you each time you leave a step. Start at index 0 or 1 and move up one or two steps each time. Minimize the toll to reach the free landing beyond the array.",
+    "examples": "Input\n8 3 6 2 9 4\nOutput\n9\nPay 3 at index 1, 2 at index 3 and 4 at index 5 before stepping onto the landing.",
     "solution": "dp[i] is the cheapest cost to stand at position i before paying it. For i>=2, choose between dp[i-1]+cost[i-1] and dp[i-2]+cost[i-2]. Both allowed starting positions cost zero initially.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -2685,8 +2685,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Cheapest Step Sequence: trace this case without running code: [4,2,7] ",
-        "back": "[4,2,7] => 2 by starting at step 1 and jumping to the top."
+        "front": "Cheapest Step Sequence: what result do you get on this input, and why?\n8 3 6 2 9 4",
+        "back": "9\n\nPay 3 at index 1, 2 at index 3 and 4 at index 5 before stepping onto the landing."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.minCostClimbingStairs(new int[]{4,2,7})!=2)throw new AssertionError();if(s.minCostClimbingStairs(new int[]{0,0})!=0)throw new AssertionError();"
@@ -2698,8 +2698,8 @@ export default [
     "slug": "three-term-recurrence",
     "difficulty": "Easy",
     "tags": "Dynamic programming, Rolling state",
-    "context": "Return T(n) where T(0)=0, T(1)=1, T(2)=1 and each later term sums the previous three. The allowed n keeps the result in a signed integer.",
-    "examples": "n=4 => 4 from 1+1+2; n=0 => 0.",
+    "context": "A counter begins with 0, 1, 1. Generate every later reading by adding the previous three readings. Report the reading at index n.",
+    "examples": "Input\n7\nOutput\n24\nAfter the initial readings come 2, 4, 7, 13 and 24.",
     "solution": "Carry exactly the previous three terms and shift them after calculating the next. The recurrence needs no earlier history.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -2724,8 +2724,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Three-Term Recurrence: trace this case without running code: n=4 ",
-        "back": "n=4 => 4 from 1+1+2; n=0 => 0."
+        "front": "Three-Term Recurrence: what result do you get on this input, and why?\n7",
+        "back": "24\n\nAfter the initial readings come 2, 4, 7, 13 and 24."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.tribonacci(4)!=4)throw new AssertionError();if(s.tribonacci(0)!=0||s.tribonacci(2)!=1)throw new AssertionError();"
@@ -2737,8 +2737,8 @@ export default [
     "slug": "tile-a-two-row-board",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Profile states",
-    "context": "Count ways to tile a 2 by n board using dominoes and L-shaped trominoes, allowing rotation. Return the count modulo 1,000,000,007.",
-    "examples": "n=2 => 2 tilings; n=3 => 5.",
+    "context": "Cover a two-row strip of width n exactly with dominoes and L-shaped trominoes. Pieces may rotate but cannot overlap. Count distinct coverings by the sets of cells occupied together. Return the count modulo 1,000,000,007.",
+    "examples": "Input\n4\nOutput\n11\nFive coverings use only dominoes. Six more include a pair of L pieces.",
     "solution": "Full-board and one-cell-gap states reduce to f[n]=2*f[n-1]+f[n-3]. Base counts are f[0]=1, f[1]=1, f[2]=2. The gap states account for paired tromino boundaries that a Fibonacci recurrence misses.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -2763,8 +2763,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Tile a Two-Row Board: trace this case without running code: n=2 ",
-        "back": "n=2 => 2 tilings; n=3 => 5."
+        "front": "Tile a Two-Row Board: what result do you get on this input, and why?\n4",
+        "back": "11\n\nFive coverings use only dominoes. Six more include a pair of L pieces."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.numTilings(2)!=2)throw new AssertionError();if(s.numTilings(3)!=5||s.numTilings(4)!=11)throw new AssertionError();"
@@ -2776,8 +2776,8 @@ export default [
     "slug": "maximize-block-replacement-totals",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Partition boundaries",
-    "context": "Split a nonnegative array into contiguous blocks of length at most k. Replace every value in each block with that block’s maximum. Return the largest resulting total.",
-    "examples": "[1,5,2], k=2 => 12: split [1,5],[2] and replace the first block with [5,5], yielding 5+5+2.",
+    "context": "Split the array into consecutive blocks of at most k entries. In each block raise every entry to that block’s largest value. Find the greatest total obtainable.",
+    "examples": "Input\n3 8 2 6 1\n2\nOutput\n31\nUsing blocks [3,8], [2,6] and [1] totals 29. Choosing [3], [8,2] and [6,1] gives 31.",
     "solution": "dp[i] is the best total for the first i items. Try every final block length up to k, maintaining its maximum while extending backward; candidate score is dp[i-length]+length*blockMax.",
     "timeComplexity": "O(nk)",
     "spaceComplexity": "O(n)",
@@ -2802,8 +2802,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Maximize Block Replacement Totals: trace this case without running code: [1,5,2], k=2 ",
-        "back": "[1,5,2], k=2 => 12: split [1,5],[2] and replace the first block with [5,5], yielding 5+5+2."
+        "front": "Maximize Block Replacement Totals: what result do you get on this input, and why?\n3 8 2 6 1\n2",
+        "back": "31\n\nUsing blocks [3,8], [2,6] and [1] totals 29. Choosing [3], [8,2] and [6,1] gives 31."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.maxSumAfterPartitioning(new int[]{1,5,2},2)!=12)throw new AssertionError();if(s.maxSumAfterPartitioning(new int[]{1,5,2},1)!=8)throw new AssertionError();"
@@ -2815,8 +2815,8 @@ export default [
     "slug": "binary-strings-under-two-budgets",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Two-budget knapsack",
-    "context": "Given binary strings and budgets m zeros and n ones, return the largest number of strings selectable without exceeding either budget. Each string position can be selected once.",
-    "examples": "[\"0\",\"1\",\"01\"], m=1,n=1 => 2 by selecting the first two strings.",
+    "context": "Select as many listed binary strings as possible without exceeding separate total budgets for zeros and ones. Each entry is available once, even if strings repeat.",
+    "examples": "Input\n01 00 1 10 0\n3 2\nOutput\n3\nSelecting 00, 1 and 10 spends three zeros and two ones. Any four entries require at least six bits.",
     "solution": "dp[z][o] stores the maximum chosen count within budgets z and o. For each string count its zeros/ones, then update both budgets downward to enforce single use.",
     "timeComplexity": "O(total input characters + number of strings * m * n)",
     "spaceComplexity": "O(mn)",
@@ -2841,8 +2841,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Binary Strings Under Two Budgets: trace this case without running code: [\"0\",\"1\",\"01\"], m=1,n=1 ",
-        "back": "[\"0\",\"1\",\"01\"], m=1,n=1 => 2 by selecting the first two strings."
+        "front": "Binary Strings Under Two Budgets: what result do you get on this input, and why?\n01 00 1 10 0\n3 2",
+        "back": "3\n\nSelecting 00, 1 and 10 spends three zeros and two ones. Any four entries require at least six bits."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.findMaxForm(new String[]{\"0\",\"1\",\"01\"},1,1)!=2)throw new AssertionError();if(s.findMaxForm(new String[]{\"00\"},1,2)!=0)throw new AssertionError();"
@@ -2854,8 +2854,8 @@ export default [
     "slug": "fewest-square-terms",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Unbounded choices",
-    "context": "Given positive n, return the fewest positive perfect-square numbers whose sum equals n. Squares can be reused.",
-    "examples": "n=13 => 2 via 9+4; n=12 => 3 via 4+4+4.",
+    "context": "Represent a positive total using as few positive perfect squares as possible. A square may be used repeatedly. Return the least number of terms.",
+    "examples": "Input\n23\nOutput\n4\nNine plus nine plus four plus one gives 23. No choice of three or fewer squares from 1, 4, 9 and 16 works.",
     "solution": "Let dp[x] be the minimum count for x. Try each square j*j<=x as the final summand and extend dp[x-j*j]. Start dp[0]=0; all smaller sums are already solved.",
     "timeComplexity": "O(n * sqrt(n))",
     "spaceComplexity": "O(n)",
@@ -2880,8 +2880,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Fewest Square Terms: trace this case without running code: n=13 ",
-        "back": "n=13 => 2 via 9+4; n=12 => 3 via 4+4+4."
+        "front": "Fewest Square Terms: what result do you get on this input, and why?\n23",
+        "back": "4\n\nNine plus nine plus four plus one gives 23. No choice of three or fewer squares from 1, 4, 9 and 16 works."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.numSquares(13)!=2)throw new AssertionError();if(s.numSquares(12)!=3)throw new AssertionError();"
@@ -2893,8 +2893,8 @@ export default [
     "slug": "unpaired-value-among-pairs",
     "difficulty": "Easy",
     "tags": "Bit manipulation, XOR",
-    "context": "A nonempty integer array contains one value once and every other value exactly twice. Return the unpaired value using constant extra space.",
-    "examples": "[7,2,7] => 2; [-4] => -4.",
+    "context": "Every ID in a batch occurs twice except one ID that occurs once. Recover the lone ID without allocating a table.",
+    "examples": "Input\n18 -7 2 18 2\nOutput\n-7\nThe copies of 18 and 2 cancel in pairs, leaving −7.",
     "solution": "XOR all values. Equal pairs cancel because x XOR x=0, and zero is the identity. Associativity and commutativity leave exactly the unpaired bit pattern.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -2919,8 +2919,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Unpaired Value Among Pairs: trace this case without running code: [7,2,7] ",
-        "back": "[7,2,7] => 2; [-4] => -4."
+        "front": "Unpaired Value Among Pairs: what result do you get on this input, and why?\n18 -7 2 18 2",
+        "back": "-7\n\nThe copies of 18 and 2 cancel in pairs, leaving −7."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.singleNumber(new int[]{7,2,7})!=2)throw new AssertionError();if(s.singleNumber(new int[]{-4})!=-4)throw new AssertionError();"
@@ -2932,8 +2932,8 @@ export default [
     "slug": "unpaired-value-among-triples",
     "difficulty": "Medium",
     "tags": "Bit manipulation, Modular counting",
-    "context": "Every value in a nonempty integer array appears three times except one appearing once. Return the unique value, including negative integers, with constant auxiliary space.",
-    "examples": "[5,5,5,-2] => -2; [0,4,4,4] => 0.",
+    "context": "All signed readings except one were recorded three times. Identify the reading recorded only once using linear time and constant extra storage.",
+    "examples": "Input\n-11 9 4 9 -11 -11 9\nOutput\n4\nThere are three copies each of −11 and 9. Only 4 appears once.",
     "solution": "For each of the 32 bit positions, sum that bit across all integers modulo three. Reassemble the positions whose residue is one. Java’s sign bit is reconstructed like every other bit.",
     "timeComplexity": "O(32n), hence O(n)",
     "spaceComplexity": "O(1)",
@@ -2958,8 +2958,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Unpaired Value Among Triples: trace this case without running code: [5,5,5,-2] ",
-        "back": "[5,5,5,-2] => -2; [0,4,4,4] => 0."
+        "front": "Unpaired Value Among Triples: what result do you get on this input, and why?\n-11 9 4 9 -11 -11 9",
+        "back": "4\n\nThere are three copies each of −11 and 9. Only 4 appears once."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.singleNumber(new int[]{5,5,5,-2})!=-2)throw new AssertionError();if(s.singleNumber(new int[]{0,4,4,4})!=0)throw new AssertionError();"
@@ -2971,8 +2971,8 @@ export default [
     "slug": "two-unpaired-values",
     "difficulty": "Medium",
     "tags": "Bit manipulation, XOR partition",
-    "context": "Exactly two distinct values appear once in an array, and every other value appears twice. Return the two unique values in any order using constant auxiliary space.",
-    "examples": "[1,2,1,3] => [2,3] in either order.",
+    "context": "A batch contains exactly two distinct IDs with no partner. Every other ID occurs twice. Recover both lone IDs in linear time using constant working space.",
+    "examples": "Input\n8 3 6 8 11 3\nOutput\n6 11\nThe repeated IDs are 8 and 3. Neither 6 nor 11 has a partner.",
     "solution": "XOR gives a XOR b, which is nonzero. Isolate one set bit and partition all values by it. The unique values land in different groups while each duplicate pair stays together and cancels.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -2997,8 +2997,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Two Unpaired Values: trace this case without running code: [1,2,1,3] ",
-        "back": "[1,2,1,3] => [2,3] in either order."
+        "front": "Two Unpaired Values: what result do you get on this input, and why?\n8 3 6 8 11 3",
+        "back": "6 11\n\nThe repeated IDs are 8 and 3. Neither 6 nor 11 has a partner."
       }
     ],
     "testCode": "Solution s = new Solution();\nint[] a=s.singleNumber(new int[]{1,2,1,3});Arrays.sort(a);if(!Arrays.equals(a,new int[]{2,3}))throw new AssertionError();int[] b=s.singleNumber(new int[]{0,Integer.MIN_VALUE});Arrays.sort(b);if(!Arrays.equals(b,new int[]{Integer.MIN_VALUE,0}))throw new AssertionError();"
@@ -3010,8 +3010,8 @@ export default [
     "slug": "count-set-bits",
     "difficulty": "Easy",
     "tags": "Bit manipulation, Brian Kernighan",
-    "context": "Given a positive signed 32-bit integer, return its number of set bits. The supplied routine additionally supports any Java int bit pattern, including a set sign bit.",
-    "examples": "n=10 (binary 1010) => 2; n=1 => 1.",
+    "context": "An integer stores a collection of enabled switches. Each bit equal to one denotes one active switch. Return the number of active switches.",
+    "examples": "Input\n86\nOutput\n4\nThe binary digits of 86 are 1010110, with four ones.",
     "solution": "Repeatedly apply n &= n-1, which clears the lowest set bit. Each iteration removes exactly one bit, so the iteration count is the population count.",
     "timeComplexity": "O(number of set bits), at most 32",
     "spaceComplexity": "O(1)",
@@ -3036,8 +3036,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Count Set Bits: trace this case without running code: n=10 (binary 1010) ",
-        "back": "n=10 (binary 1010) => 2; n=1 => 1."
+        "front": "Count Set Bits: what result do you get on this input, and why?\n86",
+        "back": "4\n\nThe binary digits of 86 are 1010110, with four ones."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.hammingWeight(10)!=2)throw new AssertionError();if(s.hammingWeight(1)!=1||s.hammingWeight(-1)!=32)throw new AssertionError();"
@@ -3049,8 +3049,8 @@ export default [
     "slug": "reverse-a-binary-word",
     "difficulty": "Easy",
     "tags": "Bit manipulation, Fixed-width representation",
-    "context": "Reverse all 32 bits of an integer. The current public problem restricts inputs to nonnegative even integers; the supplied routine also handles any 32-bit pattern, using Java int for the result.",
-    "examples": "input 2 => 1073741824: bit position 1 moves to position 30; input 0 => 0.",
+    "context": "A device transmits a fixed 32-bit word in the opposite bit order. Move bit i to position 31 − i and return the resulting integer, retaining all 32 positions.",
+    "examples": "Input\n10\nOutput\n1342177280\nBits 1 and 3 move to positions 30 and 28. Their values add to 1342177280.",
     "solution": "Repeat exactly 32 times: shift the result left, append the source low bit, and unsigned-shift the source right. After i steps the result contains the reverse of the first i consumed bits.",
     "timeComplexity": "O(32), hence O(1)",
     "spaceComplexity": "O(1)",
@@ -3075,8 +3075,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Reverse a Binary Word: trace this case without running code: input 2 ",
-        "back": "input 2 => 1073741824: bit position 1 moves to position 30; input 0 => 0."
+        "front": "Reverse a Binary Word: what result do you get on this input, and why?\n10",
+        "back": "1342177280\n\nBits 1 and 3 move to positions 30 and 28. Their values add to 1342177280."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.reverseBits(2)!=1073741824)throw new AssertionError();if(s.reverseBits(0)!=0||s.reverseBits(1)!=Integer.MIN_VALUE||s.reverseBits(Integer.MIN_VALUE)!=1)throw new AssertionError();"
@@ -3088,8 +3088,8 @@ export default [
     "slug": "population-counts-through-a-limit",
     "difficulty": "Easy",
     "tags": "Bit manipulation, Dynamic programming",
-    "context": "For every integer from zero through n inclusive, return its number of one bits as an array of length n+1.",
-    "examples": "n=4 => [0,1,1,2,1].",
+    "context": "Build a lookup table giving the number of one bits in each integer from zero through n. Fill it in linear total time.",
+    "examples": "Input\n7\nOutput\n0 1 1 2 1 2 2 3\nThe values 4 through 7 prepend a one to the two-bit patterns for 0 through 3.",
     "solution": "Removing the lowest set bit leaves a smaller already-solved integer. Thus bits[i]=bits[i&(i-1)]+1, with bits[0]=0.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1) auxiliary beyond O(n) output",
@@ -3114,8 +3114,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Population Counts Through a Limit: trace this case without running code: n=4 ",
-        "back": "n=4 => [0,1,1,2,1]."
+        "front": "Population Counts Through a Limit: what result do you get on this input, and why?\n7",
+        "back": "0 1 1 2 1 2 2 3\n\nThe values 4 through 7 prepend a one to the two-bit patterns for 0 through 3."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(!Arrays.equals(s.countBits(4),new int[]{0,1,1,2,1}))throw new AssertionError();if(!Arrays.equals(s.countBits(0),new int[]{0}))throw new AssertionError();"
@@ -3127,8 +3127,8 @@ export default [
     "slug": "shared-bits-across-a-range",
     "difficulty": "Medium",
     "tags": "Bit manipulation, Common prefix",
-    "context": "Given nonnegative integers left<=right within signed 32-bit range, return the bitwise AND of every integer in the inclusive interval.",
-    "examples": "left=12,right=15 => 12: 1100,1101,1110,1111 retain prefix 11.",
+    "context": "Find the bit positions set in every integer of an inclusive range. Return those shared positions as one decimal mask.",
+    "examples": "Input\n24 29\nOutput\n24\nAll six numbers begin with binary 11 in the top two occupied places. Lower bits each disappear somewhere.",
     "solution": "Right-shift both endpoints until they are equal, counting shifts. All differing suffix positions encounter a zero somewhere in the interval; shift the common prefix back to obtain the AND.",
     "timeComplexity": "O(31)",
     "spaceComplexity": "O(1)",
@@ -3153,8 +3153,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Shared Bits Across a Range: trace this case without running code: left=12,right=15 ",
-        "back": "left=12,right=15 => 12: 1100,1101,1110,1111 retain prefix 11."
+        "front": "Shared Bits Across a Range: what result do you get on this input, and why?\n24 29",
+        "back": "24\n\nAll six numbers begin with binary 11 in the top two occupied places. Lower bits each disappear somewhere."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(s.rangeBitwiseAnd(12,15)!=12)throw new AssertionError();if(s.rangeBitwiseAnd(0,Integer.MAX_VALUE)!=0||s.rangeBitwiseAnd(7,7)!=7)throw new AssertionError();"
@@ -3166,8 +3166,8 @@ export default [
     "slug": "integer-exponentiation",
     "difficulty": "Medium",
     "tags": "Math, Binary exponentiation",
-    "context": "Compute a double base raised to an integer exponent, including negative exponents. Inputs avoid undefined zero-to-negative powers. The exponent may be Integer.MIN_VALUE.",
-    "examples": "x=2,n=-3 => 0.125; x=3,n=0 => 1.",
+    "context": "Compute x raised to an integer power n without using a library power routine. Use logarithmically many multiplications and handle negative powers.",
+    "examples": "Input\n4 -2\nOutput\n0.0625\nA power of −2 takes the reciprocal of 4 squared, giving one sixteenth.",
     "solution": "Promote the exponent to long before negating. For a negative exponent invert the base. Scan exponent bits: multiply the result on a set bit, square the base, then halve the exponent.",
     "timeComplexity": "O(log(|n| + 1))",
     "spaceComplexity": "O(1)",
@@ -3192,8 +3192,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Integer Exponentiation: trace this case without running code: x=2,n=-3 ",
-        "back": "x=2,n=-3 => 0.125; x=3,n=0 => 1."
+        "front": "Integer Exponentiation: what result do you get on this input, and why?\n4 -2",
+        "back": "0.0625\n\nA power of −2 takes the reciprocal of 4 squared, giving one sixteenth."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(Math.abs(s.myPow(2,-3)-0.125)>1e-12)throw new AssertionError();if(s.myPow(3,0)!=1||s.myPow(1,Integer.MIN_VALUE)!=1)throw new AssertionError();"
@@ -3205,8 +3205,8 @@ export default [
     "slug": "repeated-digit-square-totals",
     "difficulty": "Easy",
     "tags": "Math, Cycle detection",
-    "context": "Starting from a positive integer, repeatedly replace it by the sum of squares of its decimal digits. Return whether the process reaches one rather than cycling forever.",
-    "examples": "n=7 => 49 -> 97 -> 130 -> 10 -> 1, so true; n=2 cycles, so false.",
+    "context": "Replace a positive counter by the sum of the squares of its decimal digits, then repeat. Decide whether the counter ever reaches 1 or becomes trapped in another cycle.",
+    "examples": "Input\n28\nOutput\ntrue\nThe sequence runs from 28 through 68, 100 and finally 1.",
     "solution": "The digit-square transform maps into a bounded set, so every sequence reaches one or a cycle. Floyd’s slow/fast pointers detect the cycle in constant space; a meeting at one means happiness.",
     "timeComplexity": "O(log n + C), C=bounded digit-square state traversal for fixed-width integers",
     "spaceComplexity": "O(1)",
@@ -3231,8 +3231,8 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Repeated Digit-Square Totals: trace this case without running code: n=7 ",
-        "back": "n=7 => 49 -> 97 -> 130 -> 10 -> 1, so true; n=2 cycles, so false."
+        "front": "Repeated Digit-Square Totals: what result do you get on this input, and why?\n28",
+        "back": "true\n\nThe sequence runs from 28 through 68, 100 and finally 1."
       }
     ],
     "testCode": "Solution s = new Solution();\nif(!s.isHappy(7))throw new AssertionError();if(s.isHappy(2))throw new AssertionError();"

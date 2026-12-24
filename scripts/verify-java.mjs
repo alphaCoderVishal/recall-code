@@ -1,3 +1,4 @@
+import { sampleChecks } from "./sample-checks.mjs";
 import { hiddenSource, hiddenErrors } from "./check-hidden.mjs";
 import { readCatalog } from "./catalog.mjs";
 import { mkdir, writeFile, rm } from "node:fs/promises";
@@ -32,7 +33,7 @@ for (const q of questions) {
   await writeFile(source, code);
   await writeFile(
     verify,
-    `package ${pkg};\nimport java.util.*;\npublic class TestMain { ${hiddenSource(q)} public static void main(String[] args) throws Exception {\n${q.testCode}\nhidden();\n}}`,
+    `package ${pkg};\nimport java.util.*;\npublic class TestMain { ${hiddenSource(q)} public static void main(String[] args) throws Exception {\n{\n${q.testCode}\n}\n{\n${sampleChecks(q)}\n}\nhidden();\n}}`,
   );
   files.push(source, verify);
 }
@@ -98,7 +99,9 @@ await writeFile(
       verifiedAt: new Date().toISOString(),
       javaTarget: 17,
       questionCount: questions.length,
-      passed: questions.length - failures.length,
+      passed: questions.length - new Set(failures.map(f=>f.id)).size,
+      examplesPerQuestion: 2,
+      hiddenPerQuestion: 2,
       failures,
     },
     null,
@@ -110,5 +113,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  `Compiled ${questions.length} Java solutions; all ${questions.length} example/edge-case programs and 500 hidden checks passed.`,
+  `Compiled ${questions.length} Java solutions; all ${questions.length} edge-case programs, 500 published examples and 500 hidden checks passed.`,
 );
