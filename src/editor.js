@@ -1,19 +1,22 @@
 import { basicSetup } from "codemirror";
 import { EditorView, placeholder } from "@codemirror/view";
-import { EditorState } from "@codemirror/state";
+import { Compartment, EditorState } from "@codemirror/state";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { java } from "@codemirror/lang-java";
 import { python } from "@codemirror/lang-python";
 import { cpp } from "@codemirror/lang-cpp";
 export function mount(parent, r, change) {
   const language = { Java: java, Python: python, "C++": cpp }[r.language];
-  return new EditorView({
+  const theme = new Compartment();
+  const palette = () =>
+    document.documentElement.dataset.theme === "dark" ? oneDark : [];
+  const view = new EditorView({
     parent,
     doc: r.draft,
     extensions: [
       basicSetup,
       language(),
-      oneDark,
+      theme.of(palette()),
       EditorView.lineWrapping,
       placeholder("Write code here or insert a starter below…"),
       EditorView.contentAttributes.of({
@@ -28,4 +31,12 @@ export function mount(parent, r, change) {
       }),
     ],
   });
+  const update = () => view.dispatch({ effects: theme.reconfigure(palette()) });
+  window.addEventListener("recallcode-theme", update);
+  return {
+    destroy() {
+      window.removeEventListener("recallcode-theme", update);
+      view.destroy();
+    },
+  };
 }

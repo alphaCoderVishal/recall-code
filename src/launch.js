@@ -13,6 +13,8 @@ const paths = {
   design: "M9 3h6v5H9zM2 16h6v5H2zm14 0h6v5h-6zM12 8v4m-7 4v-4h14v4",
   cards: "M3 8h18v13H3zM6 5h12M9 2h6",
 
+  moon: "M20.7 14A9 9 0 0 1 10 3.3a9 9 0 1 0 10.7 10.7Z",
+  sun: "M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5",
   menu: "M3 6h18M3 12h18M3 18h18",
   close: "M5 5l14 14M19 5 5 19",
   settings:
@@ -24,6 +26,10 @@ const paths = {
 const icon = (name) =>
   `<svg class="ico i-${name}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 export const mark = `<img src="./favicon.svg" alt="" width="35" height="35">Recall<span>Code</span>`;
+
+export function themeToggle() {
+  return `<button type="button" class="quiet theme-toggle" aria-label="Dark mode" aria-pressed="${document.documentElement.dataset.theme === "dark"}" title="Toggle dark mode">${icon("moon")}${icon("sun")}</button>`;
+}
 
 export function header(screen, hasPlan, loggedIn, due) {
   const links = [
@@ -51,6 +57,7 @@ export function header(screen, hasPlan, loggedIn, due) {
       .map(nav)
       .join("")}
   </div></details></nav>
+  ${themeToggle()}
   <button class="quiet backup-button" data-action="navigate" data-value="settings" title="Data &amp; backup"  ${screen === "settings" ? 'aria-current="page"' : ""}>${icon("settings")}</button>
   <button class="account-button" data-action="navigate" data-value="profile" ${screen === "profile" ? 'aria-current="page"' : ""}>${loggedIn ? "Profile" : "Login"}</button>
   <button class="menu-toggle quiet" data-action="menu" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">${icon("menu")}${icon("close")}</button>

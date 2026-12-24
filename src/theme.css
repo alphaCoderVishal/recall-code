@@ -1,0 +1,311 @@
+/* The control stays in the header during a round, even without navigation. */
+.app-header .theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--ink);
+  flex: none;
+  border-radius: 50%;
+}
+.app-header > .brand + .theme-toggle {
+  margin-left: auto;
+}
+.theme-toggle[aria-pressed="true"] .i-moon,
+.theme-toggle[aria-pressed="false"] .i-sun {
+  display: none;
+}
+.appearance-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.appearance-panel :is(h2, p, label) {
+  margin: 0;
+}
+.appearance-panel select {
+  min-width: 198px;
+}
+
+@media (min-width: 1101px) and (max-width: 1380px) {
+  .app-header {
+    gap: 4px;
+    padding-inline: 2%;
+  }
+  .app-header :is(.nav-button, .tools summary) {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  .app-header .account-button {
+    padding-inline: 13px;
+  }
+}
+@media (max-width: 1100px) {
+  .app-header .theme-toggle {
+    margin-left: auto;
+  }
+  .app-header .backup-button {
+    margin-left: 0;
+  }
+}
+@media (max-width: 440px) {
+  .app-header {
+    gap: 2px;
+    padding-inline: 10px;
+  }
+  .app-header .theme-toggle {
+    width: 36px;
+  }
+}
+@media (max-width: 355px) {
+  .app-header .brand {
+    font-size: 17px;
+  }
+  .app-header .brand img {
+    width: 24px;
+    height: 24px;
+    margin-right: 4px;
+  }
+  .app-header .account-button {
+    padding-inline: 8px;
+  }
+  .app-header :is(.backup-button, .menu-toggle) {
+    width: 34px;
+  }
+}
+
+/* The light editor uses CodeMirror's default syntax palette. */
+:root[data-theme="light"] .workbench .cm-editor {
+  background: #fbfdfc;
+  color: #183431;
+  border: 1px solid var(--line);
+}
+:root[data-theme="light"] .workbench .cm-gutters {
+  background: #eef4f1;
+  color: #506466;
+}
+:root[data-theme="light"] .workbench .cm-placeholder {
+  color: #5a6f6c;
+}
+:root[data-theme="light"] .workbench :is(.cm-activeLine, .cm-activeLineGutter) {
+  background: #08765a0b;
+}
+:root[data-theme="light"] #draft::placeholder {
+  color: var(--muted);
+}
+
+/* Surfaces and tokens shared by all views, including the modal outside #app. */
+:root[data-theme="dark"],
+:root[data-theme="dark"] .prep {
+  color-scheme: dark;
+  --bg: #0d171a;
+  --panel: #162428;
+  --raised: #203237;
+  --ink: #edf6f3;
+  --muted: #afc3c2;
+  --line: #32474b;
+  --accent: #64e1b3;
+  --blue: var(--accent);
+  --soft: #173b35;
+  --danger: #ffaca5;
+  --on-accent: #092b22;
+  --warning: #ffcf86;
+  --warning-bg: #43331f;
+  --error-bg: #48272e;
+}
+[data-theme="dark"] body:has(.landing) {
+  background: var(--bg);
+}
+[data-theme="dark"] .app-header #site-nav,
+[data-theme="dark"]
+  :is(
+    .app-header,
+    .tools > div,
+    .sheet,
+    .metrics article,
+    .challenge,
+    .progress-stats article,
+    .lab-cell
+  ) {
+  background: var(--panel);
+  border-color: var(--line);
+}
+[data-theme="dark"]
+  :is(
+    button:hover,
+    .lab-cell,
+    input,
+    textarea,
+    select,
+    .app-header .account-button,
+    .pitch .actions button:not(.primary)
+  ) {
+  border-color: #486267;
+}
+[data-theme="dark"] button.primary,
+[data-theme="dark"] .habit .practiced b {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+[data-theme="dark"] button.primary:hover {
+  background: #90edc9;
+}
+[data-theme="dark"]
+  :is(button, summary, a, select, input, textarea):focus-visible {
+  outline-color: var(--accent);
+}
+[data-theme="dark"] :is(input, textarea)::placeholder {
+  color: #97adad;
+}
+[data-theme="dark"]
+  :is(
+    .app-header .account-button,
+    .nav-button,
+    .tools summary,
+    .cycle button,
+    .topic-tabs button,
+    .progress-stats strong,
+    .plan-preview,
+    .challenge p
+  ) {
+  color: var(--ink);
+}
+[data-theme="dark"]
+  :is(
+    .nav-button.active,
+    .tools summary:hover,
+    .tools[open] summary,
+    .pitch .eyebrow,
+    .task.done,
+    .current strong,
+    .task.current strong:before,
+    .prep .sheet .task.current,
+    .prep .sheet .task.done,
+    .pattern-flow li:before,
+    .reasoning-steps strong,
+    .clock,
+    .empty-icon,
+    .nav-count,
+    .sequence
+  ) {
+  color: var(--accent);
+}
+[data-theme="dark"]
+  :is(
+    .pitch > p,
+    .pitch small span,
+    .recall-space,
+    .progress-stats span,
+    .lab-cell small,
+    .sample-io span,
+    .interview-brief .line-order,
+    .interview-brief .sample-reason,
+    .plan-preview small,
+    .coach,
+    .recall-badge,
+    .answers span
+  ) {
+  color: var(--muted);
+}
+[data-theme="dark"]
+  :is(
+    .answers span,
+    .recall-badge,
+    .leaderboard-heading,
+    .cases,
+    .sample-io > div,
+    .lesson-cost > div,
+    .first-practice,
+    .habit .missed b,
+    .progress
+  ) {
+  background: var(--raised);
+}
+[data-theme="dark"]
+  :is(
+    .badge.easy,
+    .recall-badge.strong,
+    .sequence,
+    .nav-count,
+    .clock,
+    .empty-icon,
+    .answers button.right,
+    .topic-tabs button[aria-pressed="true"]
+  ) {
+  background: var(--soft);
+  color: var(--accent);
+}
+[data-theme="dark"]
+  :is(.badge.medium, .recall-badge.learning, .hint, .warning, .habit-icon) {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: #785d33;
+}
+[data-theme="dark"]
+  :is(
+    .badge.hard,
+    .recall-badge.retry,
+    .answers button[aria-pressed="true"]:not(.right)
+  ) {
+  background: var(--error-bg);
+  color: var(--danger);
+  border-color: #ba6768;
+}
+[data-theme="dark"]
+  :is(
+    .topic-tabs button[aria-pressed="true"],
+    .lab-cell.lab-active,
+    .company-grid button[aria-pressed="true"]
+  ) {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+[data-theme="dark"] .pitch .eyebrow i {
+  box-shadow: 0 0 0 5px var(--soft);
+}
+[data-theme="dark"] .demo-frame:before {
+  background: radial-gradient(ellipse at center, #1c926956, transparent 70%);
+}
+[data-theme="dark"] .challenge {
+  box-shadow: 0 20px 60px #020c0d55;
+}
+[data-theme="dark"] .snippet {
+  background: #0b171a;
+}
+[data-theme="dark"]
+  :is(.closing, .plan-preview, .lesson-example, .pattern-flow li) {
+  background: var(--soft);
+  border-color: var(--line);
+}
+[data-theme="dark"] :is(.habit, .dashboard .path, .resume-start) {
+  background: linear-gradient(120deg, var(--panel), #16342f);
+  border-color: var(--line);
+}
+[data-theme="dark"] .habit .rest b {
+  background: #1c3851;
+  color: #a3d5ff;
+}
+[data-theme="dark"] .habit li b {
+  border-color: #637f80;
+}
+[data-theme="dark"] .plan-progress::-webkit-progress-bar {
+  background: var(--raised);
+}
+[data-theme="dark"] .algorithm-lab {
+  background: var(--bg);
+  border-color: var(--line);
+}
+[data-theme="dark"] :is(.water-depth, #import-preview) {
+  color: #a3d5ff;
+}
+[data-theme="dark"] dialog::backdrop {
+  background: #03080ac9;
+}
+[data-theme="dark"] #notice {
+  background: #d6f5ea;
+  color: var(--on-accent);
+}

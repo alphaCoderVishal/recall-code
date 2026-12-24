@@ -1,7 +1,14 @@
 import { renderBrief } from "./briefs.js";
 import { companyView, practiceSummary } from "./company-views.js";
 import { storyAction, storyBank } from "./story-views.js";
-import { header, mark, quiz, drillView, topicPreview } from "./launch.js";
+import {
+  header,
+  mark,
+  themeToggle,
+  quiz,
+  drillView,
+  topicPreview,
+} from "./launch.js";
 import { designExercise, scoreDesign, saveDesign } from "./design.js";
 import { openSolvedImport } from "./import-solved.js";
 import { starters, runCases, resultsText } from "./runner.js";
@@ -418,8 +425,25 @@ function progressView() {
       "",
     )}</section><section class="settings-panel"><h2>${percent}% of your flashcards reviewed</h2><progress max="${p.total || 1}" value="${p.reviewed}" aria-label="Flashcards reviewed"></progress><p class="small muted">Reviewed means you rated a card at least once. Strong recall means its latest rating is Good or Easy—not permanent mastery. Spaced reviews still become due.</p></section><div class="progress-legend"><span class="recall-badge strong">Green: all active cards Good/Easy</span><span class="recall-badge retry">Red: at least one Again</span><span class="recall-badge learning">Amber: partial recall or Hard</span><span class="recall-badge new">Gray: unreviewed</span></div><div class="list">${p.questions.map((q) => `<article class="question-row progress-${q.state}"><div class="question-main"><div class="question-title">${esc(q.title)}</div>${progressBadge(q.id)}</div><button data-action="manage" data-id="${q.id}">Practice cards</button></article>`).join("") || '<div class="empty">Add questions from Explore 250 to start tracking progress.</div>'}</div><p class="small muted">Question colors exclude paused cards. Overall card totals include them.</p>`;
 }
+function appearancePanel() {
+  const selected = document.documentElement.dataset.appearance;
+  return `<section class="settings-panel appearance-panel">
+    <div><h2>Appearance</h2><p class="muted">Choose how RecallCode looks in this browser.</p></div>
+    <label>Theme<select id="appearance">${[
+      ["system", "Use device setting"],
+      ["light", "Light"],
+      ["dark", "Dark"],
+    ]
+      .map(
+        ([value, label]) =>
+          `<option value="${value}" ${value === selected ? "selected" : ""}>${label}</option>`,
+      )
+      .join("")}</select></label>
+  </section>`;
+}
+
 function settingsView() {
-  return `<div class="page-heading"><div><div class="eyebrow">DATA & BACKUP</div><h1>Your practice, under your control.</h1><p class="muted">${esc(syncLabel())}. Export a backup whenever you want.</p></div></div>${accountSection()}${practicePreferences()}<section class="settings-panel"><h2>Keep a copy of your progress</h2><p>Export includes design notes, imported problem IDs, your plan, timed results, questions, code, flashcards, schedules, and review history. Interview drafts stay in this tab. Clearing browser data removes the local copy.</p><div class="actions"><button class="primary" data-action="export">Export backup</button><button data-action="import">Restore backup</button></div><input id="import-file" type="file" accept="application/json,.json" hidden><hr><h2>Review scheduling</h2><label>New cards per day<input id="daily-limit" type="number" min="0" max="100" value="${data.settings?.newCardsPerDay ?? 10}"></label><p class="small muted">Due reviews come first. Set 0 to pause introducing new cards.</p><p>Again: retry after 1 minute. Hard: a short interval. Good: a normal interval. Easy: a longer interval. Each card’s interval adapts independently to your ratings.</p><p class="muted small">This app uses a simple SM-2-inspired scheduler. It does not claim Anki or FSRS compatibility. Question siblings are interleaved when possible. Solutions and full code are hidden behind their tabs.</p><hr><h2>Keyboard shortcuts</h2><p><kbd>Space</kbd> Reveal answer &nbsp; <kbd>1</kbd> Again &nbsp; <kbd>2</kbd> Hard &nbsp; <kbd>3</kbd> Good &nbsp; <kbd>4</kbd> Easy</p></section>`;
+  return `<div class="page-heading"><div><div class="eyebrow">DATA & BACKUP</div><h1>Your practice, under your control.</h1><p class="muted">${esc(syncLabel())}. Export a backup whenever you want.</p></div></div>${appearancePanel()}${accountSection()}${practicePreferences()}<section class="settings-panel"><h2>Keep a copy of your progress</h2><p>Export includes design notes, imported problem IDs, your plan, timed results, questions, code, flashcards, schedules, and review history. Interview drafts stay in this tab. Clearing browser data removes the local copy.</p><div class="actions"><button class="primary" data-action="export">Export backup</button><button data-action="import">Restore backup</button></div><input id="import-file" type="file" accept="application/json,.json" hidden><hr><h2>Review scheduling</h2><label>New cards per day<input id="daily-limit" type="number" min="0" max="100" value="${data.settings?.newCardsPerDay ?? 10}"></label><p class="small muted">Due reviews come first. Set 0 to pause introducing new cards.</p><p>Again: retry after 1 minute. Hard: a short interval. Good: a normal interval. Easy: a longer interval. Each card’s interval adapts independently to your ratings.</p><p class="muted small">This app uses a simple SM-2-inspired scheduler. It does not claim Anki or FSRS compatibility. Question siblings are interleaved when possible. Solutions and full code are hidden behind their tabs.</p><hr><h2>Keyboard shortcuts</h2><p><kbd>Space</kbd> Reveal answer &nbsp; <kbd>1</kbd> Again &nbsp; <kbd>2</kbd> Hard &nbsp; <kbd>3</kbd> Good &nbsp; <kbd>4</kbd> Easy</p></section>`;
 }
 
 let trackDesign = false;
@@ -739,7 +763,7 @@ function render() {
   editor = null;
   if (round) {
     app.innerHTML =
-      `<header class="app-header"><span class="brand">${mark}</span></header><main id="main">` +
+      `<header class="app-header"><span class="brand">${mark}</span>${themeToggle()}</header><main id="main">` +
       roundView(round) +
       "</main>";
     if (round.finished == null) {

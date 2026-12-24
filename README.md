@@ -4,6 +4,8 @@ SDE interview practice with a personalized daily plan, timed coding rounds, guid
 
 ## Interview preparation
 
+Use the moon or sun in the header to switch between dark and light mode, including during timed rounds. RecallCode follows the device theme until you choose a mode. The choice stays in this browser. To follow the device again, open **Data & backup → Appearance → Theme → Use device setting**.
+
 - Choose **Build my plan** to set a target role, experience level, interview date and daily coding budget. The dashboard prioritizes due problems, weak topics and related patterns, then shifts to mock interviews in the final ten days and review in the last three. Each saved round uses its scheduled slot. Flashcard practice is optional and separate.
 - Choose **Interviews** for a blind problem by difficulty and time limit, or try a five-minute round on the homepage. The timer continues while away. This tab stores the draft and deadline in session storage, scoped to the current account. Opening a hint rules out an independent rating. Finish, compare with the reference and save your assessment. Save an expired round as a timeout to schedule a retry.
 - Missed, assisted and timed-out problems return the next calendar day. Successive independent solves on different days schedule checks after 3, 7, 14 and 30 days. The planner may bring a review forward just before an interview.

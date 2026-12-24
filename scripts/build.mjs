@@ -49,6 +49,8 @@ await copyFile("src/styles.css", "dist/src/styles.css");
 await copyFile("src/prep.css", "dist/src/prep.css");
 await copyFile("src/practice.css", "dist/src/practice.css");
 await copyFile("src/launch.css", "dist/src/launch.css");
+await copyFile("src/theme.js", "dist/src/theme.js");
+await copyFile("src/theme.css", "dist/src/theme.css");
 const inter = "node_modules/@fontsource-variable/inter";
 await copyFile(inter + "/files/inter-latin-wght-normal.woff2", "dist/src/inter.woff2");
 await copyFile(inter + "/LICENSE", "dist/src/inter-LICENSE.txt");
