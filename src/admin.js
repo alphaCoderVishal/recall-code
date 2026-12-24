@@ -29,6 +29,10 @@ function draw(data) {
   ];
   const peak = Math.max(1, ...data.daily.map((d) => d.visitors));
   report.innerHTML = `<div class="metrics">${cards.map(([name, value]) => `<article>${name}<strong>${value}</strong></article>`).join("")}</div>
+    <section style="overflow:auto;margin-bottom:20px"><h2>Homepage actions</h2>
+    <p id="hero-total"></p>
+    <table><thead><tr><th>Button</th><th>Clicks</th><th>Visits with click</th><th>Click rate</th></tr></thead><tbody id="hero-actions"></tbody></table>
+    <p class="muted">Click rate is the share of visits to the homepage introduction that clicked each button at least once. Clicks include repeat taps. Signups and completed rounds are separate outcomes.</p></section>
     <section style="overflow:auto"><h2>Acquisition by platform</h2>
     <table><thead><tr><th>Source</th><th>Browsers</th><th>Visits</th><th>Signups</th><th>Share</th></tr></thead><tbody id="sources"></tbody></table>
     <p class="muted">Signups count confirmed accounts created in this UTC period. A tagged or recognized referral starts a new visit when the platform changes. Signups are credited to the active visit. Unmatched signups and older traffic appear under Unknown.</p></section>
@@ -46,6 +50,13 @@ function draw(data) {
   function row(id, values) {
     const tr = report.querySelector(id).insertRow();
     for (const value of values) tr.insertCell().textContent = value;
+  }
+  report.querySelector("#hero-total").textContent = data.heroVisits == null ? "Tracking unavailable" : format(data.heroVisits)+" visits saw the introduction";
+  if (data.heroVisits != null) {
+    for (const [action,label] of Object.entries({round:"Blind round",import:"Import solved problems",demo:"Start demo",signup:"Sign up free"})) {
+      const item=data.heroActions.find(a=>a.action===action) || {clicks:0,visits:0};
+      row("#hero-actions",[label,format(item.clicks),format(item.visits),data.heroVisits ? (100*item.visits/data.heroVisits).toFixed(1)+"%" : "—"]);
+    }
   }
   const names = {youtube:"YouTube",instagram:"Instagram",x:"X",reddit:"Reddit",upwork:"Upwork",direct:"Direct / other",unknown:"Unknown"};
   for (const s of data.sources || []) {

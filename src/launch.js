@@ -221,18 +221,26 @@ const questions = [
 ];
 export function landing() {
   return `<div class="prep landing"><section class="intro">
- <div class="pitch"><div class="eyebrow"><i></i> Blind coding practice</div>
- <h1>You solved it last week.<br><em>Can you solve it today?</em></h1>
+ <div class="pitch"><div class="eyebrow"><i></i> Coding interview prep</div>
+ <h1>You solved it last week. <em>Can you solve it today?</em></h1>
  <p>Import solved problems and try a timed retest with the topic hidden. See what you can solve without hints and when to try again.</p>
- <div class="actions"><button class="primary" data-action="imported">Import solved problems ${icon("arrow")}</button><button data-action="start-round" data-id="rc-072" data-value="5">${icon("play")}Try a 5-minute interview</button></div>
- <small>${icon("check")} No sign-up required <span>·</span> Java, Python and C++</small><div class="founder-invite" aria-live="polite"></div></div>
- <div class="demo-frame"><article aria-label="Quick challenge" class="challenge" data-index="0">${drillView()}</article></div>
+ <div class="actions"><button class="primary" data-hero="import" data-action="imported">${icon("import")}Import Solved Problems</button><button data-hero="round" data-action="start-round" data-id="rc-072" data-value="5">${icon("play")}Try a 5-Minute Blind Round</button></div>
+ <small>Free • No sign-up required • Java, Python &amp; C++</small>
+ <div class="founder-invite" aria-live="polite"></div>
+ <div class="hero-extra">Also includes System Design diagram drills, written follow-up mocks, and STAR behavioral prep.</div></div>
+ <div class="demo-frame"><article class="recall-demo" aria-label="Interactive recall demo">
+ <div class="demo-top"><span>${icon("spark")} Interactive demo</span><span>Sample round</span></div>
+ <div class="demo-body" aria-live="polite"></div>
+ <div class="demo-legend"><span>✓ Verified Independent</span><span>Assisted · Used hint</span></div>
+ </article></div>
  </section>
+ <section class="hero-quiz"><div><div class="eyebrow">Quick challenge</div><h2>Can you spot the mistake?</h2><p>Trace the code, pick an answer and see why it works.</p><button data-action="plan">Build my plan ${icon("arrow")}</button></div>
+ <article aria-label="Quick challenge" class="challenge" data-index="0">${drillView()}</article></section>
  <section class="inventory" aria-label="Practice library">${counts.map(([glyph, n, name]) => `<div>${icon(glyph)}<span><strong>${n}</strong>${name}</span></div>`).join("")}</section>
  <section class="discover"><div class="eyebrow kicker">Practice library</div><div class="split"><h2>Pick a pattern to practice</h2><button class="text-link" data-action="navigate" data-value="catalog">Browse all problems ${icon("arrow")}</button></div>
  <div id="topic-preview">${topicPreview()}</div></section>
  <section class="rhythm"><div><div class="eyebrow">Spaced revision</div><h2>Could you solve it again next week?</h2><p>Start a timed round with the topic hidden. Once you rate your answer, RecallCode picks a date for your next attempt.</p>
- <button data-action="plan">Build my plan</button></div>
+ <button data-action="imported">${icon("import")} Choose problems to retest</button></div>
  <div class="timeline"><div class="example-title">${icon("repeat")} Example review schedule</div>
  ${[
    ["Today", "Needed a hint", "Retry tomorrow"],

@@ -10,6 +10,8 @@ import { codeDiscussion } from "./mock-views.js";
 import {revision} from "./revision.js";
 import {independentSolve} from "./evidence.js";
 import { trackPage,trackRecall } from "./traffic.js";
+import { mountDemo } from "./hero.js";
+
 import { starter } from "./starters.js";
 import {
   submissionPanel,
@@ -1134,8 +1136,9 @@ function render() {
   if (screen === "dashboard") {
     trackRecall("home");
     const quick = '<section class="mobile-practice" aria-label="Mobile practice"><button data-action="navigate" data-value="review">Flashcards</button><button data-action="navigate" data-value="quiz">Quick quiz</button><button data-action="reminder-settings">Daily reminder</button><button data-action="install-help">Install app</button></section>';
-    (app.querySelector(".pitch") || app.querySelector("main")).insertAdjacentHTML(data.plan ? "afterbegin" : "beforeend", quick);
+    (app.querySelector(".demo-frame") || app.querySelector("main")).insertAdjacentHTML(data.plan ? "afterbegin" : "beforeend", quick);
   }
+  mountDemo(app.querySelector(".intro"));
   refreshInvitation();
   if (screen === "coach") {
     const host = app.querySelector("#coach");

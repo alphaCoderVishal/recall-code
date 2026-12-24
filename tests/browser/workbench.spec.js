@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 const btn = (page, name) => page.getByRole("button", { name, exact: true });
 const open = async (page) => {
   await page.goto("/");
-  await btn(page, "Try a 5-minute interview").click();
+  await btn(page, "Try a 5-Minute Blind Round").click();
 };
 const state = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("recallcode.v1")));

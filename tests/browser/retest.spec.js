@@ -6,9 +6,9 @@ test("homepage import opens a timed blind retest and schedules an assisted retry
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.locator(".pitch .primary")).toContainText(
-    "Import solved problems",
+    "Import Solved Problems",
   );
-  await button(page, "Import solved problems").click();
+  await button(page, "Import Solved Problems").click();
   await page
     .locator("#solved-input")
     .fill("https://leetcode.com/problems/binary-search/");
@@ -35,7 +35,7 @@ test("import only preserves schedule and offers a first retry after reload", asy
   page,
 }) => {
   await page.goto("/");
-  await button(page, "Import solved problems").click();
+  await button(page, "Import Solved Problems").click();
   await page.locator("#solved-input").fill("RC-171");
   await button(page, "Preview matches").click();
   await button(page, "Import only").click();

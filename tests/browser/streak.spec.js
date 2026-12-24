@@ -61,7 +61,7 @@ test("discarded rounds and design drafts do not count, completed design does", a
   page,
 }) => {
   await page.goto("/");
-  await click(page, "Try a 5-minute interview");
+  await click(page, "Try a 5-Minute Blind Round");
   await click(page, "End early");
   await click(page, "Discard");
   expect((await saved(page)).practiceDays).toBeUndefined();
