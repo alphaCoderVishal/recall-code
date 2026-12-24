@@ -41,6 +41,7 @@ export function assessment(r, outcome) {
   if (
     !validAttempt(a) ||
     r.timeout !== (outcome === "timeout") ||
+    (outcome === "accepted" && (!sampleVerified(r) || !r.sampleCheck.hidden)) ||
     (outcome === "verified" && !sampleVerified(r)) ||
     (!r.draft.trim() && outcome === "solo")
   )

@@ -1,34 +1,9 @@
 import { matchesOutput } from "./grading.js";
 import { casesFor } from "./briefs.js";
 export { casesFor };
-export const languages = ["Java", "Python", "C++"];
-const flavors = {
-  Java: /^openjdk-jdk-(\d+)/,
-  Python: /^cpython-3\.(\d+)\./,
-  "C++": /^gcc-(\d+)/,
-};
+import { languages, compilerFor } from "./compilers.js";
+export { languages, compilerFor };
 const api = "https://wandbox.org/api/";
-export const starters = {
-  Java: "import java.util.*;\n\nclass Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        // Read input and print the result\n    }\n}",
-  Python:
-    "import sys\n\ndef solve(data):\n    # Return the result\n    pass\n\nprint(solve(sys.stdin.read()))",
-  "C++":
-    "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    // Read input and print the result\n    return 0;\n}",
-};
-export function compilerFor(list, language) {
-  const re = flavors[language];
-  const supported = list.filter(
-    (c) => c.language === language && re.test(c.name),
-  );
-  const compiler = supported.sort(
-    (a, b) => Number(b.name.match(re)[1]) - Number(a.name.match(re)[1]),
-  )[0];
-  if (!compiler)
-    throw Error(
-      "The compiler is unavailable. Try another language or retry later.",
-    );
-  return compiler.name;
-}
 function originalCases(id, cases) {
   if (!/^rc-\d{3}$/.test(id)) return false;
   const originals = casesFor(id);
@@ -52,13 +27,32 @@ export function sampleVerified(r) {
     check.id === r.id &&
     check.language === r.language &&
     check.draft === r.draft &&
-    originalCases(r.id, r.cases)
+    (check.hidden === true || originalCases(r.id, r.cases))
   );
 }
-export function verdict(result, expected, id, input) {
+export function verdict(result, expected, id, input, language) {
   const output = String(result.program_output ?? "");
   const ok = String(result.status) === "0" && !result.signal;
-  const details = [result.compiler_error, result.program_error, result.signal]
+  const metrics = String(result.program_error ?? "").match(
+    /^RC_METRICS (\d{1,16}) (\d{1,12})$/m,
+  );
+  const timing = metrics
+    ? "Solve " +
+      (Number(metrics[1]) / 1e6).toFixed(3) +
+      " ms · " +
+      (Number(metrics[2]) / 1024).toFixed(1) +
+      " MiB " +
+      (language === "Java" ? "JVM heap in use" : "peak process RSS") +
+      " (starter estimate)"
+    : "";
+  const details = [
+    result.compiler_error,
+    metrics
+      ? result.program_error.replace(metrics[0], "").trim()
+      : result.program_error,
+    result.signal,
+    timing,
+  ]
     .filter(Boolean)
     .join("\n");
   const state = !ok
@@ -113,7 +107,7 @@ export async function runCases(
         save: false,
       }),
     });
-    const result = verdict(response, expected, id, input);
+    const result = verdict(response, expected, id, input, language);
     results.push(result);
     if (result.state === "Error" && response.compiler_error) break;
   }
@@ -166,6 +160,7 @@ export function restoreTools(r, saved) {
 }
 export function editorPanel(r, esc) {
   return `<section class="sheet workbench"><div class="split"><h2>Code editor</h2><select aria-label="Language" id="language">${languages.map((l) => `<option ${l === r.language ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+ <div class="actions editor-tools"><button data-action="focus-editor" aria-pressed="false">Expand editor</button><button data-action="wrap-code" aria-pressed="true">Wrap lines</button><label>Font size <select id="editor-font">${[14, 16, 18, 20, 22].map((n) => "<option>" + n + "</option>").join("")}</select></label></div>
  <div id="editor"></div>
  <div class="split editor-actions"><button data-action="template">Insert starter</button><small>${r.language === "Java" ? "Use class Main with a main method." : "Read stdin and print to stdout."}</small></div>
  <details class="cases" ${r.casesOpen ? "open" : ""}><summary>Test cases (${r.cases.length})</summary>
@@ -180,9 +175,29 @@ export function editorPanel(r, esc) {
    )
    .join("")}
  ${r.cases.length < 5 ? '<button data-action="add-case">Add test case</button>' : ""} <button data-action="restore-cases">Restore original examples</button></details>
- <p class="small muted">Run sends your code and test inputs to Wandbox for execution. Keep private data out. Pass both original examples without hints for sample verification. Custom runs count as practice only.</p><p class="small" id="check-status" aria-live="polite">${sampleVerified(r) ? "Verified on samples" : ""}</p>
- <div class="split"><button data-action="run">Run on Wandbox</button><button class="primary" data-action="finish">Finish round</button></div>
- <div id="run-output" aria-live="polite"></div></section>`;
+ <p class="small muted">Run sends code and inputs to Wandbox. Submit checks the original examples and sends code through RecallCode to Wandbox for two hidden cases. Submitted code is saved in this browser. Keep private data out. Use a starter for time and memory estimates.</p><p class="small" id="check-status" aria-live="polite">${sampleVerified(r) ? (r.sampleCheck.hidden ? "Accepted on hidden cases" : "Verified on samples") : ""}</p>
+ <div class="split"><button data-action="run" title="Ctrl or Command + Enter">Run on Wandbox</button><button class="primary" data-action="submit-code" title="Ctrl or Command + Shift + Enter">Submit solution</button><button data-action="finish">Finish round</button></div>
+ <p class="small muted">Ctrl/⌘ + Enter runs tests. Add Shift to submit.</p><div id="run-output" aria-live="polite"></div></section>`;
+}
+function difference(expected, output) {
+  if (!output.trim())
+    return "Expected " + expected + "\nNo output. Print the answer to stdout.";
+  const a = output.trimEnd().split(/\s+/),
+    b = expected.trimEnd().split(/\s+/);
+  const index = b.findIndex((value, i) => a[i] !== value);
+  const hint =
+    a.length !== b.length
+      ? "Expected " + b.length + " values, received " + a.length + "."
+      : index < 0
+        ? "Check row breaks and whitespace."
+        : "First difference at value " +
+          (index + 1) +
+          ". Expected " +
+          b[index] +
+          ", received " +
+          a[index] +
+          ".";
+  return "Expected " + expected + "\n" + hint;
 }
 export function resultsText({ compiler, results }) {
   return [
@@ -190,7 +205,7 @@ export function resultsText({ compiler, results }) {
     ...results.map(({ state, details, output, expected }, i) =>
       [
         `Case ${i + 1} · ${state}`,
-        state === "Failed" ? "Expected " + expected : "",
+        state === "Failed" ? difference(expected, output) : "",
         output ? "Output " + output : "",
         details,
       ]

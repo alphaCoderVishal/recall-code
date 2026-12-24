@@ -28,6 +28,8 @@ test("a rating starts a streak, weekly goals persist, and a rest day bridges mid
   }
   await expect(page.getByRole("status")).toContainText("Rest day earned");
   await page.reload();
+  await expect(page).toHaveURL(/#\/review$/);
+  await click(page, "Progress");
   await expect(panel).toContainText("3-day streak");
   await expect(panel).toContainText("3 / 5 days");
   await page.clock.fastForward(2 * 86400000);
@@ -48,6 +50,9 @@ test("a rating starts a streak, weekly goals persist, and a rest day bridges mid
   await click(page, "Reveal answer");
   await click(page, /1 Again/);
   await page.reload();
+  await expect(page).toHaveURL(/#\/review$/);
+  await click(page, "Menu");
+  await click(page, "Progress");
   await expect(panel).toContainText("4-day streak");
   expect((await saved(page)).practiceDays).toHaveLength(4);
 });
@@ -89,13 +94,11 @@ test("an older backup restores activity and offers a five-minute round with no c
     rating: "Good",
   });
   await click(page, "Data & backup");
-  await page
-    .locator("#import-file")
-    .setInputFiles({
-      name: "progress.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(data)),
-    });
+  await page.locator("#import-file").setInputFiles({
+    name: "progress.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
   await click(page, "Replace & restore");
   await click(page, "Progress");
   await expect(page.locator(".habit")).toContainText("1-day streak");

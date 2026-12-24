@@ -5,7 +5,7 @@ import graph from "./catalog/graph-dp-briefs.js";
 const briefs = { ...arrays, ...structures, ...graph };
 
 export function briefFor(q) {
-  const brief = briefs[q.number];
+  const brief = q.brief ?? briefs[q.number];
   if (!brief) throw Error(`Missing interview brief for ${q.id}`);
   return {
     ...brief,

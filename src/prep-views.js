@@ -146,8 +146,8 @@ export function interviewLobby(data) {
 export function report(data) {
   const stats = readiness(data.attempts);
   return `<div class="prep report"><div class="page-heading"><div><div class="eyebrow kicker">TIMED INTERVIEWS</div><h1>Interview readiness</h1>
-  <p class="muted">Verification covers the two original examples only. Self-assessments, including earlier solves, count as practice.</p></div>${navigate("interviews", "Take an interview", "primary")}</div>
-  ${metrics(stats)}<div class="prep-grid">${topicPanel(stats)}<section class="sheet"><h2>Recent rounds</h2>
+  <p class="muted">Run checks two examples. Submit adds two hidden cases. Self-assessments, including earlier solves, count as practice.</p></div>${navigate("interviews", "Take an interview", "primary")}</div>
+  ${metrics(stats)}<div class="prep-grid">${topicPanel(stats)}<section class="sheet"><h2>Recent rounds</h2><button data-action="navigate" data-value="submissions">Submission history</button>
   ${
     (data.attempts ?? [])
       .slice(-10)
@@ -179,8 +179,8 @@ export function roundView(r) {
     ${
       finished
         ? `<section class="sheet"><h2>${r.timeout ? "Time’s up" : "How did you do?"}</h2><p>${r.timeout ? "Save this timeout to schedule a retry tomorrow." : "Compare your answer with the guide. Check correctness, complexity and edge cases before rating yourself."}</p>
-    <div class="actions">${(r.timeout ? ["timeout"] : r.hint ? ["helped", "missed"] : r.draft.trim() ? [sampleVerified(r) ? "verified" : "solo", "helped", "missed"] : ["missed"]).map((key, i) => `<button class="${i === 0 ? "primary" : ""}" data-action="assess" data-value="${key}">${key === "timeout" ? "Save timeout" : outcomes[key]}</button>`).join("")}</div>
-    <p class="muted small">${sampleVerified(r) ? "Both original examples passed. Hidden cases were not tested." : "Only hint-free runs that pass both original examples earn verified credit."} Only your result and timing are saved. Saving closes the draft.</p><button class="quiet" data-action="leave-round">Discard round</button></section>`
+    <div class="actions">${(r.timeout ? ["timeout"] : r.hint ? ["helped", "missed"] : r.draft.trim() ? [sampleVerified(r) ? (r.sampleCheck.hidden ? "accepted" : "verified") : "solo", "helped", "missed"] : ["missed"]).map((key, i) => `<button class="${i === 0 ? "primary" : ""}" data-action="assess" data-value="${key}">${key === "timeout" ? "Save timeout" : outcomes[key]}</button>`).join("")}</div>
+    <p class="muted small">${sampleVerified(r) ? (r.sampleCheck.hidden ? "All four cases passed. Check complexity and any remaining edge cases." : "Both original examples passed. Hidden cases were not tested.") : "Only hint-free runs that pass both original examples earn verified credit."} Saving closes the draft. Submitted programs stay in local submission history.</p><button class="quiet" data-action="leave-round">Discard round</button></section>`
         : ""
     }</div></div></div>`;
 }

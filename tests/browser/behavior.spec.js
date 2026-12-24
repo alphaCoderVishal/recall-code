@@ -47,7 +47,7 @@ test("resume questions stay private by default and drafts become rehearsal cards
   const saved = JSON.stringify(await state(page));
   expect(saved).not.toMatch(/private@example|secret dashboard|36%/);
   await page.reload();
-  await button(page, "View stories").click();
+  await expect(page).toHaveURL(/#\/behavior$/);
   await expect(page.locator(".story-preview")).toContainText("<script>");
   await button(page, "Edit story").click();
   await page
@@ -167,6 +167,8 @@ test("company plans launch rounds, designs and stories and preserve shared progr
     await part.fill("My specific contribution");
   await button(page, "Save story").click();
   await page.reload();
+  await expect(page).toHaveURL(/#\/tracks$/);
+  await button(page, "Progress").click();
   await expect(page.locator(".practice-summary")).toContainText("Amazon · 3/5");
   await button(page, "View track").click();
   await page.setViewportSize({ width: 360, height: 820 });

@@ -1,3 +1,4 @@
+import { catalogChunks } from "./catalog-chunks.mjs";
 import { mkdir, copyFile, readFile, writeFile, rm } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { build } from "esbuild";
@@ -42,7 +43,16 @@ if (dirname(output) !== process.cwd())
   throw new Error("Unsafe build output directory");
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-for (const file of ["index.html", "terms.html", "privacy.html", "favicon.svg", "sw.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"])
+for (const file of [
+  "index.html",
+  "terms.html",
+  "privacy.html",
+  "favicon.svg",
+  "sw.js",
+  "manifest.webmanifest",
+  "icon-192.png",
+  "icon-512.png",
+])
   await copyFile(file, `dist/${file}`);
 await mkdir("dist/src", { recursive: true });
 await copyFile("src/styles.css", "dist/src/styles.css");
@@ -52,13 +62,18 @@ await copyFile("src/launch.css", "dist/src/launch.css");
 await copyFile("src/theme.js", "dist/src/theme.js");
 await copyFile("src/theme.css", "dist/src/theme.css");
 const inter = "node_modules/@fontsource-variable/inter";
-await copyFile(inter + "/files/inter-latin-wght-normal.woff2", "dist/src/inter.woff2");
+await copyFile(
+  inter + "/files/inter-latin-wght-normal.woff2",
+  "dist/src/inter.woff2",
+);
 await copyFile(inter + "/LICENSE", "dist/src/inter-LICENSE.txt");
-await build({
+const { metafile } = await build({
+  metafile: true,
   entryPoints: ["src/app.js"],
   outdir: "dist/src",
-  splitting:true,
-  chunkNames:"modules/[name]-[hash]",
+  splitting: true,
+  plugins: [catalogChunks(questions)],
+  chunkNames: "modules/[name]-[hash]",
   bundle: true,
   format: "esm",
   platform: "browser",
@@ -71,6 +86,24 @@ await build({
     __REMINDERS_URL__: JSON.stringify(process.env.REMINDERS_URL || ""),
   },
 });
+const initial = new Set();
+function include(path) {
+  if (initial.has(path)) return;
+  initial.add(path);
+  for (const mod of metafile.outputs[path].imports) {
+    if (!mod.external && mod.kind !== "dynamic-import") include(mod.path);
+  }
+}
+include("dist/src/app.js");
+const bytes = [...initial].reduce(
+  (sum, path) => sum + metafile.outputs[path].bytes,
+  0,
+);
+if (bytes > 400000)
+  throw Error("Initial JS exceeds the 400 kB budget: " + bytes);
+if (Object.keys(metafile.inputs).some((path) => path.includes("judge/")))
+  throw Error("Judge files must stay out of the browser build");
+console.log("Initial JS: " + bytes + " bytes before compression.");
 await writeFile(
   "dist/_headers",
   `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://wandbox.org https://*.supabase.co wss://*.supabase.co ${process.env.REMINDERS_URL || ""}; worker-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'\n`,

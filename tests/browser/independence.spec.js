@@ -5,8 +5,8 @@ test("policy links, contact and independence statement are accessible on small s
   page,
 }) => {
   const errors = [];
-  page.on("pageerror", error => errors.push(error.message));
-  await page.emulateMedia({colorScheme: "dark"});
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
   for (const [name, route] of [
@@ -16,7 +16,10 @@ test("policy links, contact and independence statement are accessible on small s
     const link = page.getByRole("link", { name });
     await expect(link).toHaveAttribute("href", route);
     await page.goto(route);
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content","#101c1f");
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      "content",
+      "#101c1f",
+    );
     expect(errors).toEqual([]);
     await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
     await expect(page.locator('a[href^="mailto:"]')).toHaveCount(1);
@@ -40,7 +43,9 @@ test("the native curriculum and multi-platform import work without contacting co
   await expect(page.locator("body")).not.toContainText(/leetcode/i);
   await button(page, "Explore 250").click();
   await page.getByLabel("Search collection").fill("RC-001");
-  await expect(page.locator(".catalog-summary")).toContainText("1 question · Page");
+  await expect(page.locator(".catalog-summary")).toContainText(
+    "1 question · Page",
+  );
   await expect(page.locator(".question-title")).toHaveText(
     "RC-001 Target Pair",
   );
@@ -110,6 +115,8 @@ test("a returning guest keeps the old schedule, notes and streak on the first sa
   await button(page, "Reveal answer").click();
   await page.getByRole("button", { name: /3 Good/ }).click();
   await page.reload();
+  await expect(page).toHaveURL(/#\/review$/);
+  await button(page, "Progress").click();
   await expect(page.locator(".habit")).toContainText("4-day streak");
   const state = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("recallcode.v1")),

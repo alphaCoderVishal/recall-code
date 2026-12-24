@@ -52,6 +52,7 @@ export function header(screen, hasPlan, loggedIn, due) {
       ["library", "Questions"],
       ["studio", "Card studio"],
       ["history", "History"],
+      ["submissions","Submission history"],
       ["leaderboard", "Leaderboard"],
     ]
       .map(nav)
@@ -205,7 +206,7 @@ const questions = [
   ],
   [
     "What happens when I run code?",
-    `Write ${languages.slice(0, -1).join(", ")} or ${languages.at(-1)} in a timed round. Running a program sends your code and test inputs to Wandbox. Keep private data out of your code. You can also finish without running it. Study guides include Java reference solutions.`,
+    `Write ${languages.slice(0, -1).join(", ")} or ${languages.at(-1)} in a timed round. Running a program sends your code and test inputs to Wandbox. Submitting also runs hidden cases through RecallCode and saves your code in this browser. Keep private data out of your code. You can also finish without running it. Study guides include Java reference solutions.`,
   ],
   [
     "How does RecallCode measure progress?",

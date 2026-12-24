@@ -21,7 +21,7 @@ export async function buildCatalog({ allowPartial = false } = {}) {
   await mkdir("src", { recursive: true });
   await writeFile(
     "src/catalog-data.js",
-    `// Generated from the researched catalog. Do not edit.\nexport default ${JSON.stringify(publicQuestions)};\n`,
+    `// Generated from the researched catalog. Do not edit.\nexport async function prepare(){}\nexport default ${JSON.stringify(publicQuestions)};\n`,
   );
   return questions;
 }

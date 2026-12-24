@@ -118,7 +118,7 @@ export const companies = {
 export function stepDone(data, step) {
   if (step.kind === "coding")
     return !!data.attempts?.some(
-      (a) => a.id === step.id && a.outcome === "verified",
+      (a) => a.id === step.id && ["verified", "accepted"].includes(a.outcome),
     );
   if (step.kind === "design")
     return !!data.designs?.some((d) => d.id === step.id && d.complete);

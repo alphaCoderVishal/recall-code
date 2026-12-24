@@ -35,6 +35,7 @@ export const tracks = {
 export const levels = ["Student / new grad", "1–3 years", "4+ years"];
 export const budgets = [15, 30, 45, 60, 90, 120];
 export const outcomes = {
+  accepted: "Accepted on hidden cases",
   verified: "Verified on samples",
   solo: "Self-assessed solve",
   helped: "Needed help",
@@ -78,7 +79,7 @@ export function validAttempt(a) {
     typeof a.outcome === "string" &&
     Object.hasOwn(outcomes, a.outcome) &&
     typeof a.hint === "boolean" &&
-    !(a.hint && ["solo", "verified"].includes(a.outcome))
+    !(a.hint && ["solo", "verified", "accepted"].includes(a.outcome))
   );
 }
 export { promptFor } from "./briefs.js";
@@ -94,7 +95,7 @@ export function readiness(attempts = [], now = Date.now()) {
     const q = byId.get(a.id),
       prior = latest.get(a.id);
     const day = dateKey(a.at),
-      verified = a.outcome === "verified";
+      verified = ["verified", "accepted"].includes(a.outcome);
     const group = groups.get(topic(q)) ?? {
       name: topic(q),
       total: 0,
@@ -107,7 +108,10 @@ export function readiness(attempts = [], now = Date.now()) {
     }
     groups.set(group.name, group);
     // Count only the first retest on a later day after an independent solve.
-    if (prior?.outcome === "verified" && day > dateKey(prior.at)) {
+    if (
+      ["verified", "accepted"].includes(prior?.outcome) &&
+      day > dateKey(prior.at)
+    ) {
       retests++;
       if (verified) kept++;
     }

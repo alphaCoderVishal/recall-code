@@ -1,3 +1,12 @@
+import { starter } from "./starters.js";
+import {
+  submissionPanel,
+  showSubmissions,
+  submissions,
+} from "./submissions.js";
+import { submit } from "./submit.js";
+import { prepare } from "./catalog-data.js";
+import { readRoute, routeURL } from "./routes.js";
 import { renderBrief } from "./briefs.js";
 import { companyView, practiceSummary } from "./company-views.js";
 import { storyAction, storyBank } from "./story-views.js";
@@ -17,14 +26,8 @@ import {
   readDesign,
   validDesign,
 } from "./design.js";
-import { openSolvedImport } from "./import-solved.js";
-import {
-  starters,
-  runCases,
-  resultsText,
-  casesFor,
-  sampleVerified,
-} from "./runner.js";
+
+import { runCases, resultsText, casesFor, sampleVerified } from "./runner.js";
 import { interviewTurn, deviceReview } from "./interviewer.js";
 import {
   dashboard,
@@ -79,7 +82,12 @@ import {
   packData,
   unpackData,
 } from "./catalog.js";
-import { createCloud, cloudConfigured, cloudAuthMode } from "./cloud.js";
+import {
+  hasSession,
+  createCloud,
+  cloudConfigured,
+  cloudAuthMode,
+} from "./cloud.js";
 
 import {
   readFeedback,
@@ -467,6 +475,8 @@ function clearRun() {
     button = app.querySelector('[data-action="run"]');
   if (output) output.textContent = "";
   if (button) button.disabled = false;
+  const submitButton = app.querySelector('[data-action="submit-code"]');
+  if (submitButton) submitButton.disabled = false;
 }
 function invalidateCheck() {
   clearRun();
@@ -501,7 +511,8 @@ async function attachEditor(current) {
     host.firstChild.value = current.draft;
   }
 }
-async function executeRound() {
+async function executeRound(submitting = false) {
+  if (execution) return;
   if (!round.draft.trim())
     return notify("Write a program before running tests.");
   invalidateCheck();
@@ -509,10 +520,54 @@ async function executeRound() {
   const controller = (execution = new AbortController());
   const output = app.querySelector("#run-output"),
     button = app.querySelector('[data-action="run"]');
-  button.disabled = true;
+  const submitButton = app.querySelector('[data-action="submit-code"]');
+  button.disabled = submitButton.disabled = true;
   output.textContent = "Running on Wandbox…";
-  const timeout = setTimeout(() => controller.abort(), 45000);
+  const timeout = setTimeout(
+    () => controller.abort(),
+    submitting ? 95000 : 45000,
+  );
+  const active = () =>
+    execution === controller &&
+    !controller.signal.aborted &&
+    Date.now() < round.end;
+  const started = performance.now();
   try {
+    if (submitting) {
+      const result = await submit(round, controller.signal, (message) => {
+        if (active()) output.textContent = message;
+      });
+      if (!active()) return;
+      round.sampleCheck = result.check;
+      persistRound();
+      app.querySelector("#check-status").textContent =
+        result.state + (round.hint ? " · Assisted" : "");
+      output.textContent =
+        result.report +
+        "\nTotal with compilation and network: " +
+        ((performance.now() - started) / 1000).toFixed(2) +
+        " s";
+      const record = {
+        id: round.id,
+        at: Date.now(),
+        language: round.language,
+        code: round.draft,
+        hint: round.hint,
+        key: crypto.randomUUID(),
+        state: result.state,
+        summary: result.summary,
+      };
+      const account = cloudUser?.id;
+      try {
+        await submissions(account, (list) => [record, ...list]);
+      } catch {
+        if (account === cloudUser?.id)
+          notify(
+            "Verdict received. Local submission history could not be saved.",
+          );
+      }
+      return;
+    }
     const result = await runCases(round, controller.signal);
     if (
       execution === controller &&
@@ -534,7 +589,7 @@ async function executeRound() {
   } finally {
     clearTimeout(timeout);
     if (execution === controller) {
-      button.disabled = false;
+      button.disabled = submitButton.disabled = false;
       execution = null;
     }
   }
@@ -802,6 +857,23 @@ function interviewAction(name, value, targetId) {
   }
   if (name === "device-review") return askDevice();
   if (round.finished != null) return;
+  if (name === "submit-code") return executeRound(true);
+  if (name === "focus-editor") {
+    const panel = app.querySelector(".workbench");
+    const expanded = panel.classList.toggle("expanded");
+    const button = panel.querySelector('[data-action="focus-editor"]');
+    button.setAttribute("aria-pressed", String(expanded));
+    button.textContent = expanded ? "Restore layout" : "Expand editor";
+    if (!expanded) panel.scrollIntoView({ block: "nearest" });
+    return;
+  }
+  if (name === "wrap-code") {
+    const button = app.querySelector('[data-action="wrap-code"]');
+    const enabled = button.getAttribute("aria-pressed") !== "true";
+    button.setAttribute("aria-pressed", String(enabled));
+    editor?.wrap(enabled);
+    return;
+  }
   if (name === "run") return executeRound();
   if (name === "enable-mock") round.mock = true;
   if (name === "reply") {
@@ -821,11 +893,11 @@ function interviewAction(name, value, targetId) {
         "This replaces your code with a starter program for the selected language.",
         () => {
           if (round && round.finished == null)
-            changeDraft(starters[round.language]);
+            changeDraft(starter(catalogById.get(round.id), round.language));
         },
         "Replace code",
       );
-    changeDraft(starters[round.language]);
+    changeDraft(starter(catalogById.get(round.id), round.language));
   }
   if (["add-case", "remove-case", "restore-cases", "hint"].includes(name))
     invalidateCheck();
@@ -847,12 +919,87 @@ function interviewAction(name, value, targetId) {
   render();
   if (name === "finish") window.scrollTo(0, 0);
 }
+function loadSubmissions(id) {
+  const host = app.querySelector("#submissions");
+  if (host) void showSubmissions(host, cloudUser?.id, id, esc, catalogById);
+}
 function habitPanel(due) {
   const s = streakSummary(data);
   return streakView(s, due, remindersConfigured && pushSupported());
 }
 
+function restoreRoute() {
+  const route = readRoute(location.hash);
+  screen = route.screen;
+  designId =
+    screen === "design" && exercises.some((e) => e.id === route.id)
+      ? route.id
+      : null;
+  if (screen === "studio")
+    selected = data.questions.find((q) => q.id === route.id)?.id ?? selected;
+  if (screen === "catalog") {
+    catalogSearch = route.search.slice(0, 100);
+    catalogTopic = catalog.some((q) => q.tags.split(", ").includes(route.topic))
+      ? route.topic
+      : "";
+    catalogDifficulty = ["Easy", "Medium", "Hard"].includes(route.difficulty)
+      ? route.difficulty
+      : "";
+    catalogPage = route.page;
+  }
+}
+function syncRoute(replace = false) {
+  if (round || (location.hash && !location.hash.startsWith("#/"))) return;
+  const id =
+    screen === "design"
+      ? designId
+      : screen === "studio" && /^rc-\d{3}$/.test(selected)
+        ? selected
+        : null;
+  const hash = routeURL(
+    screen,
+    id,
+    screen === "catalog"
+      ? {
+          q: catalogSearch,
+          topic: catalogTopic,
+          level: catalogDifficulty,
+          page: catalogPage ? catalogPage + 1 : 0,
+        }
+      : {},
+  );
+  if (hash !== location.hash)
+    history[replace ? "replaceState" : "pushState"](
+      null,
+      "",
+      location.pathname + location.search + hash,
+    );
+}
+let paint = 0;
 function render() {
+  const ticket = ++paint;
+  const ids = round
+    ? [round.id]
+    : ["review", "studio", "history"].includes(screen)
+      ? data.questions.map((q) => q.catalogId)
+      : [];
+  const missing = ids.filter(
+    (id) => catalogById.has(id) && !catalogById.get(id).code,
+  );
+  if (missing.length) {
+    app.innerHTML = '<main aria-busy="true">Loading practice material…</main>';
+    prepare(missing)
+      .then(() => {
+        if (ticket === paint) render();
+      })
+      .catch(() => {
+        if (ticket === paint)
+          app.innerHTML =
+            '<main>Could not load practice material. <button data-action="retry-load">Retry</button></main>';
+      });
+    return;
+  }
+  syncRoute();
   clearInterval(timer);
   clearRun();
   reviewRequest?.abort();
@@ -866,6 +1013,11 @@ function render() {
     if (round.finished == null) {
       timer = setInterval(tick, 250);
       void attachEditor(round);
+    } else {
+      app
+        .querySelector(".solving > .stacked:last-child")
+        ?.insertAdjacentHTML("beforeend", submissionPanel(true));
+      loadSubmissions(round.id);
     }
     return;
   }
@@ -881,7 +1033,8 @@ function render() {
           data.attempts?.length)) ||
       (screen === "interviews" && data.attempts?.length) ||
       (screen === "review" && !activeCard() && completed));
-  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc, restoreDesign()) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Independent interview practice</span><span class="legal-links"><a href="/terms" target="_blank" rel="noopener">Terms of Service</a><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
+  app.innerHTML = `${header(screen, Boolean(data.plan), Boolean(cloudUser), due)}<main id="main">${blocked ? '<div class="warning" role="alert">Saved data could not be loaded. It has not been overwritten. Open Data & backup to export the original data or restore a valid backup.</div>' : ""}${screen === "submissions" ? submissionPanel() : screen === "tracks" ? companyView(data) : screen === "behavior" ? storyBank(data) : screen === "design" ? designExercise(data, designId, esc, restoreDesign()) : screen === "dashboard" ? practiceSummary(data) + dashboard(data, due) : screen === "interviews" ? interviewLobby(data) : screen === "profile" ? profileView(cloudUser, progressSummary(data), data.questions.length, accountSection()) : screen === "review" ? reviewView() : screen === "catalog" ? catalogView() : screen === "library" ? libraryView() : screen === "studio" ? studioView() : screen === "history" ? historyView() : screen === "progress" ? practiceSummary(data) + report(data) + progressView() : screen === "leaderboard" ? leaderboardView(board, Boolean(cloudUser), cloudConfigured, progressSummary(data).strong) : settingsView()}</main><footer><span>RecallCode · Independent interview practice</span><span class="legal-links"><a href="/terms" target="_blank" rel="noopener">Terms of Service</a><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></span><span><span id="sync-label">${esc(syncLabel())}</span> · <button class="quiet" data-action="navigate" data-value="settings">Manage data</button></span></footer>`;
+  if (screen === "submissions") loadSubmissions();
   if (showHabit)
     app.querySelector("main").insertAdjacentHTML("afterbegin", habitPanel(due));
   if (app.querySelector("#design-form"))
@@ -1023,6 +1176,10 @@ function setMenu(open) {
   else app.querySelector("#site-nav button").focus();
 }
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && app.querySelector(".workbench.expanded")) {
+    app.querySelector('[data-action="focus-editor"]').click();
+    return;
+  }
   if (e.key !== "Escape" || modal.open) return;
   const tools = app.querySelector(".tools[open]");
   if (tools) {
@@ -1039,6 +1196,34 @@ document.addEventListener("pointerdown", (e) => {
     app.querySelector(".tools").open = false;
 });
 async function action(name, value, targetId) {
+  if (name === "delete-submission") {
+    const account = cloudUser?.id;
+    return confirmAction(
+      "Delete submission?",
+      "This removes the saved code from this browser. Your practice results stay in place.",
+      () => {
+        void submissions(account, (list) =>
+          list.filter((item) => item.key !== value),
+        )
+          .then(() => {
+            if (account === cloudUser?.id) render();
+          })
+          .catch(() => notify("Could not delete this submission."));
+      },
+    );
+  }
+  if (name === "retry-load") return render();
+  if (["preview-catalog", "show-lab", "enroll"].includes(name)) {
+    const ticket = paint;
+    await prepare([targetId]);
+    if (ticket !== paint) return;
+  }
+  if (name === "reply" || name === "device-review") {
+    const current = round;
+    await prepare();
+    if (round !== current) return;
+  }
+  if (["login", "email-login"].includes(name)) await connectCloud();
   if (name === "reminder-settings") {
     await action("navigate", "settings");
     app.querySelector("#reminder-time").focus();
@@ -1076,7 +1261,11 @@ async function action(name, value, targetId) {
   }
   if (round || ["plan", "start-round", "random-round", "quiz"].includes(name))
     return interviewAction(name, value, targetId);
-  if (name === "imported")
+  if (name === "imported") {
+    const [{ openSolvedImport }] = await Promise.all([
+      import("./import-solved.js"),
+      prepare(),
+    ]);
     return openSolvedImport({
       openModal,
       modal,
@@ -1097,6 +1286,7 @@ async function action(name, value, targetId) {
         return true;
       },
     });
+  }
   if (name === "choose-company") {
     const next = { ...data };
     if (value) next.company = value;
@@ -1179,6 +1369,7 @@ async function action(name, value, targetId) {
     return;
   }
   if (name === "navigate" && value === "leaderboard") {
+    designId = null;
     screen = "leaderboard";
     render();
     return loadLeaderboard();
@@ -1228,6 +1419,7 @@ async function action(name, value, targetId) {
   if (name === "catalog-page") {
     catalogPage += Number(value);
     document.querySelector("#catalog-results").innerHTML = catalogResults();
+    syncRoute(true);
   }
   if (name === "login") {
     if (cloud) await cloud.login(value || "github");
@@ -1412,6 +1604,14 @@ app.addEventListener("click", (e) => {
   const b = e.target.closest("[data-action]");
   if (!b) return;
   e.preventDefault();
+  if (b.dataset.action === "copy-submission") {
+    const program = b.closest(".submission").querySelector("code").textContent;
+    void navigator.clipboard
+      .writeText(program)
+      .then(() => notify("Code copied."))
+      .catch(() => notify("Select the code to copy it."));
+    return;
+  }
   if (b.closest("#site-nav")) setMenu(false);
   action(b.dataset.action, b.dataset.value, b.dataset.id).catch(() =>
     notify("That action could not be completed. Your saved data is unchanged."),
@@ -1441,9 +1641,16 @@ app.addEventListener("input", (e) => {
     catalogSearch = e.target.value;
     catalogPage = 0;
     document.querySelector("#catalog-results").innerHTML = catalogResults();
+    syncRoute(true);
   }
 });
 app.addEventListener("change", async (e) => {
+  if (e.target.id === "editor-font") {
+    const content =
+      app.querySelector(".cm-editor") ?? app.querySelector("#draft");
+    if (content) content.style.fontSize = Number(e.target.value) + "px";
+    return;
+  }
   if (e.target.id === "weekly-goal") {
     if (!commit({ ...data, weeklyGoal: Number(e.target.value) })) {
       e.target.value = data.weeklyGoal ?? 3;
@@ -1482,11 +1689,13 @@ app.addEventListener("change", async (e) => {
     catalogDifficulty = e.target.value;
     catalogPage = 0;
     document.querySelector("#catalog-results").innerHTML = catalogResults();
+    syncRoute(true);
   }
   if (e.target.id === "catalog-topic") {
     catalogTopic = e.target.value;
     catalogPage = 0;
     document.querySelector("#catalog-results").innerHTML = catalogResults();
+    syncRoute(true);
   }
   if (e.target.id === "daily-limit") {
     const limit = Number(e.target.value);
@@ -1589,8 +1798,29 @@ window.addEventListener("storage", (e) => {
   }
 });
 installLessonInteractions();
-render();
-cloud = createCloud({
+restoreRoute();
+window.addEventListener("popstate", () => {
+  if (modal.open) modal.close();
+  if (round) return;
+  restoreRoute();
+  render();
+  if (screen === "leaderboard") void loadLeaderboard();
+  window.scrollTo(0, 0);
+});
+let connecting;
+async function connectCloud() {
+  if (!cloudConfigured) return;
+  if (!connecting)
+    connecting = prepare()
+      .then(() => createCloud(cloudOptions))
+      .then((client) => (cloud = client))
+      .catch((error) => {
+        connecting = null;
+        throw error;
+      });
+  return connecting;
+}
+const cloudOptions = {
   pack: packData,
   unpack: unpackData,
   onUser(user) {
@@ -1602,7 +1832,8 @@ cloud = createCloud({
       }
       designId = null;
       round = loadRound(user?.id);
-      screen = "dashboard";
+      if (user) restoreRoute();
+      else screen = "dashboard";
     }
     cloudUser = user;
     ++boardRequest;
@@ -1640,7 +1871,20 @@ cloud = createCloud({
     else if (!round && !designId) render();
     if (screen === "leaderboard" && status === "saved") void loadLeaderboard();
   },
+};
+if (!hasSession() && cloudConfigured) cloudStatus = "signedout";
+render();
+function resumeCloud() {
+  if (hasSession() && !cloud)
+    void connectCloud().catch(() =>
+      notify("Unable to load cloud sync. Try reconnecting."),
+    );
+}
+resumeCloud();
+window.addEventListener("storage", (e) => {
+  if (e.key?.endsWith("-auth-token")) resumeCloud();
 });
+window.addEventListener("online", resumeCloud);
 window.addEventListener("online", () => void cloud?.store.sync());
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") {

@@ -1,4 +1,3 @@
-import { createClient } from "@supabase/supabase-js";
 import { SyncStore } from "./sync-store.js";
 import { validateData } from "./model.js";
 import { oauthOptions } from "./auth-options.js";
@@ -8,8 +7,23 @@ const key = typeof __SUPABASE_KEY__ === "undefined" ? "" : __SUPABASE_KEY__;
 export const cloudConfigured = Boolean(url && key);
 export const cloudAuthMode =
   typeof __AUTH_MODE__ === "undefined" ? "github" : __AUTH_MODE__;
-export function createCloud({ onData, onStatus, onUser, pack, unpack }) {
+export function hasSession() {
+  if (!cloudConfigured) return false;
+  try {
+    return Boolean(
+      localStorage.getItem(
+        "sb-" + new URL(url).hostname.split(".")[0] + "-auth-token",
+      ) ||
+      location.search.includes("code=") ||
+      location.hash.includes("access_token="),
+    );
+  } catch {
+    return true;
+  }
+}
+export async function createCloud({ onData, onStatus, onUser, pack, unpack }) {
   if (!cloudConfigured) return null;
+  const { createClient } = await import("@supabase/supabase-js");
   const client = createClient(url, key, {
     auth: {
       flowType: "pkce",

@@ -336,3 +336,20 @@
 .flash .prompt {
   font-size: clamp(19px, 2vw, 25px);
 }
+
+.workbench .split {flex-wrap:wrap;gap:8px}
+.workbench .cm-editor {font-size:14px}
+.workbench.expanded {position:fixed;inset:0;z-index:100;overflow:auto;border-radius:0;margin:0;background:var(--panel,#fff)}
+.workbench.expanded .cm-editor {height:62vh}
+.workbench .editor-tools {gap:8px;margin:0 0 10px}
+.editor-tools button,.editor-tools label {font-size:13px;margin:0;padding:6px 9px}
+.editor-tools label {display:flex;gap:6px;align-items:center}
+.editor-tools [aria-pressed=true] {border-color:currentColor}
+.submission-panel {min-width:0;overflow-wrap:anywhere}
+.submission {padding:14px 0;border-top:1px solid var(--line,#aab1c2)}
+.submission summary {cursor:pointer;line-height:1.65}
+.submission pre {overflow:auto;max-height:45vh}
+.submission small {margin-left:1em}
+.workbench #check-status:not(:empty){font-weight:700}
+.workbench .actions,.submission .actions{flex-wrap:wrap}
+:root[data-theme="dark"] .workbench.expanded{background:#131e31}

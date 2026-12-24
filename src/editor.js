@@ -1,13 +1,14 @@
 import { basicSetup } from "codemirror";
-import { EditorView, placeholder } from "@codemirror/view";
-import { Compartment, EditorState } from "@codemirror/state";
+import { EditorView, placeholder, keymap } from "@codemirror/view";
+import { Compartment, EditorState, Prec } from "@codemirror/state";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { java } from "@codemirror/lang-java";
 import { python } from "@codemirror/lang-python";
 import { cpp } from "@codemirror/lang-cpp";
 export function mount(parent, r, change) {
   const language = { Java: java, Python: python, "C++": cpp }[r.language];
-  const theme = new Compartment();
+  const theme = new Compartment(),
+    wrap = new Compartment();
   const palette = () =>
     document.documentElement.dataset.theme === "dark" ? oneDark : [];
   const view = new EditorView({
@@ -17,7 +18,21 @@ export function mount(parent, r, change) {
       basicSetup,
       language(),
       theme.of(palette()),
-      EditorView.lineWrapping,
+      wrap.of(EditorView.lineWrapping),
+      Prec.highest(
+        keymap.of(
+          ["run", "submit-code"].map((name, i) => ({
+            key: i ? "Mod-Shift-Enter" : "Mod-Enter",
+            run: () => {
+              parent
+                .closest(".workbench")
+                .querySelector('[data-action="' + name + '"]')
+                .click();
+              return true;
+            },
+          })),
+        ),
+      ),
       placeholder("Write code here or insert a starter below…"),
       EditorView.contentAttributes.of({
         "aria-label": "Coding scratchpad",
@@ -34,6 +49,11 @@ export function mount(parent, r, change) {
   const update = () => view.dispatch({ effects: theme.reconfigure(palette()) });
   window.addEventListener("recallcode-theme", update);
   return {
+    wrap(enabled) {
+      view.dispatch({
+        effects: wrap.reconfigure(enabled ? EditorView.lineWrapping : []),
+      });
+    },
     destroy() {
       window.removeEventListener("recallcode-theme", update);
       view.destroy();
