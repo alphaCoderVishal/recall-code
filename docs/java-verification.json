@@ -1,7 +1,8 @@
 {
-  "verifiedAt": "2026-10-19T19:53:11.647Z",
+  "verifiedAt": "2026-12-24T17:12:35.716Z",
   "javaTarget": 17,
   "questionCount": 250,
   "passed": 250,
+  "examplesPerQuestion": 2,
   "failures": []
 }

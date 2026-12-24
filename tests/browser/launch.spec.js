@@ -8,7 +8,7 @@ test("three challenges explain answers without changing the learner's history", 
   const before = await page.evaluate(() =>
     localStorage.getItem("recallcode.v1"),
   );
-  await click(page, "[0, 1]");
+  await click(page, "[0, 3]");
   await expect(page.locator(".quiz-note")).toContainText("It prints [0, 0]");
   await expect(page.locator(".key-line")).toContainText("seen[x] = i");
   await click(page, "Next challenge");

@@ -188,8 +188,8 @@ export const labs = {
   "rc-050": {
     title: "Shrink the possible range",
     cases: [
-      { label: "Target present", values: [-1, 0, 3, 5, 9, 12], target: 9 },
-      { label: "Target absent", values: [-1, 0, 3, 5, 9, 12], target: 2 },
+      { label: "Target present", values: [-18, -4, 8, 11, 25, 90], target: 25 },
+      { label: "Target absent", values: [-18, -4, 8, 11, 25, 90], target: 2 },
     ],
     trace({ values, target }) {
       let l = 0,
@@ -236,8 +236,8 @@ export const labs = {
   "rc-072": {
     title: "Best earlier price",
     cases: [
-      { label: "Profitable trade", values: [7, 1, 5, 3, 6, 4] },
-      { label: "Falling prices", values: [7, 6, 4, 3, 1] },
+      { label: "Profitable trade", values: [16, 9, 12, 11, 14, 10] },
+      { label: "Falling prices", values: [24, 18, 15, 11, 7] },
     ],
     trace({ values }) {
       let low = Infinity,
@@ -437,8 +437,8 @@ Object.assign(labs, {
   "rc-039": {
     title: "Keep the window duplicate-free",
     cases: [
-      { label: "Repeated letters", text: "abcabcbb" },
-      { label: "One repeated letter", text: "bbbbb" },
+      { label: "Repeated letters", text: "zzprzpp" },
+      { label: "One repeated letter", text: "qqqq" },
       { label: "Jump past a duplicate", text: "abba" },
     ],
     trace({ text }) {
@@ -469,7 +469,7 @@ Object.assign(labs, {
   "extra-max-slice": {
     title: "Extend or start fresh",
     cases: [
-      { label: "Mixed signs", values: [-2, 1, -3, 4, -1, 2, 1, -5, 4] },
+      { label: "Mixed signs", values: [-8, 3, -5, 5, -2, 3, -7, 2] },
       { label: "All negative", values: [-3, -1, -2] },
     ],
     trace({ values }) {
@@ -505,7 +505,7 @@ Object.assign(labs, {
     title: "Build minimum counts by amount",
     cases: [
       { label: "Reachable amount", coins: [1, 3, 4], amount: 6 },
-      { label: "Impossible amount", coins: [2], amount: 3 },
+      { label: "Impossible amount", coins: [3, 6], amount: 8 },
     ],
     trace({ coins, amount }) {
       const dp = Array(amount + 1).fill(Infinity);
@@ -558,17 +558,17 @@ Object.assign(labs, {
       {
         label: "Overlapping groups",
         values: [
-          [1, 3],
-          [2, 6],
-          [8, 10],
-          [15, 18],
+          [2, 7],
+          [5, 9],
+          [12, 14],
+          [20, 26],
         ],
       },
       {
         label: "Touching endpoints",
         values: [
-          [1, 4],
-          [4, 5],
+          [6, 10],
+          [10, 12],
         ],
       },
     ],

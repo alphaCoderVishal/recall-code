@@ -7,8 +7,8 @@ export default [
     "slug": "add-reversed-digit-chains",
     "difficulty": "Medium",
     "tags": "Linked list",
-    "context": "Two nonempty lists store nonnegative integers least-significant digit first. Return their sum in the same representation; each node is one decimal digit.",
-    "examples": "[8,1] + [7] represents 18+7 and yields [5,2].",
+    "context": "Two counters store decimal digits in separate linked lists with units at the head. Add them into a new list in that same order, carrying as needed.",
+    "examples": "Input\n6 8 1\n9 4\nOutput\n5 3 2\nThe counters represent 186 and 49. Their total 235 begins with a 5 in storage.",
     "solution": "Walk both lists with a carry. Each output digit is the current sum modulo ten; division by ten carries exactly the unrepresented portion.",
     "timeComplexity": "O(m+n)",
     "spaceComplexity": "O(1), excluding output",
@@ -33,11 +33,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Add Reversed Digit Chains: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[8,1] + [7] represents 18+7 and yields [5,2].\n\nWalk both lists with a carry. Each output digit is the current sum modulo ten; division by ten carries exactly the unrepresented portion."
+        "front": "Add Reversed Digit Chains: what result do you get on this input, and why?\n6 8 1\n9 4",
+        "back": "5 3 2\n\nThe counters represent 186 and 49. Their total 235 begins with a 5 in storage."
       }
     ],
-    "testCode": "if (!(new Solution().addTwoNumbers(new ListNode(9),new ListNode(1)).next.val==1)) throw new AssertionError(\"LC 2 failed\");\nif (!(new Solution().addTwoNumbers(new ListNode(0),new ListNode(0)).val==0)) throw new AssertionError(\"LC 2 failed\");"
+    "testCode": "if (!(new Solution().addTwoNumbers(new ListNode(9),new ListNode(1)).next.val==1)) throw new AssertionError(\"RC-085 failed\");\nif (!(new Solution().addTwoNumbers(new ListNode(0),new ListNode(0)).val==0)) throw new AssertionError(\"RC-085 failed\");"
   },
   {
     "id": "rc-086",
@@ -46,8 +46,8 @@ export default [
     "slug": "unlink-by-distance-from-tail",
     "difficulty": "Medium",
     "tags": "Linked list",
-    "context": "Given a nonempty singly linked list and a valid n between one and its length, remove the nth node counted from the tail and return the head.",
-    "examples": "[4,7,9], n=3 becomes [7,9].",
+    "context": "Remove exactly one node from a chain. Its position n counts backward from the tail and is valid. Return the possibly changed head.",
+    "examples": "Input\n8 5 2 6 7\n3\nOutput\n8 5 6 7\nCounting back from 7 visits 7, 6 and then 2, so unlink 2.",
     "solution": "Start at a dummy predecessor. Advance fast n nodes, then move both until fast reaches the tail; slow then precedes the node to remove.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -72,11 +72,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Unlink by Distance from Tail: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[4,7,9], n=3 becomes [7,9].\n\nStart at a dummy predecessor. Advance fast n nodes, then move both until fast reaches the tail; slow then precedes the node to remove."
+        "front": "Unlink by Distance from Tail: what result do you get on this input, and why?\n8 5 2 6 7\n3",
+        "back": "8 5 6 7\n\nCounting back from 7 visits 7, 6 and then 2, so unlink 2."
       }
     ],
-    "testCode": "if (!(new Solution().removeNthFromEnd(new ListNode(1),1)==null)) throw new AssertionError(\"LC 19 failed\");\nif (!(new Solution().removeNthFromEnd(new ListNode(4,new ListNode(7)),2).val==7)) throw new AssertionError(\"LC 19 failed\");"
+    "testCode": "if (!(new Solution().removeNthFromEnd(new ListNode(1),1)==null)) throw new AssertionError(\"RC-086 failed\");\nif (!(new Solution().removeNthFromEnd(new ListNode(4,new ListNode(7)),2).val==7)) throw new AssertionError(\"RC-086 failed\");"
   },
   {
     "id": "rc-087",
@@ -85,8 +85,8 @@ export default [
     "slug": "merge-two-ordered-chains",
     "difficulty": "Easy",
     "tags": "Linked list",
-    "context": "Merge two ascending singly linked lists, reusing their nodes, into one ascending list. Either input may be empty.",
-    "examples": "[1,6] and [2,4] become [1,2,4,6].",
+    "context": "Splice two nondecreasing chains into one nondecreasing chain using their existing nodes. Preserve every occurrence of a repeated value.",
+    "examples": "Input\n-6 4 11\n-3 4 8\nOutput\n-6 -3 4 4 8 11\nBoth nodes labeled 4 survive between −3 and 8.",
     "solution": "Maintain a tail for the merged prefix. Append the smaller remaining head; because each input is sorted, it is globally the next smallest node.",
     "timeComplexity": "O(m+n)",
     "spaceComplexity": "O(1)",
@@ -111,11 +111,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Merge Two Ordered Chains: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[1,6] and [2,4] become [1,2,4,6].\n\nMaintain a tail for the merged prefix. Append the smaller remaining head; because each input is sorted, it is globally the next smallest node."
+        "front": "Merge Two Ordered Chains: what result do you get on this input, and why?\n-6 4 11\n-3 4 8",
+        "back": "-6 -3 4 4 8 11\n\nBoth nodes labeled 4 survive between −3 and 8."
       }
     ],
-    "testCode": "if (!(new Solution().mergeTwoLists(null,null)==null)) throw new AssertionError(\"LC 21 failed\");\nif (!(new Solution().mergeTwoLists(new ListNode(3),new ListNode(1)).next.val==3)) throw new AssertionError(\"LC 21 failed\");"
+    "testCode": "if (!(new Solution().mergeTwoLists(null,null)==null)) throw new AssertionError(\"RC-087 failed\");\nif (!(new Solution().mergeTwoLists(new ListNode(3),new ListNode(1)).next.val==3)) throw new AssertionError(\"RC-087 failed\");"
   },
   {
     "id": "rc-088",
@@ -124,8 +124,8 @@ export default [
     "slug": "merge-many-ordered-chains",
     "difficulty": "Hard",
     "tags": "Linked list, Heap",
-    "context": "Given an array of ascending linked lists, merge their nodes into a single ascending list. Lists and the array may be empty.",
-    "examples": "[[],[2,5],[1,4]] becomes [1,2,4,5].",
+    "context": "A batch contains sorted linked lists of different lengths, some empty. Merge their nodes into a single ascending chain, including ties.",
+    "examples": "Input\n[[3,9],[],[-1,7],[4,4]]\nOutput\n-1 3 4 4 7 9\nThe first live heads are 3, −1 and 4. Start with −1, then take 3.",
     "solution": "Keep each nonempty list head in a min-heap. Extracting the minimum emits the next global value; insert that node’s successor to preserve the frontier.",
     "timeComplexity": "O(N log k), N total nodes",
     "spaceComplexity": "O(k)",
@@ -150,11 +150,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Merge Many Ordered Chains: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[[],[2,5],[1,4]] becomes [1,2,4,5].\n\nKeep each nonempty list head in a min-heap. Extracting the minimum emits the next global value; insert that node’s successor to preserve the frontier."
+        "front": "Merge Many Ordered Chains: what result do you get on this input, and why?\n[[3,9],[],[-1,7],[4,4]]",
+        "back": "-1 3 4 4 7 9\n\nThe first live heads are 3, −1 and 4. Start with −1, then take 3."
       }
     ],
-    "testCode": "if (!(new Solution().mergeKLists(new ListNode[0])==null)) throw new AssertionError(\"LC 23 failed\");\nif (!(new Solution().mergeKLists(new ListNode[]{new ListNode(3),new ListNode(1)}).next.val==3)) throw new AssertionError(\"LC 23 failed\");"
+    "testCode": "if (!(new Solution().mergeKLists(new ListNode[0])==null)) throw new AssertionError(\"RC-088 failed\");\nif (!(new Solution().mergeKLists(new ListNode[]{new ListNode(3),new ListNode(1)}).next.val==3)) throw new AssertionError(\"RC-088 failed\");"
   },
   {
     "id": "rc-089",
@@ -163,8 +163,8 @@ export default [
     "slug": "exchange-neighboring-nodes",
     "difficulty": "Medium",
     "tags": "Linked list",
-    "context": "Swap every adjacent pair of nodes in a singly linked list without swapping stored values. Leave an unmatched final node in place.",
-    "examples": "[2,4,8] becomes [4,2,8].",
+    "context": "Exchange the nodes of every disjoint pair by relinking them. Leave a final unpaired node alone and never swap the payloads.",
+    "examples": "Input\n9 1 7 3 6\nOutput\n1 9 3 7 6\nThe first two links reverse 9 with 1. The next pair reverses 7 with 3.",
     "solution": "Track the predecessor of each pair. Reconnect predecessor to second, second to first, and first to the remainder, then advance to first.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -189,11 +189,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Exchange Neighboring Nodes: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[2,4,8] becomes [4,2,8].\n\nTrack the predecessor of each pair. Reconnect predecessor to second, second to first, and first to the remainder, then advance to first."
+        "front": "Exchange Neighboring Nodes: what result do you get on this input, and why?\n9 1 7 3 6",
+        "back": "1 9 3 7 6\n\nThe first two links reverse 9 with 1. The next pair reverses 7 with 3."
       }
     ],
-    "testCode": "if (!(new Solution().swapPairs(null)==null)) throw new AssertionError(\"LC 24 failed\");\nif (!(new Solution().swapPairs(new ListNode(2,new ListNode(4,new ListNode(8)))).val==4)) throw new AssertionError(\"LC 24 failed\");"
+    "testCode": "if (!(new Solution().swapPairs(null)==null)) throw new AssertionError(\"RC-089 failed\");\nif (!(new Solution().swapPairs(new ListNode(2,new ListNode(4,new ListNode(8)))).val==4)) throw new AssertionError(\"RC-089 failed\");"
   },
   {
     "id": "rc-090",
@@ -202,8 +202,8 @@ export default [
     "slug": "reverse-full-blocks-of-nodes",
     "difficulty": "Hard",
     "tags": "Linked list",
-    "context": "Reverse complete groups of k nodes in a singly linked list, changing links only. Any final group smaller than k stays in its original order; k is positive.",
-    "examples": "[1,2,3,4,5], k=3 becomes [3,2,1,4,5].",
+    "context": "Process the chain in blocks of k nodes. Reverse links within each complete block, retaining a shorter tail in its original order.",
+    "examples": "Input\n6 4 9 8 7 2 1\n3\nOutput\n9 4 6 2 7 8 1\nThe first six nodes make two full triples. The final 1 stays in place.",
     "solution": "First find the kth node to prove a full group exists. Reverse links until the saved successor, reconnect the group, and reuse the old first node as the next predecessor.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -228,11 +228,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Reverse Full Blocks of Nodes: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[1,2,3,4,5], k=3 becomes [3,2,1,4,5].\n\nFirst find the kth node to prove a full group exists. Reverse links until the saved successor, reconnect the group, and reuse the old first node as the next predecessor."
+        "front": "Reverse Full Blocks of Nodes: what result do you get on this input, and why?\n6 4 9 8 7 2 1\n3",
+        "back": "9 4 6 2 7 8 1\n\nThe first six nodes make two full triples. The final 1 stays in place."
       }
     ],
-    "testCode": "if (!(new Solution().reverseKGroup(new ListNode(1),2).val==1)) throw new AssertionError(\"LC 25 failed\");\nif (!(new Solution().reverseKGroup(new ListNode(1,new ListNode(2)),2).val==2)) throw new AssertionError(\"LC 25 failed\");\nListNode a=new ListNode(1,new ListNode(2,new ListNode(3,new ListNode(4,new ListNode(5)))));a=new Solution().reverseKGroup(a,3);int[] e={3,2,1,4,5};for(int v:e){if(a==null||a.val!=v)throw new AssertionError(\"groups\");a=a.next;}if(a!=null)throw new AssertionError(\"end\");"
+    "testCode": "if (!(new Solution().reverseKGroup(new ListNode(1),2).val==1)) throw new AssertionError(\"RC-090 failed\");\nif (!(new Solution().reverseKGroup(new ListNode(1,new ListNode(2)),2).val==2)) throw new AssertionError(\"RC-090 failed\");\nListNode a=new ListNode(1,new ListNode(2,new ListNode(3,new ListNode(4,new ListNode(5)))));a=new Solution().reverseKGroup(a,3);int[] e={3,2,1,4,5};for(int v:e){if(a==null||a.val!=v)throw new AssertionError(\"groups\");a=a.next;}if(a!=null)throw new AssertionError(\"end\");"
   },
   {
     "id": "rc-091",
@@ -241,8 +241,8 @@ export default [
     "slug": "circular-shift-of-a-chain",
     "difficulty": "Medium",
     "tags": "Linked list",
-    "context": "Rotate a singly linked list to the right by nonnegative k positions and return its new head. Empty lists are allowed.",
-    "examples": "[2,5,7], k=4 becomes [7,2,5].",
+    "context": "Move the last node to the head k times. Produce the same chain efficiently even when k greatly exceeds its length.",
+    "examples": "Input\n6 1 4 9 7\n8\nOutput\n4 9 7 6 1\nAfter one full cycle, three tail moves remain. The new head is 4.",
     "solution": "Measure length and reduce k modulo it. Temporarily link tail to head; the new tail is length-k-1 steps from the old head, where the cycle is cut.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -267,11 +267,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Circular Shift of a Chain: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[2,5,7], k=4 becomes [7,2,5].\n\nMeasure length and reduce k modulo it. Temporarily link tail to head; the new tail is length-k-1 steps from the old head, where the cycle is cut."
+        "front": "Circular Shift of a Chain: what result do you get on this input, and why?\n6 1 4 9 7\n8",
+        "back": "4 9 7 6 1\n\nAfter one full cycle, three tail moves remain. The new head is 4."
       }
     ],
-    "testCode": "if (!(new Solution().rotateRight(null,9)==null)) throw new AssertionError(\"LC 61 failed\");\nif (!(new Solution().rotateRight(new ListNode(2,new ListNode(5,new ListNode(7))),4).val==7)) throw new AssertionError(\"LC 61 failed\");"
+    "testCode": "if (!(new Solution().rotateRight(null,9)==null)) throw new AssertionError(\"RC-091 failed\");\nif (!(new Solution().rotateRight(new ListNode(2,new ListNode(5,new ListNode(7))),4).val==7)) throw new AssertionError(\"RC-091 failed\");"
   },
   {
     "id": "rc-092",
@@ -280,8 +280,8 @@ export default [
     "slug": "discard-repeated-runs-in-a-list",
     "difficulty": "Medium",
     "tags": "Linked list",
-    "context": "From an ascending list remove every value that occurs more than once, retaining only values that appeared exactly once.",
-    "examples": "[1,1,2,4,4,5] becomes [2,5].",
+    "context": "An ordered chain contains conflicting records when a key occurs more than once. Remove every record involved in a conflict, including the first copy.",
+    "examples": "Input\n1 1 4 7 7 8 9 9\nOutput\n4 8\nOnly 4 and 8 have no other node with the same key.",
     "solution": "A dummy node anchors the retained prefix. Detect equal-value runs; bypass an entire repeated run or advance the retained predecessor for a unique node.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -306,11 +306,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Discard Repeated Runs in a List: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[1,1,2,4,4,5] becomes [2,5].\n\nA dummy node anchors the retained prefix. Detect equal-value runs; bypass an entire repeated run or advance the retained predecessor for a unique node."
+        "front": "Discard Repeated Runs in a List: what result do you get on this input, and why?\n1 1 4 7 7 8 9 9",
+        "back": "4 8\n\nOnly 4 and 8 have no other node with the same key."
       }
     ],
-    "testCode": "if (!(new Solution().deleteDuplicates(new ListNode(1,new ListNode(1)))==null)) throw new AssertionError(\"LC 82 failed\");\nif (!(new Solution().deleteDuplicates(new ListNode(1,new ListNode(2))).next.val==2)) throw new AssertionError(\"LC 82 failed\");"
+    "testCode": "if (!(new Solution().deleteDuplicates(new ListNode(1,new ListNode(1)))==null)) throw new AssertionError(\"RC-092 failed\");\nif (!(new Solution().deleteDuplicates(new ListNode(1,new ListNode(2))).next.val==2)) throw new AssertionError(\"RC-092 failed\");"
   },
   {
     "id": "rc-093",
@@ -319,8 +319,8 @@ export default [
     "slug": "collapse-repeats-in-a-list",
     "difficulty": "Easy",
     "tags": "Linked list",
-    "context": "Compact an ascending linked list so each distinct value appears once, reusing existing nodes.",
-    "examples": "[2,2,3,3,3] becomes [2,3].",
+    "context": "Keep one representative node of each distinct value in a sorted chain. Unlink the remaining copies and preserve increasing order.",
+    "examples": "Input\n-2 -2 0 5 5 5 12\nOutput\n-2 0 5 12\nThe two copies of −2 become one node. The three fives also become one.",
     "solution": "At each node bypass an equal successor without advancing; advance only when the successor differs so the entire run is consumed.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -345,11 +345,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Collapse Repeats in a List: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[2,2,3,3,3] becomes [2,3].\n\nAt each node bypass an equal successor without advancing; advance only when the successor differs so the entire run is consumed."
+        "front": "Collapse Repeats in a List: what result do you get on this input, and why?\n-2 -2 0 5 5 5 12",
+        "back": "-2 0 5 12\n\nThe two copies of −2 become one node. The three fives also become one."
       }
     ],
-    "testCode": "if (!(new Solution().deleteDuplicates(null)==null)) throw new AssertionError(\"LC 83 failed\");\nif (!(new Solution().deleteDuplicates(new ListNode(2,new ListNode(2))).next==null)) throw new AssertionError(\"LC 83 failed\");"
+    "testCode": "if (!(new Solution().deleteDuplicates(null)==null)) throw new AssertionError(\"RC-093 failed\");\nif (!(new Solution().deleteDuplicates(new ListNode(2,new ListNode(2))).next==null)) throw new AssertionError(\"RC-093 failed\");"
   },
   {
     "id": "rc-094",
@@ -358,8 +358,8 @@ export default [
     "slug": "stable-split-around-a-pivot",
     "difficulty": "Medium",
     "tags": "Linked list",
-    "context": "Reorder a list so nodes with value below x precede nodes at least x. Preserve original order within both groups.",
-    "examples": "[4,1,3,2], x=3 becomes [1,2,4,3].",
+    "context": "Rewire a list so that nodes below a given cutoff precede all other nodes. Within each of those groups retain the original order.",
+    "examples": "Input\n8 2 5 9 1 5\n5\nOutput\n2 1 8 5 9 5\nThe low group is 2 then 1. Both fives stay in the other group.",
     "solution": "Build two stable chains using dummy heads, appending each encountered node to its group. End the high chain and concatenate it after the low chain.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -384,11 +384,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Stable Split Around a Pivot: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[4,1,3,2], x=3 becomes [1,2,4,3].\n\nBuild two stable chains using dummy heads, appending each encountered node to its group. End the high chain and concatenate it after the low chain."
+        "front": "Stable Split Around a Pivot: what result do you get on this input, and why?\n8 2 5 9 1 5\n5",
+        "back": "2 1 8 5 9 5\n\nThe low group is 2 then 1. Both fives stay in the other group."
       }
     ],
-    "testCode": "if (!(new Solution().partition(null,3)==null)) throw new AssertionError(\"LC 86 failed\");\nif (!(new Solution().partition(new ListNode(4,new ListNode(1)),3).next.val==4)) throw new AssertionError(\"LC 86 failed\");"
+    "testCode": "if (!(new Solution().partition(null,3)==null)) throw new AssertionError(\"RC-094 failed\");\nif (!(new Solution().partition(new ListNode(4,new ListNode(1)),3).next.val==4)) throw new AssertionError(\"RC-094 failed\");"
   },
   {
     "id": "rc-095",
@@ -397,8 +397,8 @@ export default [
     "slug": "reverse-a-list-segment",
     "difficulty": "Medium",
     "tags": "Linked list",
-    "context": "Reverse the segment between valid one-based positions left and right, leaving the rest of the list unchanged.",
-    "examples": "[1,2,3,4], left=2,right=3 becomes [1,3,2,4].",
+    "context": "A linked log has a section recorded backwards. Reverse the links from one-based position left through right, leaving the surrounding nodes untouched.",
+    "examples": "Input\n7 6 5 8 1\n2 4\nOutput\n7 8 5 6 1\nOnly the middle segment 6, 5, 8 changes direction.",
     "solution": "Stop before left. Repeatedly remove the node immediately after the segment’s original first node and insert it at the front of the segment.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -423,11 +423,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Reverse a List Segment: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[1,2,3,4], left=2,right=3 becomes [1,3,2,4].\n\nStop before left. Repeatedly remove the node immediately after the segment’s original first node and insert it at the front of the segment."
+        "front": "Reverse a List Segment: what result do you get on this input, and why?\n7 6 5 8 1\n2 4",
+        "back": "7 8 5 6 1\n\nOnly the middle segment 6, 5, 8 changes direction."
       }
     ],
-    "testCode": "if (!(new Solution().reverseBetween(new ListNode(1),1,1).val==1)) throw new AssertionError(\"LC 92 failed\");\nif (!(new Solution().reverseBetween(new ListNode(1,new ListNode(2)),1,2).val==2)) throw new AssertionError(\"LC 92 failed\");"
+    "testCode": "if (!(new Solution().reverseBetween(new ListNode(1),1,1).val==1)) throw new AssertionError(\"RC-095 failed\");\nif (!(new Solution().reverseBetween(new ListNode(1,new ListNode(2)),1,2).val==2)) throw new AssertionError(\"RC-095 failed\");"
   },
   {
     "id": "rc-096",
@@ -436,8 +436,8 @@ export default [
     "slug": "detect-a-cycle-in-a-chain",
     "difficulty": "Easy",
     "tags": "Linked list",
-    "context": "Determine whether following next pointers eventually revisits the same node. Node identity matters; duplicate values alone do not indicate a cycle.",
-    "examples": "A single node pointing to itself returns true; a single terminal node returns false.",
+    "context": "Starting with only a head pointer, determine whether following next links eventually visits a node twice. The final input number connects the tail to that zero-based index, or −1 ends the chain.",
+    "examples": "Input\n9 1 5 9 2\n2\nOutput\ntrue\nThe tail links to the node labeled 5, which the traversal has already visited.",
     "solution": "Move slow once and fast twice. In a cycle their relative position advances by one each round and must coincide; in an acyclic list fast reaches null.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -462,11 +462,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Detect a Cycle in a Chain: trace the algorithm on a small example, including its intermediate state.",
-        "back": "A single node pointing to itself returns true; a single terminal node returns false.\n\nMove slow once and fast twice. In a cycle their relative position advances by one each round and must coincide; in an acyclic list fast reaches null."
+        "front": "Detect a Cycle in a Chain: what result do you get on this input, and why?\n9 1 5 9 2\n2",
+        "back": "true\n\nThe tail links to the node labeled 5, which the traversal has already visited."
       }
     ],
-    "testCode": "if (!(!new Solution().hasCycle(new ListNode(1)))) throw new AssertionError(\"LC 141 failed\");\nif (!(!new Solution().hasCycle(null))) throw new AssertionError(\"LC 141 failed\");\nListNode a=new ListNode(2),b=new ListNode(2);a.next=b;b.next=a;if(!new Solution().hasCycle(a))throw new AssertionError(\"cycle identity\");"
+    "testCode": "if (!(!new Solution().hasCycle(new ListNode(1)))) throw new AssertionError(\"RC-096 failed\");\nif (!(!new Solution().hasCycle(null))) throw new AssertionError(\"RC-096 failed\");\nListNode a=new ListNode(2),b=new ListNode(2);a.next=b;b.next=a;if(!new Solution().hasCycle(a))throw new AssertionError(\"cycle identity\");"
   },
   {
     "id": "rc-097",
@@ -475,8 +475,8 @@ export default [
     "slug": "locate-the-cycle-entrance",
     "difficulty": "Medium",
     "tags": "Linked list",
-    "context": "Return the first node of a cycle reachable from head, or null when no cycle exists. Do not change the list.",
-    "examples": "For 1→2→3→2, return the node holding 2, not a new node with that value.",
+    "context": "Return the first node visited twice as you follow a chain, or null for a terminating chain. The harness connects the tail to the supplied zero-based position unless it is −1.",
+    "examples": "Input\n8 5 1 7 3\n3\nOutput\n7\nThe traversal enters the repeating segment at 7, then cycles through 3 and back to 7.",
     "solution": "Find a Floyd collision. Reset one pointer to head and advance both one step; the distance equations make them meet at the cycle entry.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -501,11 +501,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Locate the Cycle Entrance: trace the algorithm on a small example, including its intermediate state.",
-        "back": "For 1→2→3→2, return the node holding 2, not a new node with that value.\n\nFind a Floyd collision. Reset one pointer to head and advance both one step; the distance equations make them meet at the cycle entry."
+        "front": "Locate the Cycle Entrance: what result do you get on this input, and why?\n8 5 1 7 3\n3",
+        "back": "7\n\nThe traversal enters the repeating segment at 7, then cycles through 3 and back to 7."
       }
     ],
-    "testCode": "if (!(new Solution().detectCycle(null)==null)) throw new AssertionError(\"LC 142 failed\");\nif (!(new Solution().detectCycle(new ListNode(7))==null)) throw new AssertionError(\"LC 142 failed\");\nListNode a=new ListNode(1),b=new ListNode(2),c=new ListNode(3);a.next=b;b.next=c;c.next=b;if(new Solution().detectCycle(a)!=b)throw new AssertionError(\"cycle entry\");"
+    "testCode": "if (!(new Solution().detectCycle(null)==null)) throw new AssertionError(\"RC-097 failed\");\nif (!(new Solution().detectCycle(new ListNode(7))==null)) throw new AssertionError(\"RC-097 failed\");\nListNode a=new ListNode(1),b=new ListNode(2),c=new ListNode(3);a.next=b;b.next=c;c.next=b;if(new Solution().detectCycle(a)!=b)throw new AssertionError(\"cycle entry\");"
   },
   {
     "id": "rc-098",
@@ -514,8 +514,8 @@ export default [
     "slug": "weave-head-and-tail-nodes",
     "difficulty": "Medium",
     "tags": "Linked list",
-    "context": "Rewire a list in-place to alternate first, last, second, second-last, and so on. Preserve values and return no new list.",
-    "examples": "[1,2,3,4,5] becomes [1,5,2,4,3].",
+    "context": "Relink a chain by taking nodes alternately from the front and back of the original order, beginning at the front. Keep each payload attached to its node.",
+    "examples": "Input\n6 8 4 9 2 7\nOutput\n6 7 8 2 4 9\nStart with 6 and 7, then take 8 and 2 from the exposed ends.",
     "solution": "Split after the first half, reverse the second half, then alternate nodes. Each half supplies its next needed end in constant time.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -540,11 +540,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Weave Head and Tail Nodes: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[1,2,3,4,5] becomes [1,5,2,4,3].\n\nSplit after the first half, reverse the second half, then alternate nodes. Each half supplies its next needed end in constant time."
+        "front": "Weave Head and Tail Nodes: what result do you get on this input, and why?\n6 8 4 9 2 7",
+        "back": "6 7 8 2 4 9\n\nStart with 6 and 7, then take 8 and 2 from the exposed ends."
       }
     ],
-    "testCode": "if (!(new Solution().verify(1))) throw new AssertionError(\"LC 143 failed\");\nif (!(new Solution().verify(2))) throw new AssertionError(\"LC 143 failed\");\nListNode a=new ListNode(1,new ListNode(2,new ListNode(3,new ListNode(4,new ListNode(5)))));new Solution().reorderList(a);int[] expected={1,5,2,4,3};for(int v:expected){if(a==null||a.val!=v)throw new AssertionError(\"weave\");a=a.next;}if(a!=null)throw new AssertionError(\"termination\");"
+    "testCode": "if (!(new Solution().verify(1))) throw new AssertionError(\"RC-098 failed\");\nif (!(new Solution().verify(2))) throw new AssertionError(\"RC-098 failed\");\nListNode a=new ListNode(1,new ListNode(2,new ListNode(3,new ListNode(4,new ListNode(5)))));new Solution().reorderList(a);int[] expected={1,5,2,4,3};for(int v:expected){if(a==null||a.val!=v)throw new AssertionError(\"weave\");a=a.next;}if(a!=null)throw new AssertionError(\"termination\");"
   },
   {
     "id": "rc-099",
@@ -553,8 +553,8 @@ export default [
     "slug": "insert-nodes-into-sorted-position",
     "difficulty": "Medium",
     "tags": "Linked list",
-    "context": "Sort a singly linked list in ascending order using insertion sort. Insert each original node into its proper position in a growing sorted chain.",
-    "examples": "[3,1,2] becomes [1,2,3].",
+    "context": "Implement linked insertion sort. Take nodes one at a time from the unsorted suffix and insert each into its sorted location among processed nodes.",
+    "examples": "Input\n9 4 6 4 3\nOutput\n3 4 4 6 9\nAfter inserting 6, the sorted part reads 4, 6, 9. The final 3 becomes the head.",
     "solution": "Detach one input node at a time. Find the last sorted-prefix node with a value no larger than it and splice after that predecessor.",
     "timeComplexity": "O(n²)",
     "spaceComplexity": "O(1)",
@@ -579,11 +579,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Insert Nodes into Sorted Position: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[3,1,2] becomes [1,2,3].\n\nDetach one input node at a time. Find the last sorted-prefix node with a value no larger than it and splice after that predecessor."
+        "front": "Insert Nodes into Sorted Position: what result do you get on this input, and why?\n9 4 6 4 3",
+        "back": "3 4 4 6 9\n\nAfter inserting 6, the sorted part reads 4, 6, 9. The final 3 becomes the head."
       }
     ],
-    "testCode": "if (!(new Solution().insertionSortList(null)==null)) throw new AssertionError(\"LC 147 failed\");\nif (!(new Solution().insertionSortList(new ListNode(3,new ListNode(1))).val==1)) throw new AssertionError(\"LC 147 failed\");"
+    "testCode": "if (!(new Solution().insertionSortList(null)==null)) throw new AssertionError(\"RC-099 failed\");\nif (!(new Solution().insertionSortList(new ListNode(3,new ListNode(1))).val==1)) throw new AssertionError(\"RC-099 failed\");"
   },
   {
     "id": "rc-100",
@@ -592,8 +592,8 @@ export default [
     "slug": "merge-sort-a-chain",
     "difficulty": "Medium",
     "tags": "Linked list",
-    "context": "Sort a singly linked list in ascending order. Target O(n log n) time; the shown top-down merge sort uses recursion space.",
-    "examples": "[5,2,4] becomes [2,4,5].",
+    "context": "Sort a singly linked chain into nondecreasing order in O(n log n) time by merging ordered subchains. Return its new head.",
+    "examples": "Input\n17 -5 0 2 -9 2\nOutput\n-9 -5 0 2 2 17\nThe two negative nodes lead the result, followed by zero and both copies of 2.",
     "solution": "Split the list into disjoint halves, recursively sort each, and merge sorted heads. Balanced splitting yields logarithmic levels with linear work per level.",
     "timeComplexity": "O(n log n)",
     "spaceComplexity": "O(log n)",
@@ -618,11 +618,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Merge Sort a Chain: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[5,2,4] becomes [2,4,5].\n\nSplit the list into disjoint halves, recursively sort each, and merge sorted heads. Balanced splitting yields logarithmic levels with linear work per level."
+        "front": "Merge Sort a Chain: what result do you get on this input, and why?\n17 -5 0 2 -9 2",
+        "back": "-9 -5 0 2 2 17\n\nThe two negative nodes lead the result, followed by zero and both copies of 2."
       }
     ],
-    "testCode": "if (!(new Solution().sortList(null)==null)) throw new AssertionError(\"LC 148 failed\");\nif (!(new Solution().sortList(new ListNode(5,new ListNode(2))).val==2)) throw new AssertionError(\"LC 148 failed\");"
+    "testCode": "if (!(new Solution().sortList(null)==null)) throw new AssertionError(\"RC-100 failed\");\nif (!(new Solution().sortList(new ListNode(5,new ListNode(2))).val==2)) throw new AssertionError(\"RC-100 failed\");"
   },
   {
     "id": "rc-101",
@@ -631,8 +631,8 @@ export default [
     "slug": "first-shared-node",
     "difficulty": "Easy",
     "tags": "Linked list",
-    "context": "Given two acyclic singly linked lists, return their first shared node by identity, or null if they do not share a suffix. Do not modify either list.",
-    "examples": "Two distinct nodes both holding 3 do not intersect. A shared tail object does.",
+    "context": "Two acyclic chains may share a physical tail. Find the first node common to both paths without changing either. Matching values alone do not count.",
+    "examples": "Input\n8 4 2\n4 2\n6 9\nOutput\n6\nThe prefixes end with identical values but are built separately. Only the suffix starting at 6 shares storage.",
     "solution": "Switch each pointer to the other head when it reaches null. Both travel the same combined distance, aligning unequal prefixes before entering the shared suffix.",
     "timeComplexity": "O(m+n)",
     "spaceComplexity": "O(1)",
@@ -657,11 +657,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "First Shared Node: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Two distinct nodes both holding 3 do not intersect. A shared tail object does.\n\nSwitch each pointer to the other head when it reaches null. Both travel the same combined distance, aligning unequal prefixes before entering the shared suffix."
+        "front": "First Shared Node: what result do you get on this input, and why?\n8 4 2\n4 2\n6 9",
+        "back": "6\n\nThe prefixes end with identical values but are built separately. Only the suffix starting at 6 shares storage."
       }
     ],
-    "testCode": "if (!(new Solution().getIntersectionNode(new ListNode(1),new ListNode(1))==null)) throw new AssertionError(\"LC 160 failed\");\nif (!(new Solution().getIntersectionNode(null,null)==null)) throw new AssertionError(\"LC 160 failed\");\nListNode tail=new ListNode(7);if(new Solution().getIntersectionNode(new ListNode(1,tail),new ListNode(2,tail))!=tail)throw new AssertionError(\"shared tail\");"
+    "testCode": "if (!(new Solution().getIntersectionNode(new ListNode(1),new ListNode(1))==null)) throw new AssertionError(\"RC-101 failed\");\nif (!(new Solution().getIntersectionNode(null,null)==null)) throw new AssertionError(\"RC-101 failed\");\nListNode tail=new ListNode(7);if(new Solution().getIntersectionNode(new ListNode(1,tail),new ListNode(2,tail))!=tail)throw new AssertionError(\"shared tail\");"
   },
   {
     "id": "rc-102",
@@ -670,8 +670,8 @@ export default [
     "slug": "unlink-every-match",
     "difficulty": "Easy",
     "tags": "Linked list",
-    "context": "Remove every node with value val from a singly linked list and return its possibly empty head.",
-    "examples": "[4,2,4,3], val=4 becomes [2,3].",
+    "context": "Purge every node bearing a rejected value from a linked batch. Keep all other nodes in their original sequence and return the new head.",
+    "examples": "Input\n6 6 2 6 8 6\n6\nOutput\n2 8\nSkipping the leading sixes makes 2 the head. Only 8 survives after it.",
     "solution": "A dummy node handles leading removals. Keep a predecessor fixed while its successor matches; otherwise move it forward.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -696,11 +696,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Unlink Every Match: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[4,2,4,3], val=4 becomes [2,3].\n\nA dummy node handles leading removals. Keep a predecessor fixed while its successor matches; otherwise move it forward."
+        "front": "Unlink Every Match: what result do you get on this input, and why?\n6 6 2 6 8 6\n6",
+        "back": "2 8\n\nSkipping the leading sixes makes 2 the head. Only 8 survives after it."
       }
     ],
-    "testCode": "if (!(new Solution().removeElements(new ListNode(4,new ListNode(4)),4)==null)) throw new AssertionError(\"LC 203 failed\");\nif (!(new Solution().removeElements(new ListNode(2),4).val==2)) throw new AssertionError(\"LC 203 failed\");"
+    "testCode": "if (!(new Solution().removeElements(new ListNode(4,new ListNode(4)),4)==null)) throw new AssertionError(\"RC-102 failed\");\nif (!(new Solution().removeElements(new ListNode(2),4).val==2)) throw new AssertionError(\"RC-102 failed\");"
   },
   {
     "id": "rc-103",
@@ -709,8 +709,8 @@ export default [
     "slug": "reverse-a-node-chain",
     "difficulty": "Easy",
     "tags": "Linked list",
-    "context": "Reverse the next pointers of a singly linked list and return the new head. Empty input returns null.",
-    "examples": "[3,6,9] becomes [9,6,3].",
+    "context": "Reverse the direction of a singly linked route using its current nodes. Make the old tail the new head and terminate the chain at the old head.",
+    "examples": "Input\n6 2 8 3 1\nOutput\n1 3 8 2 6\nThe final link from 3 to 1 becomes the first link from 1 to 3.",
     "solution": "Maintain a reversed prefix and an untouched suffix. Save the suffix successor, point current to the prefix, then advance both boundaries.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -735,11 +735,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Reverse a Node Chain: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[3,6,9] becomes [9,6,3].\n\nMaintain a reversed prefix and an untouched suffix. Save the suffix successor, point current to the prefix, then advance both boundaries."
+        "front": "Reverse a Node Chain: what result do you get on this input, and why?\n6 2 8 3 1",
+        "back": "1 3 8 2 6\n\nThe final link from 3 to 1 becomes the first link from 1 to 3."
       }
     ],
-    "testCode": "if (!(new Solution().reverseList(null)==null)) throw new AssertionError(\"LC 206 failed\");\nif (!(new Solution().reverseList(new ListNode(3,new ListNode(6))).val==6)) throw new AssertionError(\"LC 206 failed\");"
+    "testCode": "if (!(new Solution().reverseList(null)==null)) throw new AssertionError(\"RC-103 failed\");\nif (!(new Solution().reverseList(new ListNode(3,new ListNode(6))).val==6)) throw new AssertionError(\"RC-103 failed\");"
   },
   {
     "id": "rc-104",
@@ -748,8 +748,8 @@ export default [
     "slug": "mirror-check-on-a-list",
     "difficulty": "Easy",
     "tags": "Linked list",
-    "context": "Check whether a list’s value sequence reads the same in both directions. The solution restores the original links before returning.",
-    "examples": "[2,5,2] is a palindrome; [2,5] is not.",
+    "context": "Compare a chain’s values in forward and backward order. Return whether they agree and leave the original links intact after the check.",
+    "examples": "Input\n7 4 9 4 7\nOutput\ntrue\nThe outer sevens match and both neighbors of 9 are fours.",
     "solution": "Find the midpoint, reverse the second half, compare corresponding values, and reverse it again to restore input.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -774,11 +774,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Mirror Check on a List: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[2,5,2] is a palindrome; [2,5] is not.\n\nFind the midpoint, reverse the second half, compare corresponding values, and reverse it again to restore input."
+        "front": "Mirror Check on a List: what result do you get on this input, and why?\n7 4 9 4 7",
+        "back": "true\n\nThe outer sevens match and both neighbors of 9 are fours."
       }
     ],
-    "testCode": "if (!(new Solution().isPalindrome(new ListNode(2,new ListNode(5,new ListNode(2)))))) throw new AssertionError(\"LC 234 failed\");\nif (!(!new Solution().isPalindrome(new ListNode(2,new ListNode(5))))) throw new AssertionError(\"LC 234 failed\");\nListNode a=new ListNode(1,new ListNode(2,new ListNode(1)));ListNode b=a.next,c=b.next;if(!new Solution().isPalindrome(a)||a.next!=b||b.next!=c||c.next!=null)throw new AssertionError(\"restore\");"
+    "testCode": "if (!(new Solution().isPalindrome(new ListNode(2,new ListNode(5,new ListNode(2)))))) throw new AssertionError(\"RC-104 failed\");\nif (!(!new Solution().isPalindrome(new ListNode(2,new ListNode(5))))) throw new AssertionError(\"RC-104 failed\");\nListNode a=new ListNode(1,new ListNode(2,new ListNode(1)));ListNode b=a.next,c=b.next;if(!new Solution().isPalindrome(a)||a.next!=b||b.next!=c||c.next!=null)throw new AssertionError(\"restore\");"
   },
   {
     "id": "rc-105",
@@ -787,8 +787,8 @@ export default [
     "slug": "erase-a-node-without-the-head",
     "difficulty": "Medium",
     "tags": "Linked list",
-    "context": "You receive only a non-tail node in a list with unique values. Remove its value from the list without access to the head.",
-    "examples": "Given the node holding 4 in 1→4→7, copy 7 into that node and bypass the old 7 node.",
+    "context": "The caller supplies a handle to an interior or first node, never the tail. Without seeing the head, make the list read as if the supplied value were removed. Preserve the order of all other values.",
+    "examples": "Input\n18 4 5 9 7\n9\nOutput\n18 4 5 7\nThe visible sequence must jump from 5 to 7 and be one node shorter.",
     "solution": "Copy the successor’s value into the given node and bypass the successor. This simulates deleting the supplied position because a successor is guaranteed.",
     "timeComplexity": "O(1)",
     "spaceComplexity": "O(1)",
@@ -813,11 +813,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Erase a Node Without the Head: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Given the node holding 4 in 1→4→7, copy 7 into that node and bypass the old 7 node.\n\nCopy the successor’s value into the given node and bypass the successor. This simulates deleting the supplied position because a successor is guaranteed."
+        "front": "Erase a Node Without the Head: what result do you get on this input, and why?\n18 4 5 9 7\n9",
+        "back": "18 4 5 7\n\nThe visible sequence must jump from 5 to 7 and be one node shorter."
       }
     ],
-    "testCode": "if (!(new Solution().check(4,7))) throw new AssertionError(\"LC 237 failed\");\nif (!(new Solution().check(-1,0))) throw new AssertionError(\"LC 237 failed\");"
+    "testCode": "if (!(new Solution().check(4,7))) throw new AssertionError(\"RC-105 failed\");\nif (!(new Solution().check(-1,0))) throw new AssertionError(\"RC-105 failed\");"
   },
   {
     "id": "rc-106",
@@ -826,8 +826,8 @@ export default [
     "slug": "regroup-nodes-by-position-parity",
     "difficulty": "Medium",
     "tags": "Linked list",
-    "context": "Group nodes at odd one-based positions before nodes at even positions, preserving order inside each group. Positions, not values, determine membership.",
-    "examples": "[8,3,6,1,9] becomes [8,6,9,3,1].",
+    "context": "Split a linked log by position parity, then join the odd positions ahead of the even ones. Reuse the nodes and keep each group stable.",
+    "examples": "Input\n6 2 4 9 3 5\nOutput\n6 4 3 2 9 5\nPositions 1, 3 and 5 supply 6, 4 and 3. The even positions follow.",
     "solution": "Maintain odd and even tails and save the first even node. Skip alternately to extend both chains, then append the even chain after the odd tail.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -852,11 +852,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Regroup Nodes by Position Parity: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[8,3,6,1,9] becomes [8,6,9,3,1].\n\nMaintain odd and even tails and save the first even node. Skip alternately to extend both chains, then append the even chain after the odd tail."
+        "front": "Regroup Nodes by Position Parity: what result do you get on this input, and why?\n6 2 4 9 3 5",
+        "back": "6 4 3 2 9 5\n\nPositions 1, 3 and 5 supply 6, 4 and 3. The even positions follow."
       }
     ],
-    "testCode": "if (!(new Solution().oddEvenList(null)==null)) throw new AssertionError(\"LC 328 failed\");\nif (!(new Solution().oddEvenList(new ListNode(8,new ListNode(3,new ListNode(6)))).next.val==6)) throw new AssertionError(\"LC 328 failed\");"
+    "testCode": "if (!(new Solution().oddEvenList(null)==null)) throw new AssertionError(\"RC-106 failed\");\nif (!(new Solution().oddEvenList(new ListNode(8,new ListNode(3,new ListNode(6)))).next.val==6)) throw new AssertionError(\"RC-106 failed\");"
   },
   {
     "id": "rc-107",
@@ -865,8 +865,8 @@ export default [
     "slug": "add-forward-digit-chains",
     "difficulty": "Medium",
     "tags": "Linked list, Stack",
-    "context": "Two nonempty lists represent decimal integers most-significant digit first. Return their sum in the same order without modifying inputs.",
-    "examples": "[2,8] + [7] yields [3,5].",
+    "context": "A pair of decimal counters stores its most significant digits at the heads of two chains. Return their sum as another forward-reading digit chain.",
+    "examples": "Input\n6 9 4\n8 7\nOutput\n7 8 1\nThe units produce a carry and the tens do too, giving 694 + 87 = 781.",
     "solution": "Push each number’s digits onto a stack, add from the least-significant end with carry, and prepend every computed result digit.",
     "timeComplexity": "O(m+n)",
     "spaceComplexity": "O(m+n)",
@@ -891,11 +891,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Add Forward Digit Chains: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[2,8] + [7] yields [3,5].\n\nPush each number’s digits onto a stack, add from the least-significant end with carry, and prepend every computed result digit."
+        "front": "Add Forward Digit Chains: what result do you get on this input, and why?\n6 9 4\n8 7",
+        "back": "7 8 1\n\nThe units produce a carry and the tens do too, giving 694 + 87 = 781."
       }
     ],
-    "testCode": "if (!(new Solution().addTwoNumbers(new ListNode(9),new ListNode(1)).val==1)) throw new AssertionError(\"LC 445 failed\");\nif (!(new Solution().addTwoNumbers(new ListNode(0),new ListNode(0)).val==0)) throw new AssertionError(\"LC 445 failed\");"
+    "testCode": "if (!(new Solution().addTwoNumbers(new ListNode(9),new ListNode(1)).val==1)) throw new AssertionError(\"RC-107 failed\");\nif (!(new Solution().addTwoNumbers(new ListNode(0),new ListNode(0)).val==0)) throw new AssertionError(\"RC-107 failed\");"
   },
   {
     "id": "rc-108",
@@ -904,8 +904,8 @@ export default [
     "slug": "find-the-second-middle-node",
     "difficulty": "Easy",
     "tags": "Linked list",
-    "context": "Return the middle node of a nonempty singly linked list. For an even number of nodes, return the second middle.",
-    "examples": "[1,2,3,4] returns the node holding 3.",
+    "context": "Select the central node of a nonempty chain in a single traversal. When two nodes straddle the center, choose the one nearer the tail.",
+    "examples": "Input\n5 7 4 2 6 9\nOutput\n2\nThe two middle nodes hold 4 and 2. The latter is closer to the tail.",
     "solution": "Advance slow one node and fast two. When fast cannot continue, slow has advanced floor(n/2) positions to the requested middle.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -930,11 +930,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Find the Second Middle Node: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[1,2,3,4] returns the node holding 3.\n\nAdvance slow one node and fast two. When fast cannot continue, slow has advanced floor(n/2) positions to the requested middle."
+        "front": "Find the Second Middle Node: what result do you get on this input, and why?\n5 7 4 2 6 9",
+        "back": "2\n\nThe two middle nodes hold 4 and 2. The latter is closer to the tail."
       }
     ],
-    "testCode": "if (!(new Solution().middleNode(new ListNode(1)).val==1)) throw new AssertionError(\"LC 876 failed\");\nif (!(new Solution().middleNode(new ListNode(1,new ListNode(2))).val==2)) throw new AssertionError(\"LC 876 failed\");"
+    "testCode": "if (!(new Solution().middleNode(new ListNode(1)).val==1)) throw new AssertionError(\"RC-108 failed\");\nif (!(new Solution().middleNode(new ListNode(1,new ListNode(2))).val==2)) throw new AssertionError(\"RC-108 failed\");"
   },
   {
     "id": "rc-109",
@@ -943,8 +943,8 @@ export default [
     "slug": "clone-a-chain-with-cross-links",
     "difficulty": "Medium",
     "tags": "Linked list, Hash map",
-    "context": "Deep-copy a list whose nodes have next and random pointers. Each random pointer is null or points to a node in the same list; copies must not share original nodes.",
-    "examples": "For A.next=B and A.random=B, copied A points to copied B through both links.",
+    "context": "Duplicate a chain with optional cross-links. Preserve its order and all link destinations by position. No link in the copy may refer to an original node.",
+    "examples": "Input\n[[4,2],[8,null],[4,0]]\nOutput\n[[4,2],[8,null],[4,0]]\nThe two nodes labeled 4 point to each other. Their copies must form a separate pair.",
     "solution": "First map every original node to a new node. In a second pass translate next and random through that map, so forward and backward random edges both resolve.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -969,11 +969,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Clone a Chain with Cross-Links: trace the algorithm on a small example, including its intermediate state.",
-        "back": "For A.next=B and A.random=B, copied A points to copied B through both links.\n\nFirst map every original node to a new node. In a second pass translate next and random through that map, so forward and backward random edges both resolve."
+        "front": "Clone a Chain with Cross-Links: what result do you get on this input, and why?\n[[4,2],[8,null],[4,0]]",
+        "back": "[[4,2],[8,null],[4,0]]\n\nThe two nodes labeled 4 point to each other. Their copies must form a separate pair."
       }
     ],
-    "testCode": "if (!(new Solution().copyRandomList(null)==null)) throw new AssertionError(\"LC 138 failed\");\nif (!(new Solution().check())) throw new AssertionError(\"LC 138 failed\");"
+    "testCode": "if (!(new Solution().copyRandomList(null)==null)) throw new AssertionError(\"RC-109 failed\");\nif (!(new Solution().check())) throw new AssertionError(\"RC-109 failed\");"
   },
   {
     "id": "rc-110",
@@ -982,8 +982,8 @@ export default [
     "slug": "flatten-nested-node-chains",
     "difficulty": "Medium",
     "tags": "Linked list, Stack",
-    "context": "Flatten a doubly linked structure with child lists into depth-first order. Insert each child chain before the original next chain; clear child pointers and maintain prev links.",
-    "examples": "1→2 with 1.child=3 flattens to 1→3→2.",
+    "context": "Flatten a doubly linked outline. Visit a node’s entire child outline before its next sibling, rebuild backward links and clear every child field.",
+    "examples": "Input\n9 4 2\n9:6 7\n6:3\nOutput\n9 6 3 7 4 2\nAfter 9, descend to 6 and then 3 before resuming with 7 and returning to 4.",
     "solution": "Push next before child on a stack so child is processed first. Append popped nodes to one chain, repairing both directions and clearing child.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -1008,11 +1008,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Flatten Nested Node Chains: trace the algorithm on a small example, including its intermediate state.",
-        "back": "1→2 with 1.child=3 flattens to 1→3→2.\n\nPush next before child on a stack so child is processed first. Append popped nodes to one chain, repairing both directions and clearing child."
+        "front": "Flatten Nested Node Chains: what result do you get on this input, and why?\n9 4 2\n9:6 7\n6:3",
+        "back": "9 6 3 7 4 2\n\nAfter 9, descend to 6 and then 3 before resuming with 7 and returning to 4."
       }
     ],
-    "testCode": "if (!(new Solution().flatten(null)==null)) throw new AssertionError(\"LC 430 failed\");\nif (!(new Solution().check())) throw new AssertionError(\"LC 430 failed\");"
+    "testCode": "if (!(new Solution().flatten(null)==null)) throw new AssertionError(\"RC-110 failed\");\nif (!(new Solution().check())) throw new AssertionError(\"RC-110 failed\");"
   },
   {
     "id": "rc-111",
@@ -1021,8 +1021,8 @@ export default [
     "slug": "build-an-indexed-node-list",
     "difficulty": "Medium",
     "tags": "Linked list, Design",
-    "context": "Implement indexed get, insertion at head/tail/index, and deletion. Invalid get returns -1; insertion past size and deletion outside the list do nothing; a negative insertion index acts as zero.",
-    "examples": "addAtHead(4), addAtTail(7), addAtIndex(1,5) gives [4,5,7].",
+    "context": "Build a linked sequence supporting reads, head and tail insertion, insertion before index i and deletion at i. Invalid reads yield −1. Ignore invalid deletions and insertions beyond the size. A negative insertion index means the head.",
+    "examples": "Input\naddAtTail 8\naddAtHead 5\naddAtIndex 1 7\nget 1\ndeleteAtIndex 1\nget 1\nOutput\n7 8\nThe middle insertion gives 5, 7, 8. Removing 7 moves 8 into slot 1.",
     "solution": "Maintain a dummy predecessor and size. Traverse to the predecessor for edits; uniform link updates handle the head without a separate case.",
     "timeComplexity": "O(n) indexed operations and tail insertion; O(1) head insertion",
     "spaceComplexity": "O(n) stored nodes",
@@ -1047,11 +1047,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Build an Indexed Node List: trace the algorithm on a small example, including its intermediate state.",
-        "back": "addAtHead(4), addAtTail(7), addAtIndex(1,5) gives [4,5,7].\n\nMaintain a dummy predecessor and size. Traverse to the predecessor for edits; uniform link updates handle the head without a separate case."
+        "front": "Build an Indexed Node List: what result do you get on this input, and why?\naddAtTail 8\naddAtHead 5\naddAtIndex 1 7\nget 1\ndeleteAtIndex 1\nget 1",
+        "back": "7 8\n\nThe middle insertion gives 5, 7, 8. Removing 7 moves 8 into slot 1."
       }
     ],
-    "testCode": "if (!(new MyLinkedList().get(0)==-1)) throw new AssertionError(\"LC 707 failed\");\nif (!(new MyLinkedList().get(-1)==-1)) throw new AssertionError(\"LC 707 failed\");\nMyLinkedList q=new MyLinkedList();q.addAtHead(4);q.addAtTail(7);q.addAtIndex(1,5);if(q.get(1)!=5)throw new AssertionError(\"insert\");q.deleteAtIndex(1);if(q.get(1)!=7)throw new AssertionError(\"delete\");q.addAtIndex(9,8);if(q.get(2)!=-1)throw new AssertionError(\"bounds\");"
+    "testCode": "if (!(new MyLinkedList().get(0)==-1)) throw new AssertionError(\"RC-111 failed\");\nif (!(new MyLinkedList().get(-1)==-1)) throw new AssertionError(\"RC-111 failed\");\nMyLinkedList q=new MyLinkedList();q.addAtHead(4);q.addAtTail(7);q.addAtIndex(1,5);if(q.get(1)!=5)throw new AssertionError(\"insert\");q.deleteAtIndex(1);if(q.get(1)!=7)throw new AssertionError(\"delete\");q.addAtIndex(9,8);if(q.get(2)!=-1)throw new AssertionError(\"bounds\");"
   },
   {
     "id": "rc-112",
@@ -1060,8 +1060,8 @@ export default [
     "slug": "balanced-brackets",
     "difficulty": "Easy",
     "tags": "Stack",
-    "context": "A string contains only round, square, and curly brackets. Decide whether every closer matches the most recent unmatched opener and no opener remains.",
-    "examples": "\"{[]}\" is valid; \"[(])\" is invalid.",
+    "context": "Check a stream of round, square and curly brackets. Each closer must match the most recent unmatched opener, and the stream must finish with no open groups.",
+    "examples": "Input\n{[()]}[]\nOutput\ntrue\nThe first six brackets close from the inside out. The last pair forms a second complete group.",
     "solution": "Push the expected closing bracket for each opener. A closing bracket must equal the stack top; an empty stack at the end proves complete matching.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -1086,11 +1086,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Balanced Brackets: trace the algorithm on a small example, including its intermediate state.",
-        "back": "\"{[]}\" is valid; \"[(])\" is invalid.\n\nPush the expected closing bracket for each opener. A closing bracket must equal the stack top; an empty stack at the end proves complete matching."
+        "front": "Balanced Brackets: what result do you get on this input, and why?\n{[()]}[]",
+        "back": "true\n\nThe first six brackets close from the inside out. The last pair forms a second complete group."
       }
     ],
-    "testCode": "if (!(new Solution().isValid(\"{[]}\"))) throw new AssertionError(\"LC 20 failed\");\nif (!(!new Solution().isValid(\"[(])\"))) throw new AssertionError(\"LC 20 failed\");"
+    "testCode": "if (!(new Solution().isValid(\"{[]}\"))) throw new AssertionError(\"RC-112 failed\");\nif (!(!new Solution().isValid(\"[(])\"))) throw new AssertionError(\"RC-112 failed\");"
   },
   {
     "id": "rc-113",
@@ -1099,8 +1099,8 @@ export default [
     "slug": "longest-balanced-parenthesis-span",
     "difficulty": "Hard",
     "tags": "Stack",
-    "context": "Given a string of round parentheses, return the length of its longest contiguous well-formed substring.",
-    "examples": "\"())(())\" has longest valid segment \"(())\", length 4.",
+    "context": "A noisy parenthesis stream may contain extra delimiters. Find the length of the longest uninterrupted piece that forms complete, properly nested pairs.",
+    "examples": "Input\n)()(()())(\nOutput\n8\nIgnoring the stray first and last characters leaves four matched pairs.",
     "solution": "Keep unmatched opening indices and a base invalid boundary. After popping for a closer, distance to the remaining top gives the valid suffix length; reset the boundary after an unmatched closer.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -1125,11 +1125,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Longest Balanced Parenthesis Span: trace the algorithm on a small example, including its intermediate state.",
-        "back": "\"())(())\" has longest valid segment \"(())\", length 4.\n\nKeep unmatched opening indices and a base invalid boundary. After popping for a closer, distance to the remaining top gives the valid suffix length; reset the boundary after an unmatched closer."
+        "front": "Longest Balanced Parenthesis Span: what result do you get on this input, and why?\n)()(()())(",
+        "back": "8\n\nIgnoring the stray first and last characters leaves four matched pairs."
       }
     ],
-    "testCode": "if (!(new Solution().longestValidParentheses(\"())(())\")==4)) throw new AssertionError(\"LC 32 failed\");\nif (!(new Solution().longestValidParentheses(\"(((\")==0)) throw new AssertionError(\"LC 32 failed\");"
+    "testCode": "if (!(new Solution().longestValidParentheses(\"())(())\")==4)) throw new AssertionError(\"RC-113 failed\");\nif (!(new Solution().longestValidParentheses(\"(((\")==0)) throw new AssertionError(\"RC-113 failed\");"
   },
   {
     "id": "rc-114",
@@ -1138,8 +1138,8 @@ export default [
     "slug": "canonical-unix-path",
     "difficulty": "Medium",
     "tags": "Stack",
-    "context": "Normalize an absolute Unix-style path. Ignore empty components and single dots; double dots move up one level without going above root; other names are literal.",
-    "examples": "\"/a//b/../c/.\" normalizes to \"/a/c\".",
+    "context": "Normalize an absolute Unix path. Collapse repeated separators, ignore a single dot and use a double dot to go up one directory, staying at root when necessary. Preserve other names exactly.",
+    "examples": "Input\n/logs//may/../june/./raw/\nOutput\n/logs/june/raw\nGoing up from may returns to logs. June and raw then extend that path.",
     "solution": "Process slash-separated components using a deque of directory names. Each double dot removes the last directory when available; join survivors with one slash.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -1164,11 +1164,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Canonical Unix Path: trace the algorithm on a small example, including its intermediate state.",
-        "back": "\"/a//b/../c/.\" normalizes to \"/a/c\".\n\nProcess slash-separated components using a deque of directory names. Each double dot removes the last directory when available; join survivors with one slash."
+        "front": "Canonical Unix Path: what result do you get on this input, and why?\n/logs//may/../june/./raw/",
+        "back": "/logs/june/raw\n\nGoing up from may returns to logs. June and raw then extend that path."
       }
     ],
-    "testCode": "if (!(new Solution().simplifyPath(\"/a//b/../c/.\").equals(\"/a/c\"))) throw new AssertionError(\"LC 71 failed\");\nif (!(new Solution().simplifyPath(\"/../../\").equals(\"/\"))) throw new AssertionError(\"LC 71 failed\");"
+    "testCode": "if (!(new Solution().simplifyPath(\"/a//b/../c/.\").equals(\"/a/c\"))) throw new AssertionError(\"RC-114 failed\");\nif (!(new Solution().simplifyPath(\"/../../\").equals(\"/\"))) throw new AssertionError(\"RC-114 failed\");"
   },
   {
     "id": "rc-115",
@@ -1177,8 +1177,8 @@ export default [
     "slug": "largest-bar-chart-rectangle",
     "difficulty": "Hard",
     "tags": "Stack, Monotonic stack",
-    "context": "Unit-width bars have nonnegative heights. Find the maximum area of a rectangle lying entirely below adjacent bars.",
-    "examples": "[3,1,3] has best area 3, from either a height-3 bar or all three height-1 bars.",
+    "context": "A row of unit-width bars sets a height limit at each position. Choose consecutive bars and a common height that fits under every chosen bar. Maximize the rectangle’s area.",
+    "examples": "Input\n4 7 5 3 1\nOutput\n12\nA height of 3 fits the first four bars. The two taller middle bars yield only 10.",
     "solution": "Maintain increasing-height indices. On a lower height, pop bars: the current index is their first smaller right boundary, and the new stack top is their smaller left boundary.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -1203,11 +1203,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Largest Bar Chart Rectangle: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[3,1,3] has best area 3, from either a height-3 bar or all three height-1 bars.\n\nMaintain increasing-height indices. On a lower height, pop bars: the current index is their first smaller right boundary, and the new stack top is their smaller left boundary."
+        "front": "Largest Bar Chart Rectangle: what result do you get on this input, and why?\n4 7 5 3 1",
+        "back": "12\n\nA height of 3 fits the first four bars. The two taller middle bars yield only 10."
       }
     ],
-    "testCode": "if (!(new Solution().largestRectangleArea(new int[]{3,1,3})==3)) throw new AssertionError(\"LC 84 failed\");\nif (!(new Solution().largestRectangleArea(new int[]{2,2})==4)) throw new AssertionError(\"LC 84 failed\");"
+    "testCode": "if (!(new Solution().largestRectangleArea(new int[]{3,1,3})==3)) throw new AssertionError(\"RC-115 failed\");\nif (!(new Solution().largestRectangleArea(new int[]{2,2})==4)) throw new AssertionError(\"RC-115 failed\");"
   },
   {
     "id": "rc-116",
@@ -1216,8 +1216,8 @@ export default [
     "slug": "largest-filled-grid-rectangle",
     "difficulty": "Hard",
     "tags": "Stack, Matrix",
-    "context": "Given a rectangular binary character matrix, return the largest all-one rectangle area. An empty matrix has area zero.",
-    "examples": "Rows \"11\",\"10\" have largest all-one rectangle area 2.",
+    "context": "A binary mask marks usable cells with ones. Find the area of the largest solid rectangular crop containing only usable cells.",
+    "examples": "Input\n1110\n1111\n0011\nOutput\n6\nThe first three columns of the top two rows form a filled rectangle.",
     "solution": "Treat each row as the base of a histogram of consecutive ones above it. Solve the histogram maximum with a monotonic stack for every row.",
     "timeComplexity": "O(rows × columns)",
     "spaceComplexity": "O(columns)",
@@ -1242,11 +1242,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Largest Filled Grid Rectangle: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Rows \"11\",\"10\" have largest all-one rectangle area 2.\n\nTreat each row as the base of a histogram of consecutive ones above it. Solve the histogram maximum with a monotonic stack for every row."
+        "front": "Largest Filled Grid Rectangle: what result do you get on this input, and why?\n1110\n1111\n0011",
+        "back": "6\n\nThe first three columns of the top two rows form a filled rectangle."
       }
     ],
-    "testCode": "if (!(new Solution().maximalRectangle(new char[][]{{'1','1'},{'1','0'}})==2)) throw new AssertionError(\"LC 85 failed\");\nif (!(new Solution().maximalRectangle(new char[][]{{'0'}})==0)) throw new AssertionError(\"LC 85 failed\");"
+    "testCode": "if (!(new Solution().maximalRectangle(new char[][]{{'1','1'},{'1','0'}})==2)) throw new AssertionError(\"RC-116 failed\");\nif (!(new Solution().maximalRectangle(new char[][]{{'0'}})==0)) throw new AssertionError(\"RC-116 failed\");"
   },
   {
     "id": "rc-117",
@@ -1255,8 +1255,8 @@ export default [
     "slug": "postfix-arithmetic",
     "difficulty": "Medium",
     "tags": "Stack",
-    "context": "Evaluate valid postfix tokens containing integers and +, -, *, /. Integer division truncates toward zero; intermediate results fit a signed int.",
-    "examples": "[\"8\",\"3\",\"-\"] evaluates to 5.",
+    "context": "Evaluate a valid postfix program of signed integers and binary +, -, * and / operators. Division truncates toward zero. Maintain operand order for subtraction and division.",
+    "examples": "Input\n18 4 - 3 /\nOutput\n4\nSubtract 4 from 18 before dividing the resulting 14 by 3.",
     "solution": "Push operands. For an operator pop right then left, compute left operator right, and push the result; each stack entry is a completed subexpression.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -1281,11 +1281,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Postfix Arithmetic: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[\"8\",\"3\",\"-\"] evaluates to 5.\n\nPush operands. For an operator pop right then left, compute left operator right, and push the result; each stack entry is a completed subexpression."
+        "front": "Postfix Arithmetic: what result do you get on this input, and why?\n18 4 - 3 /",
+        "back": "4\n\nSubtract 4 from 18 before dividing the resulting 14 by 3."
       }
     ],
-    "testCode": "if (!(new Solution().evalRPN(new String[]{\"8\",\"3\",\"-\"})==5)) throw new AssertionError(\"LC 150 failed\");\nif (!(new Solution().evalRPN(new String[]{\"-7\",\"2\",\"/\"})==-3)) throw new AssertionError(\"LC 150 failed\");"
+    "testCode": "if (!(new Solution().evalRPN(new String[]{\"8\",\"3\",\"-\"})==5)) throw new AssertionError(\"RC-117 failed\");\nif (!(new Solution().evalRPN(new String[]{\"-7\",\"2\",\"/\"})==-3)) throw new AssertionError(\"RC-117 failed\");"
   },
   {
     "id": "rc-118",
@@ -1294,8 +1294,8 @@ export default [
     "slug": "stack-with-constant-time-minimum",
     "difficulty": "Medium",
     "tags": "Stack, Design",
-    "context": "Implement push, pop, top, and getMin in constant time. Queries and removals occur only on a nonempty stack.",
-    "examples": "push(4), push(1), push(1), pop() leaves minimum 1.",
+    "context": "Implement an integer stack with push, pop, top and getMin. Every operation must take constant time, including reading the smallest live element. Queries and removals always have an item.",
+    "examples": "Input\npush 8\npush -2\npush 3\ngetMin\npop\npop\ntop\ngetMin\nOutput\n-2 8 8\nThe minimum stays at −2 until two removals leave only 8.",
     "solution": "Store each value alongside the minimum at its depth. Popping automatically restores the prior minimum, including duplicate minima.",
     "timeComplexity": "O(1) per operation",
     "spaceComplexity": "O(n)",
@@ -1320,11 +1320,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Stack with Constant-Time Minimum: trace the algorithm on a small example, including its intermediate state.",
-        "back": "push(4), push(1), push(1), pop() leaves minimum 1.\n\nStore each value alongside the minimum at its depth. Popping automatically restores the prior minimum, including duplicate minima."
+        "front": "Stack with Constant-Time Minimum: what result do you get on this input, and why?\npush 8\npush -2\npush 3\ngetMin\npop\npop\ntop\ngetMin",
+        "back": "-2 8 8\n\nThe minimum stays at −2 until two removals leave only 8."
       }
     ],
-    "testCode": "if (!(MinStack.check(4,1))) throw new AssertionError(\"LC 155 failed\");\nif (!(MinStack.check(1,1))) throw new AssertionError(\"LC 155 failed\");"
+    "testCode": "if (!(MinStack.check(4,1))) throw new AssertionError(\"RC-118 failed\");\nif (!(MinStack.check(1,1))) throw new AssertionError(\"RC-118 failed\");"
   },
   {
     "id": "rc-119",
@@ -1333,8 +1333,8 @@ export default [
     "slug": "signed-expression-evaluator",
     "difficulty": "Hard",
     "tags": "Stack, Parsing",
-    "context": "Evaluate a valid expression containing integers, spaces, +, -, and parentheses, including unary minus. No multiplication or division is present.",
-    "examples": "\"7-(2+3)\" evaluates to 2; \"-(4-6)\" evaluates to 2.",
+    "context": "Parse a valid arithmetic line containing decimal integers, spaces, parentheses, addition and subtraction. Handle negation of an entire group without using an expression evaluator.",
+    "examples": "Input\n20 - (8 - (3 + 1))\nOutput\n16\nThe inner sum is 4. The outer subtraction therefore removes 4 from 20.",
     "solution": "Accumulate the current result and sign. On opening parentheses save the outer result and sign; on closing, combine the inner result into that saved frame.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -1359,11 +1359,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Signed Expression Evaluator: trace the algorithm on a small example, including its intermediate state.",
-        "back": "\"7-(2+3)\" evaluates to 2; \"-(4-6)\" evaluates to 2.\n\nAccumulate the current result and sign. On opening parentheses save the outer result and sign; on closing, combine the inner result into that saved frame."
+        "front": "Signed Expression Evaluator: what result do you get on this input, and why?\n20 - (8 - (3 + 1))",
+        "back": "16\n\nThe inner sum is 4. The outer subtraction therefore removes 4 from 20."
       }
     ],
-    "testCode": "if (!(new Solution().calculate(\"7-(2+3)\")==2)) throw new AssertionError(\"LC 224 failed\");\nif (!(new Solution().calculate(\"-(4-6)\")==2)) throw new AssertionError(\"LC 224 failed\");"
+    "testCode": "if (!(new Solution().calculate(\"7-(2+3)\")==2)) throw new AssertionError(\"RC-119 failed\");\nif (!(new Solution().calculate(\"-(4-6)\")==2)) throw new AssertionError(\"RC-119 failed\");"
   },
   {
     "id": "rc-120",
@@ -1372,8 +1372,8 @@ export default [
     "slug": "queue-backed-stack",
     "difficulty": "Easy",
     "tags": "Queue, Design",
-    "context": "Implement a LIFO stack using queue operations only. top and pop are called only when nonempty.",
-    "examples": "push(2), push(5), pop() returns 5.",
+    "context": "Expose stack behavior using only FIFO queues for storage. Support push, pop, top and empty with the latest pushed live item at the top. Reads and removals are valid.",
+    "examples": "Input\npush 8\npush 3\ntop\npop\ntop\nOutput\n3 3 8\nReading the top leaves 3 in place. Removing it exposes 8.",
     "solution": "On push, append the new value then rotate all older values behind it. The queue front is therefore always the newest stack element.",
     "timeComplexity": "O(n) push; O(1) pop/top/empty",
     "spaceComplexity": "O(n)",
@@ -1398,11 +1398,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Queue-Backed Stack: trace the algorithm on a small example, including its intermediate state.",
-        "back": "push(2), push(5), pop() returns 5.\n\nOn push, append the new value then rotate all older values behind it. The queue front is therefore always the newest stack element."
+        "front": "Queue-Backed Stack: what result do you get on this input, and why?\npush 8\npush 3\ntop\npop\ntop",
+        "back": "3 3 8\n\nReading the top leaves 3 in place. Removing it exposes 8."
       }
     ],
-    "testCode": "if (!(new MyStack().empty())) throw new AssertionError(\"LC 225 failed\");\nif (!(MyStack.check())) throw new AssertionError(\"LC 225 failed\");"
+    "testCode": "if (!(new MyStack().empty())) throw new AssertionError(\"RC-120 failed\");\nif (!(MyStack.check())) throw new AssertionError(\"RC-120 failed\");"
   },
   {
     "id": "rc-121",
@@ -1411,8 +1411,8 @@ export default [
     "slug": "stack-backed-queue",
     "difficulty": "Easy",
     "tags": "Stack, Design",
-    "context": "Implement FIFO push, pop, peek, and empty using stack operations. Retrieval occurs only when the queue is nonempty.",
-    "examples": "push(2), push(5), pop() returns 2.",
+    "context": "Implement a FIFO queue with only stacks for storage. Support push, pop, peek and empty. Reads and removals occur only when the queue has items.",
+    "examples": "Input\npush 7\npush 2\npeek\npop\npeek\nOutput\n7 7 2\nThe earlier 7 is visible first. Removing it exposes the later 2.",
     "solution": "Push new values to an input stack. Transfer all to the output stack only when output is empty, reversing insertion order exactly once per element.",
     "timeComplexity": "Amortized O(1) per operation; O(n) worst-case transfer",
     "spaceComplexity": "O(n)",
@@ -1437,11 +1437,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Stack-Backed Queue: trace the algorithm on a small example, including its intermediate state.",
-        "back": "push(2), push(5), pop() returns 2.\n\nPush new values to an input stack. Transfer all to the output stack only when output is empty, reversing insertion order exactly once per element."
+        "front": "Stack-Backed Queue: what result do you get on this input, and why?\npush 7\npush 2\npeek\npop\npeek",
+        "back": "7 7 2\n\nThe earlier 7 is visible first. Removing it exposes the later 2."
       }
     ],
-    "testCode": "if (!(new MyQueue().empty())) throw new AssertionError(\"LC 232 failed\");\nif (!(MyQueue.check())) throw new AssertionError(\"LC 232 failed\");"
+    "testCode": "if (!(new MyQueue().empty())) throw new AssertionError(\"RC-121 failed\");\nif (!(MyQueue.check())) throw new AssertionError(\"RC-121 failed\");"
   },
   {
     "id": "rc-122",
@@ -1450,8 +1450,8 @@ export default [
     "slug": "smallest-unique-letter-sequence",
     "difficulty": "Medium",
     "tags": "Stack, Greedy",
-    "context": "From a lowercase string choose a subsequence containing each distinct letter exactly once that is lexicographically smallest.",
-    "examples": "\"bcabc\" yields \"abc\".",
+    "context": "Choose a subsequence of a lowercase label containing exactly one copy of each distinct character. Among valid choices, return the first in dictionary order.",
+    "examples": "Input\ndbadbc\nOutput\nadbc\nStarting at a is possible because d and b reappear. The remaining d must come before b.",
     "solution": "Track remaining counts and chosen letters. Pop a larger stack top only if it appears later, so replacing it improves lexicographic order without losing coverage.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1), alphabet capped at 26",
@@ -1476,11 +1476,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Smallest Unique Letter Sequence: trace the algorithm on a small example, including its intermediate state.",
-        "back": "\"bcabc\" yields \"abc\".\n\nTrack remaining counts and chosen letters. Pop a larger stack top only if it appears later, so replacing it improves lexicographic order without losing coverage."
+        "front": "Smallest Unique Letter Sequence: what result do you get on this input, and why?\ndbadbc",
+        "back": "adbc\n\nStarting at a is possible because d and b reappear. The remaining d must come before b."
       }
     ],
-    "testCode": "if (!(new Solution().removeDuplicateLetters(\"bcabc\").equals(\"abc\"))) throw new AssertionError(\"LC 316 failed\");\nif (!(new Solution().removeDuplicateLetters(\"aaaa\").equals(\"a\"))) throw new AssertionError(\"LC 316 failed\");"
+    "testCode": "if (!(new Solution().removeDuplicateLetters(\"bcabc\").equals(\"abc\"))) throw new AssertionError(\"RC-122 failed\");\nif (!(new Solution().removeDuplicateLetters(\"aaaa\").equals(\"a\"))) throw new AssertionError(\"RC-122 failed\");"
   },
   {
     "id": "rc-123",
@@ -1489,8 +1489,8 @@ export default [
     "slug": "expand-nested-repetitions",
     "difficulty": "Medium",
     "tags": "Stack, Parsing",
-    "context": "Decode valid nested repetition text of the form count[substring]. Counts are positive integers; literal text contains letters and output fits the problem’s limits.",
-    "examples": "\"2[a3[b]]\" becomes \"abbbabbb\".",
+    "context": "An archive encodes a repeated block as a positive count followed by text in square brackets. Expand all nested blocks and preserve literal letters outside them.",
+    "examples": "Input\nq2[r2[s]]t\nOutput\nqrssrsst\nThe inner repeat yields ss. Two copies of rss sit between q and t.",
     "solution": "Use stacks for outer builders and repeat counts. Opening a bracket starts a fresh segment; closing it repeats the finished inner segment into its parent.",
     "timeComplexity": "O(n + total intermediate expanded text), O(n·output length) upper bound",
     "spaceComplexity": "O(n + output length)",
@@ -1515,11 +1515,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Expand Nested Repetitions: trace the algorithm on a small example, including its intermediate state.",
-        "back": "\"2[a3[b]]\" becomes \"abbbabbb\".\n\nUse stacks for outer builders and repeat counts. Opening a bracket starts a fresh segment; closing it repeats the finished inner segment into its parent."
+        "front": "Expand Nested Repetitions: what result do you get on this input, and why?\nq2[r2[s]]t",
+        "back": "qrssrsst\n\nThe inner repeat yields ss. Two copies of rss sit between q and t."
       }
     ],
-    "testCode": "if (!(new Solution().decodeString(\"2[a3[b]]\").equals(\"abbbabbb\"))) throw new AssertionError(\"LC 394 failed\");\nif (!(new Solution().decodeString(\"10[x]\").length()==10)) throw new AssertionError(\"LC 394 failed\");"
+    "testCode": "if (!(new Solution().decodeString(\"2[a3[b]]\").equals(\"abbbabbb\"))) throw new AssertionError(\"RC-123 failed\");\nif (!(new Solution().decodeString(\"10[x]\").length()==10)) throw new AssertionError(\"RC-123 failed\");"
   },
   {
     "id": "rc-124",
@@ -1528,8 +1528,8 @@ export default [
     "slug": "smallest-number-after-deletions",
     "difficulty": "Medium",
     "tags": "Stack, Greedy",
-    "context": "Remove exactly k digits from a decimal nonnegative integer string to minimize its numeric value. Return normalized output without leading zeros, or \"0\".",
-    "examples": "\"4321\", k=2 yields \"21\".",
+    "context": "Delete exactly k characters from a decimal numeral while keeping the remaining digits in order. Return the smallest possible numeric result.",
+    "examples": "Input\n638271\n3\nOutput\n271\nDropping 6, 3 and 8 allows 2 to lead with two digits left.",
     "solution": "Maintain nondecreasing chosen digits, deleting larger previous digits when a smaller one arrives and budget remains. Delete any remaining budget from the end.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -1554,11 +1554,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Smallest Number After Deletions: trace the algorithm on a small example, including its intermediate state.",
-        "back": "\"4321\", k=2 yields \"21\".\n\nMaintain nondecreasing chosen digits, deleting larger previous digits when a smaller one arrives and budget remains. Delete any remaining budget from the end."
+        "front": "Smallest Number After Deletions: what result do you get on this input, and why?\n638271\n3",
+        "back": "271\n\nDropping 6, 3 and 8 allows 2 to lead with two digits left."
       }
     ],
-    "testCode": "if (!(new Solution().removeKdigits(\"4321\",2).equals(\"21\"))) throw new AssertionError(\"LC 402 failed\");\nif (!(new Solution().removeKdigits(\"10\",2).equals(\"0\"))) throw new AssertionError(\"LC 402 failed\");"
+    "testCode": "if (!(new Solution().removeKdigits(\"4321\",2).equals(\"21\"))) throw new AssertionError(\"RC-124 failed\");\nif (!(new Solution().removeKdigits(\"10\",2).equals(\"0\"))) throw new AssertionError(\"RC-124 failed\");"
   },
   {
     "id": "rc-125",
@@ -1567,8 +1567,8 @@ export default [
     "slug": "next-larger-value-queries",
     "difficulty": "Easy",
     "tags": "Stack, Monotonic stack",
-    "context": "For each distinct value in nums1, a subset of distinct nums2, return the first greater value to its right in nums2 or -1.",
-    "examples": "nums1=[2,1], nums2=[2,3,1] yields [3,-1].",
+    "context": "For each requested key, locate it in the reference sequence and report the first strictly larger value after it. Every requested key exists in the reference.",
+    "examples": "Input\n6 14 3\n6 3 9 14 2\nOutput\n9 -1 9\nBoth 6 and 3 first encounter a larger reading at 9. Nothing after 14 beats it.",
     "solution": "Scan nums2 with a decreasing stack of unresolved values. A larger current value resolves every smaller top; record answers in a map for subset lookup.",
     "timeComplexity": "O(n+m)",
     "spaceComplexity": "O(n)",
@@ -1593,11 +1593,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Next Larger Value Queries: trace the algorithm on a small example, including its intermediate state.",
-        "back": "nums1=[2,1], nums2=[2,3,1] yields [3,-1].\n\nScan nums2 with a decreasing stack of unresolved values. A larger current value resolves every smaller top; record answers in a map for subset lookup."
+        "front": "Next Larger Value Queries: what result do you get on this input, and why?\n6 14 3\n6 3 9 14 2",
+        "back": "9 -1 9\n\nBoth 6 and 3 first encounter a larger reading at 9. Nothing after 14 beats it."
       }
     ],
-    "testCode": "if (!(Arrays.equals(new Solution().nextGreaterElement(new int[]{2,1},new int[]{2,3,1}),new int[]{3,-1}))) throw new AssertionError(\"LC 496 failed\");\nif (!(new Solution().nextGreaterElement(new int[]{4},new int[]{4})[0]==-1)) throw new AssertionError(\"LC 496 failed\");"
+    "testCode": "if (!(Arrays.equals(new Solution().nextGreaterElement(new int[]{2,1},new int[]{2,3,1}),new int[]{3,-1}))) throw new AssertionError(\"RC-125 failed\");\nif (!(new Solution().nextGreaterElement(new int[]{4},new int[]{4})[0]==-1)) throw new AssertionError(\"RC-125 failed\");"
   },
   {
     "id": "rc-126",
@@ -1606,8 +1606,8 @@ export default [
     "slug": "next-larger-value-on-a-ring",
     "difficulty": "Medium",
     "tags": "Stack, Monotonic stack",
-    "context": "Treat an integer array as circular. For each position return the first strictly greater value encountered moving right, or -1 if none exists.",
-    "examples": "[2,1,3] yields [3,3,-1].",
+    "context": "Read a circular series forward from each position. Report the first strictly larger value encountered before returning to that position, or −1 if there is none.",
+    "examples": "Input\n6 3 9 8 2\nOutput\n9 9 -1 9 6\nThe final 2 wraps to 6. The 8 must wrap farther to reach 9.",
     "solution": "Scan two virtual copies while keeping unresolved original indices in a decreasing stack. The second pass resolves wraparound candidates; push indices only in the first pass.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -1632,11 +1632,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Next Larger Value on a Ring: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[2,1,3] yields [3,3,-1].\n\nScan two virtual copies while keeping unresolved original indices in a decreasing stack. The second pass resolves wraparound candidates; push indices only in the first pass."
+        "front": "Next Larger Value on a Ring: what result do you get on this input, and why?\n6 3 9 8 2",
+        "back": "9 9 -1 9 6\n\nThe final 2 wraps to 6. The 8 must wrap farther to reach 9."
       }
     ],
-    "testCode": "if (!(Arrays.equals(new Solution().nextGreaterElements(new int[]{2,1,3}),new int[]{3,3,-1}))) throw new AssertionError(\"LC 503 failed\");\nif (!(new Solution().nextGreaterElements(new int[]{2,2})[0]==-1)) throw new AssertionError(\"LC 503 failed\");"
+    "testCode": "if (!(Arrays.equals(new Solution().nextGreaterElements(new int[]{2,1,3}),new int[]{3,3,-1}))) throw new AssertionError(\"RC-126 failed\");\nif (!(new Solution().nextGreaterElements(new int[]{2,2})[0]==-1)) throw new AssertionError(\"RC-126 failed\");"
   },
   {
     "id": "rc-127",
@@ -1645,8 +1645,8 @@ export default [
     "slug": "wait-for-a-warmer-day",
     "difficulty": "Medium",
     "tags": "Stack, Monotonic stack",
-    "context": "For each daily temperature return how many days later the first strictly warmer reading occurs; use zero when it never occurs.",
-    "examples": "[60,58,62] yields [2,1,0].",
+    "context": "For every daily temperature, count the days until the first later reading that exceeds it. Record zero if the series ends without one.",
+    "examples": "Input\n62 59 62 67 61 69\nOutput\n3 1 1 2 1 0\nDay three ties the initial 62. Only day four beats it, after three days.",
     "solution": "Store unresolved indices with nonincreasing temperatures. A warmer day pops each colder index and records the distance to this first resolving day.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -1671,11 +1671,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Wait for a Warmer Day: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[60,58,62] yields [2,1,0].\n\nStore unresolved indices with nonincreasing temperatures. A warmer day pops each colder index and records the distance to this first resolving day."
+        "front": "Wait for a Warmer Day: what result do you get on this input, and why?\n62 59 62 67 61 69",
+        "back": "3 1 1 2 1 0\n\nDay three ties the initial 62. Only day four beats it, after three days."
       }
     ],
-    "testCode": "if (!(Arrays.equals(new Solution().dailyTemperatures(new int[]{60,58,62}),new int[]{2,1,0}))) throw new AssertionError(\"LC 739 failed\");\nif (!(new Solution().dailyTemperatures(new int[]{60,60})[0]==0)) throw new AssertionError(\"LC 739 failed\");"
+    "testCode": "if (!(Arrays.equals(new Solution().dailyTemperatures(new int[]{60,58,62}),new int[]{2,1,0}))) throw new AssertionError(\"RC-127 failed\");\nif (!(new Solution().dailyTemperatures(new int[]{60,60})[0]==0)) throw new AssertionError(\"RC-127 failed\");"
   },
   {
     "id": "rc-128",
@@ -1684,8 +1684,8 @@ export default [
     "slug": "stack-ordered-by-frequency",
     "difficulty": "Hard",
     "tags": "Stack, Design",
-    "context": "Support push and pop where pop removes the most frequent value, breaking ties by the most recent push among tied values. Pop is called only when nonempty.",
-    "examples": "push 2,5,2,5,7 then pop returns 5 because 2 and 5 tie and 5 was more recent.",
+    "context": "Support push and pop on an integer stream. A pop removes one instance of the most frequent live value. Break ties by whichever candidate has the newest surviving insertion. Pops are valid.",
+    "examples": "Input\npush 8\npush 3\npush 8\npush 3\npop\npop\nOutput\n3 8\nBoth values occur twice, but 3 arrived last. Its removal leaves 8 ahead.",
     "solution": "Track each value’s frequency and a stack for each achieved frequency. Pop from the highest frequency stack, reducing that value’s count and lowering max frequency when the group empties.",
     "timeComplexity": "Expected O(1) per operation",
     "spaceComplexity": "O(n)",
@@ -1710,11 +1710,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Stack Ordered by Frequency: trace the algorithm on a small example, including its intermediate state.",
-        "back": "push 2,5,2,5,7 then pop returns 5 because 2 and 5 tie and 5 was more recent.\n\nTrack each value’s frequency and a stack for each achieved frequency. Pop from the highest frequency stack, reducing that value’s count and lowering max frequency when the group empties."
+        "front": "Stack Ordered by Frequency: what result do you get on this input, and why?\npush 8\npush 3\npush 8\npush 3\npop\npop",
+        "back": "3 8\n\nBoth values occur twice, but 3 arrived last. Its removal leaves 8 ahead."
       }
     ],
-    "testCode": "if (!(FreqStack.check(2))) throw new AssertionError(\"LC 895 failed\");\nif (!(FreqStack.check(3))) throw new AssertionError(\"LC 895 failed\");"
+    "testCode": "if (!(FreqStack.check(2))) throw new AssertionError(\"RC-128 failed\");\nif (!(FreqStack.check(3))) throw new AssertionError(\"RC-128 failed\");"
   },
   {
     "id": "rc-129",
@@ -1723,8 +1723,8 @@ export default [
     "slug": "streaming-price-span",
     "difficulty": "Medium",
     "tags": "Stack, Monotonic stack, Design",
-    "context": "For each incoming price return the consecutive suffix length ending today in which every price is at most today’s price.",
-    "examples": "Prices 30,20,25,35 produce spans 1,1,2,4.",
+    "context": "Process prices as they arrive. For each day, measure the length of the longest stretch ending today during which no quote exceeds today’s quote.",
+    "examples": "Input\n51 43 43 47 60\nOutput\n1 1 2 3 5\nThe 47 extends back over both 43s but stops at 51. The 60 covers every day.",
     "solution": "Store decreasing price/span pairs. Pop all prices no greater than today and absorb their spans, since each represents a contiguous block now covered.",
     "timeComplexity": "Amortized O(1) per next; O(n) worst case",
     "spaceComplexity": "O(n)",
@@ -1749,11 +1749,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Streaming Price Span: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Prices 30,20,25,35 produce spans 1,1,2,4.\n\nStore decreasing price/span pairs. Pop all prices no greater than today and absorb their spans, since each represents a contiguous block now covered."
+        "front": "Streaming Price Span: what result do you get on this input, and why?\n51 43 43 47 60",
+        "back": "1 1 2 3 5\n\nThe 47 extends back over both 43s but stops at 51. The 60 covers every day."
       }
     ],
-    "testCode": "if (!(new StockSpanner().next(10)==1)) throw new AssertionError(\"LC 901 failed\");\nif (!(StockSpanner.check())) throw new AssertionError(\"LC 901 failed\");"
+    "testCode": "if (!(new StockSpanner().next(10)==1)) throw new AssertionError(\"RC-129 failed\");\nif (!(StockSpanner.check())) throw new AssertionError(\"RC-129 failed\");"
   },
   {
     "id": "rc-130",
@@ -1762,8 +1762,8 @@ export default [
     "slug": "cancel-equal-neighbors",
     "difficulty": "Easy",
     "tags": "Stack",
-    "context": "Repeatedly delete adjacent equal-letter pairs until no pair remains, and return the final string.",
-    "examples": "\"abbaca\" reduces through \"aaca\" to \"ca\".",
+    "context": "Scan a lowercase string and cancel adjacent matching letters in pairs. Keep cancelling pairs exposed by previous deletions until none remain.",
+    "examples": "Input\nqrrppqz\nOutput\nz\nRemoving rr and pp brings the two q letters together. Cancelling them leaves z.",
     "solution": "Use a character stack: an equal top cancels with the current character, otherwise push. The stack is the fully reduced prefix after every input character.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -1788,11 +1788,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Cancel Equal Neighbors: trace the algorithm on a small example, including its intermediate state.",
-        "back": "\"abbaca\" reduces through \"aaca\" to \"ca\".\n\nUse a character stack: an equal top cancels with the current character, otherwise push. The stack is the fully reduced prefix after every input character."
+        "front": "Cancel Equal Neighbors: what result do you get on this input, and why?\nqrrppqz",
+        "back": "z\n\nRemoving rr and pp brings the two q letters together. Cancelling them leaves z."
       }
     ],
-    "testCode": "if (!(new Solution().removeDuplicates(\"abbaca\").equals(\"ca\"))) throw new AssertionError(\"LC 1047 failed\");\nif (!(new Solution().removeDuplicates(\"abba\").equals(\"\"))) throw new AssertionError(\"LC 1047 failed\");"
+    "testCode": "if (!(new Solution().removeDuplicates(\"qrrppqz\").equals(\"z\"))) throw new AssertionError(\"RC-130 failed\");\nif (!(new Solution().removeDuplicates(\"abba\").equals(\"\"))) throw new AssertionError(\"RC-130 failed\");"
   },
   {
     "id": "rc-131",
@@ -1801,8 +1801,8 @@ export default [
     "slug": "repair-unbalanced-parentheses",
     "difficulty": "Medium",
     "tags": "Stack",
-    "context": "Remove the fewest round parentheses from a string containing lowercase letters and parentheses so the result is balanced. Return any valid minimal-removal result.",
-    "examples": "\"a)b(c)d\" can become \"ab(c)d\".",
+    "context": "Repair a string of lowercase letters and parentheses by deleting as few parentheses as possible. The remaining parentheses must form correctly nested pairs.",
+    "examples": "Input\n)x(y(z))w(\nOutput\nx(y(z))w\nThe first closer has no opener and the final opener has no closer. Everything inside is balanced.",
     "solution": "Track unmatched opening indices and mark unmatched closers. After scanning, mark all remaining openers, then rebuild without marked characters.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -1827,11 +1827,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Repair Unbalanced Parentheses: trace the algorithm on a small example, including its intermediate state.",
-        "back": "\"a)b(c)d\" can become \"ab(c)d\".\n\nTrack unmatched opening indices and mark unmatched closers. After scanning, mark all remaining openers, then rebuild without marked characters."
+        "front": "Repair Unbalanced Parentheses: what result do you get on this input, and why?\n)x(y(z))w(",
+        "back": "x(y(z))w\n\nThe first closer has no opener and the final opener has no closer. Everything inside is balanced."
       }
     ],
-    "testCode": "if (!(new Solution().minRemoveToMakeValid(\"a)b(c)d\").equals(\"ab(c)d\"))) throw new AssertionError(\"LC 1249 failed\");\nif (!(new Solution().minRemoveToMakeValid(\"((\").equals(\"\"))) throw new AssertionError(\"LC 1249 failed\");"
+    "testCode": "if (!(new Solution().minRemoveToMakeValid(\"a)b(c)d\").equals(\"ab(c)d\"))) throw new AssertionError(\"RC-131 failed\");\nif (!(new Solution().minRemoveToMakeValid(\"((\").equals(\"\"))) throw new AssertionError(\"RC-131 failed\");"
   },
   {
     "id": "rc-132",
@@ -1840,8 +1840,8 @@ export default [
     "slug": "apply-backspace-markers",
     "difficulty": "Medium",
     "tags": "Stack",
-    "context": "Each star removes itself and the nearest still-present non-star character to its left. Input guarantees all removals are possible.",
-    "examples": "\"ab*c*\" leaves \"a\".",
+    "context": "A star in a typing log erases the most recent surviving letter and disappears itself. Every erasure has a letter available. Recover the final text.",
+    "examples": "Input\nnot*e**w\nOutput\nnw\nThe first star drops t. The next two remove e and o before w arrives.",
     "solution": "Build the surviving prefix as a stack. Append letters and remove the last surviving letter for each star; this exactly tracks the nearest available character.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -1866,11 +1866,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Apply Backspace Markers: trace the algorithm on a small example, including its intermediate state.",
-        "back": "\"ab*c*\" leaves \"a\".\n\nBuild the surviving prefix as a stack. Append letters and remove the last surviving letter for each star; this exactly tracks the nearest available character."
+        "front": "Apply Backspace Markers: what result do you get on this input, and why?\nnot*e**w",
+        "back": "nw\n\nThe first star drops t. The next two remove e and o before w arrives."
       }
     ],
-    "testCode": "if (!(new Solution().removeStars(\"ab*c*\").equals(\"a\"))) throw new AssertionError(\"LC 2390 failed\");\nif (!(new Solution().removeStars(\"ab**\").equals(\"\"))) throw new AssertionError(\"LC 2390 failed\");"
+    "testCode": "if (!(new Solution().removeStars(\"ab*c*\").equals(\"a\"))) throw new AssertionError(\"RC-132 failed\");\nif (!(new Solution().removeStars(\"ab**\").equals(\"\"))) throw new AssertionError(\"RC-132 failed\");"
   },
   {
     "id": "rc-133",
@@ -1879,8 +1879,8 @@ export default [
     "slug": "select-by-descending-rank",
     "difficulty": "Medium",
     "tags": "Heap",
-    "context": "Return the kth element in descending sorted order of an integer array, counting duplicates. k is valid.",
-    "examples": "[6,2,6,4], k=2 returns 6.",
+    "context": "A scoreboard gives a separate place to every submission, including equal scores. Find the score at position k if the board is read from highest to lowest.",
+    "examples": "Input\n12 7 12 3 10 8\n3\nOutput\n10\nTwo twelves occupy the first two places, leaving 10 in third.",
     "solution": "Maintain a min-heap of the largest k values seen. If a new insertion exceeds size k, remove the smallest; the root is the kth largest at the end.",
     "timeComplexity": "O(n log k)",
     "spaceComplexity": "O(k)",
@@ -1905,11 +1905,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Select by Descending Rank: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[6,2,6,4], k=2 returns 6.\n\nMaintain a min-heap of the largest k values seen. If a new insertion exceeds size k, remove the smallest; the root is the kth largest at the end."
+        "front": "Select by Descending Rank: what result do you get on this input, and why?\n12 7 12 3 10 8\n3",
+        "back": "10\n\nTwo twelves occupy the first two places, leaving 10 in third."
       }
     ],
-    "testCode": "if (!(new Solution().findKthLargest(new int[]{6,2,6,4},2)==6)) throw new AssertionError(\"LC 215 failed\");\nif (!(new Solution().findKthLargest(new int[]{-3,-1},2)==-3)) throw new AssertionError(\"LC 215 failed\");"
+    "testCode": "if (!(new Solution().findKthLargest(new int[]{6,2,6,4},2)==6)) throw new AssertionError(\"RC-133 failed\");\nif (!(new Solution().findKthLargest(new int[]{-3,-1},2)==-3)) throw new AssertionError(\"RC-133 failed\");"
   },
   {
     "id": "rc-134",
@@ -1918,8 +1918,8 @@ export default [
     "slug": "running-median",
     "difficulty": "Hard",
     "tags": "Heap, Design",
-    "context": "Support adding integers and querying the median of all added values. Median queries occur only after at least one insertion.",
-    "examples": "After adding 4 and 8 the median is 6; adding 5 changes it to 5.",
+    "context": "Maintain a growing sample of integers. Each addNum appends a reading. At every findMedian command, report the middle of the sorted sample so far. Queries are nonempty.",
+    "examples": "Input\naddNum 9\naddNum -4\nfindMedian\naddNum 5\nfindMedian\nOutput\n2.5 5\nThe first two values average to 2.5. After the insertion, 5 falls between them.",
     "solution": "Keep a max-heap for the lower half and min-heap for the upper half, with lower having equal size or one extra. Transfer through heap roots to preserve partition order.",
     "timeComplexity": "O(log n) insertion; O(1) median",
     "spaceComplexity": "O(n)",
@@ -1944,11 +1944,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Running Median: trace the algorithm on a small example, including its intermediate state.",
-        "back": "After adding 4 and 8 the median is 6; adding 5 changes it to 5.\n\nKeep a max-heap for the lower half and min-heap for the upper half, with lower having equal size or one extra. Transfer through heap roots to preserve partition order."
+        "front": "Running Median: what result do you get on this input, and why?\naddNum 9\naddNum -4\nfindMedian\naddNum 5\nfindMedian",
+        "back": "2.5 5\n\nThe first two values average to 2.5. After the insertion, 5 falls between them."
       }
     ],
-    "testCode": "if (!(MedianFinder.check(4,8))) throw new AssertionError(\"LC 295 failed\");\nif (!(MedianFinder.check(Integer.MAX_VALUE,Integer.MAX_VALUE))) throw new AssertionError(\"LC 295 failed\");\nMedianFinder m=new MedianFinder();m.addNum(4);m.addNum(8);m.addNum(5);if(m.findMedian()!=5)throw new AssertionError(\"odd median\");"
+    "testCode": "if (!(MedianFinder.check(4,8))) throw new AssertionError(\"RC-134 failed\");\nif (!(MedianFinder.check(Integer.MAX_VALUE,Integer.MAX_VALUE))) throw new AssertionError(\"RC-134 failed\");\nMedianFinder m=new MedianFinder();m.addNum(4);m.addNum(8);m.addNum(5);if(m.findMedian()!=5)throw new AssertionError(\"odd median\");"
   },
   {
     "id": "rc-135",
@@ -1957,8 +1957,8 @@ export default [
     "slug": "frequency-leaders",
     "difficulty": "Medium",
     "tags": "Heap, Hash map",
-    "context": "Return any ordering of the k most frequent distinct array values. The requested top-k set is guaranteed unique.",
-    "examples": "[2,2,2,7,7,9], k=2 returns {2,7}.",
+    "context": "Select the k distinct IDs that account for the most records. Frequencies determine a unique winning set, though the order within that set is irrelevant.",
+    "examples": "Input\n7 5 3 7 5 7 1 7\n2\nOutput\n5 7\nID 7 appears four times and ID 5 twice. Every other ID appears once.",
     "solution": "Count values, then keep a min-heap of at most k entries ranked by frequency. Removing the least frequent preserves the strongest k candidates.",
     "timeComplexity": "O(n + u log k), u distinct values",
     "spaceComplexity": "O(u+k)",
@@ -1983,11 +1983,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Frequency Leaders: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[2,2,2,7,7,9], k=2 returns {2,7}.\n\nCount values, then keep a min-heap of at most k entries ranked by frequency. Removing the least frequent preserves the strongest k candidates."
+        "front": "Frequency Leaders: what result do you get on this input, and why?\n7 5 3 7 5 7 1 7\n2",
+        "back": "5 7\n\nID 7 appears four times and ID 5 twice. Every other ID appears once."
       }
     ],
-    "testCode": "if (!(new Solution().topKFrequent(new int[]{2,2,7},1)[0]==2)) throw new AssertionError(\"LC 347 failed\");\nif (!(new Solution().topKFrequent(new int[]{-1},1)[0]==-1)) throw new AssertionError(\"LC 347 failed\");"
+    "testCode": "if (!(new Solution().topKFrequent(new int[]{2,2,7},1)[0]==2)) throw new AssertionError(\"RC-135 failed\");\nif (!(new Solution().topKFrequent(new int[]{-1},1)[0]==-1)) throw new AssertionError(\"RC-135 failed\");"
   },
   {
     "id": "rc-136",
@@ -1996,8 +1996,8 @@ export default [
     "slug": "lowest-pair-totals",
     "difficulty": "Medium",
     "tags": "Heap",
-    "context": "Given two ascending nonempty integer arrays, return up to k value pairs with smallest pair sums, choosing one value from each array. Duplicate positions form distinct pairs.",
-    "examples": "[1,4] and [2,3], k=2 yields [[1,2],[1,3]].",
+    "context": "Combine one entry from each of two sorted price lists. Return the k combinations with lowest total price, counting positions separately even for identical prices.",
+    "examples": "Input\n3 8 16\n2 6 13\n3\nOutput\n[[3,2],[3,6],[8,2]]\nThe first three sums are 5, 9 and 10. The next is 14.",
     "solution": "Treat each first-array index as a sorted row of pairs. Seed at most k row heads in a heap and after popping (i,j), insert (i,j+1).",
     "timeComplexity": "O(k log min(k,m)), bounded by available pairs",
     "spaceComplexity": "O(min(k,m)), excluding output",
@@ -2022,11 +2022,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Lowest Pair Totals: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[1,4] and [2,3], k=2 yields [[1,2],[1,3]].\n\nTreat each first-array index as a sorted row of pairs. Seed at most k row heads in a heap and after popping (i,j), insert (i,j+1)."
+        "front": "Lowest Pair Totals: what result do you get on this input, and why?\n3 8 16\n2 6 13\n3",
+        "back": "[[3,2],[3,6],[8,2]]\n\nThe first three sums are 5, 9 and 10. The next is 14."
       }
     ],
-    "testCode": "if (!(new Solution().kSmallestPairs(new int[]{1,4},new int[]{2,3},2).equals(List.of(List.of(1,2),List.of(1,3))))) throw new AssertionError(\"LC 373 failed\");\nif (!(new Solution().kSmallestPairs(new int[]{1},new int[]{2},5).size()==1)) throw new AssertionError(\"LC 373 failed\");"
+    "testCode": "if (!(new Solution().kSmallestPairs(new int[]{1,4},new int[]{2,3},2).equals(List.of(List.of(1,2),List.of(1,3))))) throw new AssertionError(\"RC-136 failed\");\nif (!(new Solution().kSmallestPairs(new int[]{1},new int[]{2},5).size()==1)) throw new AssertionError(\"RC-136 failed\");"
   },
   {
     "id": "rc-137",
@@ -2035,8 +2035,8 @@ export default [
     "slug": "rank-selection-in-a-sorted-grid",
     "difficulty": "Medium",
     "tags": "Heap",
-    "context": "An n-by-n matrix is nondecreasing across every row and column. Return the kth smallest value, counting duplicates.",
-    "examples": "[[1,3],[2,4]], k=3 returns 3.",
+    "context": "A square grid is sorted along each row and each column in nondecreasing order. Find the kth smallest entry across the entire grid, counting every cell.",
+    "examples": "Input\n[[1,5,7],[3,5,12],[4,9,16]]\n5\nOutput\n5\nIn order the first five entries are 1, 3, 4, 5 and 5.",
     "solution": "Merge sorted rows with a min-heap of row frontiers. Pop k times and advance only the popped row; each extraction is the next global ordered value.",
     "timeComplexity": "O((n+k) log n)",
     "spaceComplexity": "O(n)",
@@ -2061,11 +2061,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Rank Selection in a Sorted Grid: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[[1,3],[2,4]], k=3 returns 3.\n\nMerge sorted rows with a min-heap of row frontiers. Pop k times and advance only the popped row; each extraction is the next global ordered value."
+        "front": "Rank Selection in a Sorted Grid: what result do you get on this input, and why?\n[[1,5,7],[3,5,12],[4,9,16]]\n5",
+        "back": "5\n\nIn order the first five entries are 1, 3, 4, 5 and 5."
       }
     ],
-    "testCode": "if (!(new Solution().kthSmallest(new int[][]{{1,3},{2,4}},3)==3)) throw new AssertionError(\"LC 378 failed\");\nif (!(new Solution().kthSmallest(new int[][]{{2,2},{2,3}},3)==2)) throw new AssertionError(\"LC 378 failed\");"
+    "testCode": "if (!(new Solution().kthSmallest(new int[][]{{1,3},{2,4}},3)==3)) throw new AssertionError(\"RC-137 failed\");\nif (!(new Solution().kthSmallest(new int[][]{{2,2},{2,3}},3)==2)) throw new AssertionError(\"RC-137 failed\");"
   },
   {
     "id": "rc-138",
@@ -2074,8 +2074,8 @@ export default [
     "slug": "schedule-tasks-with-cooldowns",
     "difficulty": "Medium",
     "tags": "Heap, Greedy",
-    "context": "Unit-time tasks are uppercase letters. Equal task labels must be separated by at least n intervals; idle intervals are allowed. Return the minimum schedule length.",
-    "examples": "Tasks A,A,B with n=2 need 4 intervals: A,B,idle,A.",
+    "context": "Each uppercase letter denotes a unit job. Schedule every job with at least n intervening slots between runs of the same letter. Minimize the total slots used, counting idle slots.",
+    "examples": "Input\nQQQRRS\n2\nOutput\n7\nQ R S Q R idle Q fits in seven slots. Three Q jobs alone require that span.",
     "solution": "The most frequent labels create maxCount-1 full blocks of length n+1 plus a final slot for each tied maximum. The answer is the larger of this frame and task count.",
     "timeComplexity": "O(tasks + 26)",
     "spaceComplexity": "O(1)",
@@ -2100,11 +2100,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Schedule Tasks with Cooldowns: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Tasks A,A,B with n=2 need 4 intervals: A,B,idle,A.\n\nThe most frequent labels create maxCount-1 full blocks of length n+1 plus a final slot for each tied maximum. The answer is the larger of this frame and task count."
+        "front": "Schedule Tasks with Cooldowns: what result do you get on this input, and why?\nQQQRRS\n2",
+        "back": "7\n\nQ R S Q R idle Q fits in seven slots. Three Q jobs alone require that span."
       }
     ],
-    "testCode": "if (!(new Solution().leastInterval(new char[]{'A','A','B'},2)==4)) throw new AssertionError(\"LC 621 failed\");\nif (!(new Solution().leastInterval(new char[]{'A','A','B'},0)==3)) throw new AssertionError(\"LC 621 failed\");"
+    "testCode": "if (!(new Solution().leastInterval(new char[]{'A','A','B'},2)==4)) throw new AssertionError(\"RC-138 failed\");\nif (!(new Solution().leastInterval(new char[]{'A','A','B'},0)==3)) throw new AssertionError(\"RC-138 failed\");"
   },
   {
     "id": "rc-139",
@@ -2113,8 +2113,8 @@ export default [
     "slug": "track-a-streaming-rank",
     "difficulty": "Easy",
     "tags": "Heap, Design",
-    "context": "Initialize a stream with numbers and positive k. On every add return its kth largest value, counting duplicates; calls provide enough values for that rank.",
-    "examples": "k=2 with [3,7], then add(5) returns 5.",
+    "context": "Initialize a live ranking with the listed values. After each add, return the kth highest value among all entries so far, counting duplicates. Each query has enough entries.",
+    "examples": "Input\n3\n11 4 9\nadd 8\nadd 16\nOutput\n8 9\nThe first top three are 11, 9 and 8. Inserting 16 displaces 8.",
     "solution": "Keep a min-heap of the largest k seen values. Trim the smallest when size exceeds k, so the root always represents the kth-largest retained boundary.",
     "timeComplexity": "O(log k) per add; O(n log k) initialization",
     "spaceComplexity": "O(k)",
@@ -2139,11 +2139,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Track a Streaming Rank: trace the algorithm on a small example, including its intermediate state.",
-        "back": "k=2 with [3,7], then add(5) returns 5.\n\nKeep a min-heap of the largest k seen values. Trim the smallest when size exceeds k, so the root always represents the kth-largest retained boundary."
+        "front": "Track a Streaming Rank: what result do you get on this input, and why?\n3\n11 4 9\nadd 8\nadd 16",
+        "back": "8 9\n\nThe first top three are 11, 9 and 8. Inserting 16 displaces 8."
       }
     ],
-    "testCode": "if (!(new KthLargest(2,new int[]{3,7}).add(5)==5)) throw new AssertionError(\"LC 703 failed\");\nif (!(new KthLargest(1,new int[]{}).add(-2)==-2)) throw new AssertionError(\"LC 703 failed\");"
+    "testCode": "if (!(new KthLargest(2,new int[]{3,7}).add(5)==5)) throw new AssertionError(\"RC-139 failed\");\nif (!(new KthLargest(1,new int[]{}).add(-2)==-2)) throw new AssertionError(\"RC-139 failed\");"
   },
   {
     "id": "rc-140",
@@ -2152,8 +2152,8 @@ export default [
     "slug": "separate-identical-neighbors",
     "difficulty": "Medium",
     "tags": "Heap, Greedy",
-    "context": "Rearrange a lowercase string so adjacent letters differ, or return an empty string if impossible. Any valid arrangement is accepted.",
-    "examples": "\"aab\" may become \"aba\"; \"aaab\" is impossible.",
+    "context": "Reorder a word so that every pair of adjacent positions contains different letters. If this cannot be done, return an empty string.",
+    "examples": "Input\nppqpq\nOutput\npqpqp\nThe two q letters separate three copies of p.",
     "solution": "Repeatedly take the most frequent available letter and hold it out of the heap for one step. Reinsert the previously held letter after selecting the next, forbidding adjacent equality.",
     "timeComplexity": "O(n log alphabet)",
     "spaceComplexity": "O(alphabet), excluding output",
@@ -2178,11 +2178,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Separate Identical Neighbors: trace the algorithm on a small example, including its intermediate state.",
-        "back": "\"aab\" may become \"aba\"; \"aaab\" is impossible.\n\nRepeatedly take the most frequent available letter and hold it out of the heap for one step. Reinsert the previously held letter after selecting the next, forbidding adjacent equality."
+        "front": "Separate Identical Neighbors: what result do you get on this input, and why?\nppqpq",
+        "back": "pqpqp\n\nThe two q letters separate three copies of p."
       }
     ],
-    "testCode": "if (!(new Solution().reorganizeString(\"aab\").equals(\"aba\"))) throw new AssertionError(\"LC 767 failed\");\nif (!(new Solution().reorganizeString(\"aaab\").equals(\"\"))) throw new AssertionError(\"LC 767 failed\");"
+    "testCode": "if (!(new Solution().reorganizeString(\"aab\").equals(\"aba\"))) throw new AssertionError(\"RC-140 failed\");\nif (!(new Solution().reorganizeString(\"aaab\").equals(\"\"))) throw new AssertionError(\"RC-140 failed\");"
   },
   {
     "id": "rc-141",
@@ -2191,8 +2191,8 @@ export default [
     "slug": "nearest-points-to-the-origin",
     "difficulty": "Medium",
     "tags": "Heap",
-    "context": "Return any ordering of the k two-dimensional points closest to (0,0) by Euclidean distance. The accepted subset is determined by the problem’s inputs.",
-    "examples": "[[3,4],[1,1]], k=1 returns [[1,1]].",
+    "context": "Select the k locations with the shortest straight-line distance from the origin. The boundary of the selected group has no distance tie.",
+    "examples": "Input\n[[4,1],[-1,1],[0,3],[6,2]]\n2\nOutput\n[[-1,1],[0,3]]\nSquared distances of 2 and 9 beat 17 and 40.",
     "solution": "Keep a max-heap of at most k points ranked by squared distance. Discard the farthest whenever size exceeds k; square roots are unnecessary for ordering.",
     "timeComplexity": "O(n log k)",
     "spaceComplexity": "O(k)",
@@ -2217,11 +2217,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Nearest Points to the Origin: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[[3,4],[1,1]], k=1 returns [[1,1]].\n\nKeep a max-heap of at most k points ranked by squared distance. Discard the farthest whenever size exceeds k; square roots are unnecessary for ordering."
+        "front": "Nearest Points to the Origin: what result do you get on this input, and why?\n[[4,1],[-1,1],[0,3],[6,2]]\n2",
+        "back": "[[-1,1],[0,3]]\n\nSquared distances of 2 and 9 beat 17 and 40."
       }
     ],
-    "testCode": "if (!(Arrays.equals(new Solution().kClosest(new int[][]{{3,4},{1,1}},1)[0],new int[]{1,1}))) throw new AssertionError(\"LC 973 failed\");\nif (!(new Solution().kClosest(new int[][]{{0,0}},1)[0][0]==0)) throw new AssertionError(\"LC 973 failed\");"
+    "testCode": "if (!(Arrays.equals(new Solution().kClosest(new int[][]{{3,4},{1,1}},1)[0],new int[]{1,1}))) throw new AssertionError(\"RC-141 failed\");\nif (!(new Solution().kClosest(new int[][]{{0,0}},1)[0][0]==0)) throw new AssertionError(\"RC-141 failed\");"
   },
   {
     "id": "rc-142",
@@ -2230,19 +2230,19 @@ export default [
     "slug": "repeated-weight-cancellation",
     "difficulty": "Easy",
     "tags": "Heap",
-    "context": "Repeatedly smash the two heaviest positive-weight stones. Equal stones disappear; otherwise insert their difference. Return the last weight or zero.",
-    "examples": "[4,3,2] becomes [2,1], then [1], so return 1.",
-    "solution": "Use a max-heap to expose the next two largest stones. Remove both and insert only a nonzero difference until at most one remains.",
+    "context": "Repeatedly cancel the two largest positive weights. Remove both and put back their difference only when it is positive. Stop when fewer than two weights remain and report the residual weight.",
+    "examples": "Input\n14 9 6 3\nOutput\n2\nThe first cancellation leaves 5, 6 and 3. The next leaves 1 and 3, whose difference is 2.",
+    "solution": "Keep one max-heap entry per live weight. Take the largest two, then push their positive difference if any. Each round removes at least one entry and leaves the next largest pair accessible.",
     "timeComplexity": "O(n log n)",
     "spaceComplexity": "O(n)",
-    "pitfall": "Equal weights produce no replacement stone.",
+    "pitfall": "Equal weights disappear together. An empty heap at the end represents zero.",
     "followUp": "For a small bounded weight range, compare a counting-array approach.",
-    "code": "import java.util.*;\n\nclass Solution {\n\n    public int lastStoneWeight(int[] stones) {\n        PriorityQueue<Integer> q = new PriorityQueue<>(\n            Comparator.reverseOrder()\n        );\n        for (int s : stones) q.add(s);\n        while (q.size() > 1) {\n            int a = q.remove(),\n                b = q.remove();\n            if (a != b) q.add(a - b);\n        }\n        return q.isEmpty() ? 0 : q.remove();\n    }\n}\n",
+    "code": "import java.util.*;\n\nclass Solution {\n\n    public int cancelWeights(int[] weights) {\n        PriorityQueue<Integer> q = new PriorityQueue<>(\n            Comparator.reverseOrder()\n        );\n        for (int s : weights) q.add(s);\n        while (q.size() > 1) {\n            int a = q.remove(),\n                b = q.remove();\n            if (a != b) q.add(a - b);\n        }\n        return q.isEmpty() ? 0 : q.remove();\n    }\n}\n",
     "cards": [
       {
         "type": "Key insight",
         "front": "Repeated Weight Cancellation: what invariant makes the approach work?",
-        "back": "Use a max-heap to expose the next two largest stones. Remove both and insert only a nonzero difference until at most one remains."
+        "back": "Keep one max-heap entry per live weight. Take the largest two, then push their positive difference if any. Each round removes at least one entry and leaves the next largest pair accessible."
       },
       {
         "type": "Complexity",
@@ -2252,15 +2252,15 @@ export default [
       {
         "type": "Edge case",
         "front": "Repeated Weight Cancellation: what implementation trap should you check before submitting?",
-        "back": "Equal weights produce no replacement stone."
+        "back": "Equal weights disappear together. An empty heap at the end represents zero."
       },
       {
         "type": "Algorithm steps",
-        "front": "Repeated Weight Cancellation: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[4,3,2] becomes [2,1], then [1], so return 1.\n\nUse a max-heap to expose the next two largest stones. Remove both and insert only a nonzero difference until at most one remains."
+        "front": "Repeated Weight Cancellation: what result do you get on this input, and why?\n14 9 6 3",
+        "back": "2\n\nThe first cancellation leaves 5, 6 and 3. The next leaves 1 and 3, whose difference is 2."
       }
     ],
-    "testCode": "if (!(new Solution().lastStoneWeight(new int[]{4,3,2})==1)) throw new AssertionError(\"LC 1046 failed\");\nif (!(new Solution().lastStoneWeight(new int[]{2,2})==0)) throw new AssertionError(\"LC 1046 failed\");"
+    "testCode": "if (!(new Solution().cancelWeights(new int[]{4,3,2})==1)) throw new AssertionError(\"RC-142 failed\");\nif (!(new Solution().cancelWeights(new int[]{2,2})==0)) throw new AssertionError(\"RC-142 failed\");"
   },
   {
     "id": "rc-143",
@@ -2269,8 +2269,8 @@ export default [
     "slug": "left-root-right-traversal",
     "difficulty": "Easy",
     "tags": "Binary tree, Stack",
-    "context": "Return node values in left-subtree, root, right-subtree order for an arbitrary binary tree. Empty input yields an empty list.",
-    "examples": "Root 2 with children 1 and 3 yields [1,2,3].",
+    "context": "Traverse a binary expression tree by visiting the entire left branch, emitting the current value and then visiting the entire right branch. Apply that rule recursively.",
+    "examples": "Input\n8 4 12 null 6\nOutput\n4 6 8 12\nThe branch rooted at 4 emits 4 then 6 before the root emits 8.",
     "solution": "Push the entire left path. Pop and visit its lowest unfinished node, then traverse its right subtree; the stack records ancestors awaiting their turn.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(h), excluding output",
@@ -2295,11 +2295,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Left-Root-Right Traversal: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Root 2 with children 1 and 3 yields [1,2,3].\n\nPush the entire left path. Pop and visit its lowest unfinished node, then traverse its right subtree; the stack records ancestors awaiting their turn."
+        "front": "Left-Root-Right Traversal: what result do you get on this input, and why?\n8 4 12 null 6",
+        "back": "4 6 8 12\n\nThe branch rooted at 4 emits 4 then 6 before the root emits 8."
       }
     ],
-    "testCode": "if (!(new Solution().inorderTraversal(null).isEmpty())) throw new AssertionError(\"LC 94 failed\");\nif (!(new Solution().inorderTraversal(new TreeNode(2,new TreeNode(1),new TreeNode(3))).equals(List.of(1,2,3)))) throw new AssertionError(\"LC 94 failed\");"
+    "testCode": "if (!(new Solution().inorderTraversal(null).isEmpty())) throw new AssertionError(\"RC-143 failed\");\nif (!(new Solution().inorderTraversal(new TreeNode(2,new TreeNode(1),new TreeNode(3))).equals(List.of(1,2,3)))) throw new AssertionError(\"RC-143 failed\");"
   },
   {
     "id": "rc-144",
@@ -2308,8 +2308,8 @@ export default [
     "slug": "check-search-tree-bounds",
     "difficulty": "Medium",
     "tags": "Binary tree, BST",
-    "context": "Determine whether every node has all left descendants strictly smaller and all right descendants strictly larger. Duplicate keys are invalid.",
-    "examples": "Root 5 with right child 7 whose left child is 4 is invalid, despite each immediate parent relation except the inherited bound.",
+    "context": "Audit a binary index. At each node every key on the left must be smaller and every key on the right larger. Check all descendant keys, rejecting equality.",
+    "examples": "Input\n12 5 16 3 13\nOutput\nfalse\nAlthough 13 belongs to the right of 5 locally, it is too large for the left subtree of 12.",
     "solution": "Carry an open interval of allowable values from ancestors. A left child tightens the upper bound and a right child tightens the lower bound.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(h)",
@@ -2334,11 +2334,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Check Search Tree Bounds: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Root 5 with right child 7 whose left child is 4 is invalid, despite each immediate parent relation except the inherited bound.\n\nCarry an open interval of allowable values from ancestors. A left child tightens the upper bound and a right child tightens the lower bound."
+        "front": "Check Search Tree Bounds: what result do you get on this input, and why?\n12 5 16 3 13",
+        "back": "false\n\nAlthough 13 belongs to the right of 5 locally, it is too large for the left subtree of 12."
       }
     ],
-    "testCode": "if (!(new Solution().isValidBST(new TreeNode(Integer.MIN_VALUE)))) throw new AssertionError(\"LC 98 failed\");\nif (!(!new Solution().isValidBST(new TreeNode(5,null,new TreeNode(7,new TreeNode(4),null))))) throw new AssertionError(\"LC 98 failed\");"
+    "testCode": "if (!(new Solution().isValidBST(new TreeNode(Integer.MIN_VALUE)))) throw new AssertionError(\"RC-144 failed\");\nif (!(!new Solution().isValidBST(new TreeNode(5,null,new TreeNode(7,new TreeNode(4),null))))) throw new AssertionError(\"RC-144 failed\");"
   },
   {
     "id": "rc-145",
@@ -2347,8 +2347,8 @@ export default [
     "slug": "equal-tree-structures",
     "difficulty": "Easy",
     "tags": "Binary tree",
-    "context": "Determine whether two binary trees have identical structure and equal values at corresponding positions.",
-    "examples": "A root with only a left child differs from the same values arranged as a right child.",
+    "context": "Compare two snapshots of a binary tree. Require both the same value and the same presence or absence of a node at every path from the root.",
+    "examples": "Input\n8 6 9 null 2\n8 6 9 null 2\nOutput\ntrue\nBoth snapshots put 2 at the path left then right and leave the opposite child of 6 empty.",
     "solution": "Two null roots match. Exactly one null root fails. Otherwise compare values and recursively compare both corresponding child pairs.",
     "timeComplexity": "O(min(n,m)) until mismatch; O(n) for equal trees",
     "spaceComplexity": "O(h)",
@@ -2373,11 +2373,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Equal Tree Structures: trace the algorithm on a small example, including its intermediate state.",
-        "back": "A root with only a left child differs from the same values arranged as a right child.\n\nTwo null roots match. Exactly one null root fails. Otherwise compare values and recursively compare both corresponding child pairs."
+        "front": "Equal Tree Structures: what result do you get on this input, and why?\n8 6 9 null 2\n8 6 9 null 2",
+        "back": "true\n\nBoth snapshots put 2 at the path left then right and leave the opposite child of 6 empty."
       }
     ],
-    "testCode": "if (!(new Solution().isSameTree(null,null))) throw new AssertionError(\"LC 100 failed\");\nif (!(!new Solution().isSameTree(new TreeNode(1,new TreeNode(2),null),new TreeNode(1,null,new TreeNode(2))))) throw new AssertionError(\"LC 100 failed\");"
+    "testCode": "if (!(new Solution().isSameTree(null,null))) throw new AssertionError(\"RC-145 failed\");\nif (!(!new Solution().isSameTree(new TreeNode(1,new TreeNode(2),null),new TreeNode(1,null,new TreeNode(2))))) throw new AssertionError(\"RC-145 failed\");"
   },
   {
     "id": "rc-146",
@@ -2386,8 +2386,8 @@ export default [
     "slug": "mirror-symmetry-in-a-tree",
     "difficulty": "Easy",
     "tags": "Binary tree",
-    "context": "Determine whether a binary tree is unchanged by reflection about its root: mirrored nodes must match in value and structure.",
-    "examples": "Root 1 with two children valued 2 and no grandchildren is symmetric.",
+    "context": "Fold a binary tree along a vertical line through its root. Decide whether every occupied position aligns with an equal value on the other side.",
+    "examples": "Input\n7 9 9 4 null null 4\nOutput\ntrue\nThe fours occupy opposite outer edges, and both inner positions are empty.",
     "solution": "Compare a pair of mirrored subtrees: values must match, first.left matches second.right, and first.right matches second.left.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(h)",
@@ -2412,11 +2412,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Mirror Symmetry in a Tree: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Root 1 with two children valued 2 and no grandchildren is symmetric.\n\nCompare a pair of mirrored subtrees: values must match, first.left matches second.right, and first.right matches second.left."
+        "front": "Mirror Symmetry in a Tree: what result do you get on this input, and why?\n7 9 9 4 null null 4",
+        "back": "true\n\nThe fours occupy opposite outer edges, and both inner positions are empty."
       }
     ],
-    "testCode": "if (!(new Solution().isSymmetric(new TreeNode(1,new TreeNode(2),new TreeNode(2))))) throw new AssertionError(\"LC 101 failed\");\nif (!(!new Solution().isSymmetric(new TreeNode(1,new TreeNode(2),null)))) throw new AssertionError(\"LC 101 failed\");"
+    "testCode": "if (!(new Solution().isSymmetric(new TreeNode(1,new TreeNode(2),new TreeNode(2))))) throw new AssertionError(\"RC-146 failed\");\nif (!(!new Solution().isSymmetric(new TreeNode(1,new TreeNode(2),null)))) throw new AssertionError(\"RC-146 failed\");"
   },
   {
     "id": "rc-147",
@@ -2425,8 +2425,8 @@ export default [
     "slug": "read-a-tree-by-level",
     "difficulty": "Medium",
     "tags": "Binary tree, Queue",
-    "context": "Return lists of node values grouped by depth, with each level ordered from left to right.",
-    "examples": "Root 4 with children 2 and 7 yields [[4],[2,7]].",
+    "context": "Export a binary hierarchy as one list for each depth. Within a depth retain the natural order from the left edge to the right edge.",
+    "examples": "Input\n15 8 21 6 null 18\nOutput\n[[15],[8,21],[6,18]]\nThe grandchildren 6 and 18 share a level despite belonging to different parents.",
     "solution": "Breadth-first traversal processes exactly the queue size captured at the start of each level. Newly appended children belong to the next level.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(w), excluding output, w maximum width",
@@ -2451,11 +2451,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Read a Tree by Level: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Root 4 with children 2 and 7 yields [[4],[2,7]].\n\nBreadth-first traversal processes exactly the queue size captured at the start of each level. Newly appended children belong to the next level."
+        "front": "Read a Tree by Level: what result do you get on this input, and why?\n15 8 21 6 null 18",
+        "back": "[[15],[8,21],[6,18]]\n\nThe grandchildren 6 and 18 share a level despite belonging to different parents."
       }
     ],
-    "testCode": "if (!(new Solution().levelOrder(null).isEmpty())) throw new AssertionError(\"LC 102 failed\");\nif (!(new Solution().levelOrder(new TreeNode(4,new TreeNode(2),new TreeNode(7))).equals(List.of(List.of(4),List.of(2,7))))) throw new AssertionError(\"LC 102 failed\");"
+    "testCode": "if (!(new Solution().levelOrder(null).isEmpty())) throw new AssertionError(\"RC-147 failed\");\nif (!(new Solution().levelOrder(new TreeNode(4,new TreeNode(2),new TreeNode(7))).equals(List.of(List.of(4),List.of(2,7))))) throw new AssertionError(\"RC-147 failed\");"
   },
   {
     "id": "rc-148",
@@ -2464,8 +2464,8 @@ export default [
     "slug": "alternate-direction-by-tree-level",
     "difficulty": "Medium",
     "tags": "Binary tree, Queue",
-    "context": "Group nodes by depth, alternating left-to-right and right-to-left output direction at consecutive levels.",
-    "examples": "Root 4 with children 2 and 7 yields [[4],[7,2]].",
+    "context": "Scan a binary hierarchy a row at a time. Read the first row from left to right, then reverse the reading direction after every row.",
+    "examples": "Input\n8 5 1 null 4 7 6\nOutput\n[[8],[1,5],[4,7,6]]\nThe second row reads 1 before 5. The third returns to normal order.",
     "solution": "Use ordinary BFS to preserve child order, but add each level’s values at the deque’s front or back depending on direction. Toggle after each complete level.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(w), excluding output",
@@ -2490,11 +2490,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Alternate Direction by Tree Level: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Root 4 with children 2 and 7 yields [[4],[7,2]].\n\nUse ordinary BFS to preserve child order, but add each level’s values at the deque’s front or back depending on direction. Toggle after each complete level."
+        "front": "Alternate Direction by Tree Level: what result do you get on this input, and why?\n8 5 1 null 4 7 6",
+        "back": "[[8],[1,5],[4,7,6]]\n\nThe second row reads 1 before 5. The third returns to normal order."
       }
     ],
-    "testCode": "if (!(new Solution().zigzagLevelOrder(null).isEmpty())) throw new AssertionError(\"LC 103 failed\");\nif (!(new Solution().zigzagLevelOrder(new TreeNode(4,new TreeNode(2),new TreeNode(7))).get(1).equals(List.of(7,2)))) throw new AssertionError(\"LC 103 failed\");"
+    "testCode": "if (!(new Solution().zigzagLevelOrder(null).isEmpty())) throw new AssertionError(\"RC-148 failed\");\nif (!(new Solution().zigzagLevelOrder(new TreeNode(4,new TreeNode(2),new TreeNode(7))).get(1).equals(List.of(7,2)))) throw new AssertionError(\"RC-148 failed\");"
   },
   {
     "id": "rc-149",
@@ -2503,8 +2503,8 @@ export default [
     "slug": "longest-root-to-leaf-depth",
     "difficulty": "Easy",
     "tags": "Binary tree",
-    "context": "Return the number of nodes on the longest root-to-leaf path. An empty tree has depth zero.",
-    "examples": "A root with one leaf child has depth 2.",
+    "context": "A lookup visits the root and follows child links until it reaches a leaf. Compute the greatest possible number of visited nodes, using zero for an empty tree.",
+    "examples": "Input\n9 3 6 1 null null 4 8\nOutput\n4\nThe longest lookup follows 9, 3, 1 and 8.",
     "solution": "An empty subtree contributes zero; a nonempty subtree contributes one plus the larger child depth. This postorder recurrence directly matches the definition.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(h)",
@@ -2529,11 +2529,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Longest Root-to-Leaf Depth: trace the algorithm on a small example, including its intermediate state.",
-        "back": "A root with one leaf child has depth 2.\n\nAn empty subtree contributes zero; a nonempty subtree contributes one plus the larger child depth. This postorder recurrence directly matches the definition."
+        "front": "Longest Root-to-Leaf Depth: what result do you get on this input, and why?\n9 3 6 1 null null 4 8",
+        "back": "4\n\nThe longest lookup follows 9, 3, 1 and 8."
       }
     ],
-    "testCode": "if (!(new Solution().maxDepth(null)==0)) throw new AssertionError(\"LC 104 failed\");\nif (!(new Solution().maxDepth(new TreeNode(1,new TreeNode(2),null))==2)) throw new AssertionError(\"LC 104 failed\");"
+    "testCode": "if (!(new Solution().maxDepth(null)==0)) throw new AssertionError(\"RC-149 failed\");\nif (!(new Solution().maxDepth(new TreeNode(1,new TreeNode(2),null))==2)) throw new AssertionError(\"RC-149 failed\");"
   },
   {
     "id": "rc-150",
@@ -2542,8 +2542,8 @@ export default [
     "slug": "rebuild-from-root-first-and-inorder-visits",
     "difficulty": "Medium",
     "tags": "Binary tree, Hash map",
-    "context": "Given consistent preorder and inorder arrays of unique node values, reconstruct the binary tree and return its root.",
-    "examples": "preorder=[2,1,3], inorder=[1,2,3] produces root 2 with children 1 and 3.",
+    "context": "Reconstruct a binary tree from two recordings of the same distinct nodes. One records each root before its two branches, the other between them. Both process the left branch first.",
+    "examples": "Input\n9 5 7 12\n5 7 9 12\nOutput\n9 5 12 null 7\nThe first recording gives root 9. The second places 5 and 7 on its left and 12 on its right.",
     "solution": "The next preorder value is the subtree root. Its inorder position splits left and right ranges; recursively build left first to match preorder consumption.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n), map and recursion",
@@ -2568,11 +2568,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Rebuild from Root-First and Inorder Visits: trace the algorithm on a small example, including its intermediate state.",
-        "back": "preorder=[2,1,3], inorder=[1,2,3] produces root 2 with children 1 and 3.\n\nThe next preorder value is the subtree root. Its inorder position splits left and right ranges; recursively build left first to match preorder consumption."
+        "front": "Rebuild from Root-First and Inorder Visits: what result do you get on this input, and why?\n9 5 7 12\n5 7 9 12",
+        "back": "9 5 12 null 7\n\nThe first recording gives root 9. The second places 5 and 7 on its left and 12 on its right."
       }
     ],
-    "testCode": "if (!(new Solution().buildTree(new int[]{2,1,3},new int[]{1,2,3}).right.val==3)) throw new AssertionError(\"LC 105 failed\");\nif (!(new Solution().buildTree(new int[]{7},new int[]{7}).left==null)) throw new AssertionError(\"LC 105 failed\");"
+    "testCode": "if (!(new Solution().buildTree(new int[]{2,1,3},new int[]{1,2,3}).right.val==3)) throw new AssertionError(\"RC-150 failed\");\nif (!(new Solution().buildTree(new int[]{7},new int[]{7}).left==null)) throw new AssertionError(\"RC-150 failed\");"
   },
   {
     "id": "rc-151",
@@ -2581,8 +2581,8 @@ export default [
     "slug": "rebuild-from-inorder-and-root-last-visits",
     "difficulty": "Medium",
     "tags": "Binary tree, Hash map",
-    "context": "Given consistent inorder and postorder arrays of unique values, reconstruct their binary tree.",
-    "examples": "inorder=[1,2,3], postorder=[1,3,2] produces root 2.",
+    "context": "Recover a binary tree with distinct keys. The first walk emits a node between its left and right walks, while the second emits it after both walks. Both visit left before right.",
+    "examples": "Input\n4 8 10 14\n4 10 14 8\nOutput\n8 4 14 null null 10\nThe last key of the second walk is 8. In the right subtree, 10 sits to the left of 14.",
     "solution": "Consume postorder backward: root appears first, followed by right then left subtrees. Use an inorder index map to split subtree ranges.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(n)",
@@ -2607,11 +2607,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Rebuild from Inorder and Root-Last Visits: trace the algorithm on a small example, including its intermediate state.",
-        "back": "inorder=[1,2,3], postorder=[1,3,2] produces root 2.\n\nConsume postorder backward: root appears first, followed by right then left subtrees. Use an inorder index map to split subtree ranges."
+        "front": "Rebuild from Inorder and Root-Last Visits: what result do you get on this input, and why?\n4 8 10 14\n4 10 14 8",
+        "back": "8 4 14 null null 10\n\nThe last key of the second walk is 8. In the right subtree, 10 sits to the left of 14."
       }
     ],
-    "testCode": "if (!(new Solution().buildTree(new int[]{1,2,3},new int[]{1,3,2}).left.val==1)) throw new AssertionError(\"LC 106 failed\");\nif (!(new Solution().buildTree(new int[]{7},new int[]{7}).right==null)) throw new AssertionError(\"LC 106 failed\");"
+    "testCode": "if (!(new Solution().buildTree(new int[]{1,2,3},new int[]{1,3,2}).left.val==1)) throw new AssertionError(\"RC-151 failed\");\nif (!(new Solution().buildTree(new int[]{7},new int[]{7}).right==null)) throw new AssertionError(\"RC-151 failed\");"
   },
   {
     "id": "rc-152",
@@ -2620,8 +2620,8 @@ export default [
     "slug": "search-tree-from-a-sorted-sequence",
     "difficulty": "Easy",
     "tags": "Binary tree, BST",
-    "context": "Convert a strictly increasing integer array into a height-balanced BST. Any valid balanced shape is accepted.",
-    "examples": "[1,3,5] can produce root 3 with children 1 and 5.",
+    "context": "Build a height-balanced binary search tree using every key in a strictly increasing sequence. Any shape satisfying both conditions is valid.",
+    "examples": "Input\n2 4 7 9 13 18 20\nOutput\n9 4 18 2 7 13 20\nThe median 9 divides the input into two groups of three. Each group forms a two-level tree.",
     "solution": "Choose the middle element as root and recursively convert left and right halves. Their sizes differ by at most one, yielding balanced subtree heights.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(log n), excluding output",
@@ -2646,11 +2646,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Search Tree from a Sorted Sequence: trace the algorithm on a small example, including its intermediate state.",
-        "back": "[1,3,5] can produce root 3 with children 1 and 5.\n\nChoose the middle element as root and recursively convert left and right halves. Their sizes differ by at most one, yielding balanced subtree heights."
+        "front": "Search Tree from a Sorted Sequence: what result do you get on this input, and why?\n2 4 7 9 13 18 20",
+        "back": "9 4 18 2 7 13 20\n\nThe median 9 divides the input into two groups of three. Each group forms a two-level tree."
       }
     ],
-    "testCode": "if (!(new Solution().sortedArrayToBST(new int[]{1,3,5}).val==3)) throw new AssertionError(\"LC 108 failed\");\nif (!(new Solution().sortedArrayToBST(new int[]{2}).left==null)) throw new AssertionError(\"LC 108 failed\");"
+    "testCode": "if (!(new Solution().sortedArrayToBST(new int[]{1,3,5}).val==3)) throw new AssertionError(\"RC-152 failed\");\nif (!(new Solution().sortedArrayToBST(new int[]{2}).left==null)) throw new AssertionError(\"RC-152 failed\");"
   },
   {
     "id": "rc-153",
@@ -2659,8 +2659,8 @@ export default [
     "slug": "check-subtree-height-differences",
     "difficulty": "Easy",
     "tags": "Binary tree",
-    "context": "Check whether at every node the left and right subtree heights differ by at most one. Empty trees are balanced.",
-    "examples": "A chain of three nodes is unbalanced even though every node has at most two children.",
+    "context": "Check whether the left and right branches of every binary node have heights within one level of each other. An empty branch has height zero.",
+    "examples": "Input\n9 5 8 2 null null 6\nOutput\ntrue\nBoth branches of 9 have height two, and each child has only a one-level imbalance.",
     "solution": "Compute heights bottom-up, returning -1 as soon as a subtree is unbalanced. Propagate that sentinel so each node is visited at most once.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(h)",
@@ -2685,11 +2685,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Check Subtree Height Differences: trace the algorithm on a small example, including its intermediate state.",
-        "back": "A chain of three nodes is unbalanced even though every node has at most two children.\n\nCompute heights bottom-up, returning -1 as soon as a subtree is unbalanced. Propagate that sentinel so each node is visited at most once."
+        "front": "Check Subtree Height Differences: what result do you get on this input, and why?\n9 5 8 2 null null 6",
+        "back": "true\n\nBoth branches of 9 have height two, and each child has only a one-level imbalance."
       }
     ],
-    "testCode": "if (!(new Solution().isBalanced(null))) throw new AssertionError(\"LC 110 failed\");\nif (!(!new Solution().isBalanced(new TreeNode(1,new TreeNode(2,new TreeNode(3),null),null)))) throw new AssertionError(\"LC 110 failed\");"
+    "testCode": "if (!(new Solution().isBalanced(null))) throw new AssertionError(\"RC-153 failed\");\nif (!(!new Solution().isBalanced(new TreeNode(1,new TreeNode(2,new TreeNode(3),null),null)))) throw new AssertionError(\"RC-153 failed\");"
   },
   {
     "id": "rc-154",
@@ -2698,8 +2698,8 @@ export default [
     "slug": "nearest-leaf-depth",
     "difficulty": "Easy",
     "tags": "Binary tree",
-    "context": "Return the number of nodes in the shortest root-to-leaf path. A leaf has no children; an absent child is not a leaf.",
-    "examples": "A root with only one child has minimum depth 2, not 1.",
+    "context": "A valid stop is a node with no children. Find how few nodes a walk from the root to such a stop can visit, going only downward.",
+    "examples": "Input\n6 9 7 4 1\nOutput\n2\nThe right branch reaches leaf 7 as soon as the walk leaves 6.",
     "solution": "If one child is missing, follow the existing child. Otherwise take one plus the smaller depth; empty input itself has depth zero.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(h)",
@@ -2724,11 +2724,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Nearest Leaf Depth: trace the algorithm on a small example, including its intermediate state.",
-        "back": "A root with only one child has minimum depth 2, not 1.\n\nIf one child is missing, follow the existing child. Otherwise take one plus the smaller depth; empty input itself has depth zero."
+        "front": "Nearest Leaf Depth: what result do you get on this input, and why?\n6 9 7 4 1",
+        "back": "2\n\nThe right branch reaches leaf 7 as soon as the walk leaves 6."
       }
     ],
-    "testCode": "if (!(new Solution().minDepth(null)==0)) throw new AssertionError(\"LC 111 failed\");\nif (!(new Solution().minDepth(new TreeNode(1,null,new TreeNode(2)))==2)) throw new AssertionError(\"LC 111 failed\");"
+    "testCode": "if (!(new Solution().minDepth(null)==0)) throw new AssertionError(\"RC-154 failed\");\nif (!(new Solution().minDepth(new TreeNode(1,null,new TreeNode(2)))==2)) throw new AssertionError(\"RC-154 failed\");"
   },
   {
     "id": "rc-155",
@@ -2737,8 +2737,8 @@ export default [
     "slug": "root-to-leaf-target",
     "difficulty": "Easy",
     "tags": "Binary tree",
-    "context": "Determine whether some root-to-leaf path has values summing to targetSum. Values may be negative and empty input has no path.",
-    "examples": "Root 3 with leaf child -1 has a path summing to 2.",
+    "context": "Starting at the root, collect a signed amount at every node down to a leaf. Can a complete walk collect exactly the requested amount?",
+    "examples": "Input\n12 7 -3 8 null 5\n14\nOutput\ntrue\nThe route through −3 and 5 gives 12 − 3 + 5 = 14.",
     "solution": "Subtract each visited node from the remaining target. Accept only at a leaf when the remaining target equals the leaf value; recurse into either child otherwise.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(h)",
@@ -2763,11 +2763,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Root-to-Leaf Target: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Root 3 with leaf child -1 has a path summing to 2.\n\nSubtract each visited node from the remaining target. Accept only at a leaf when the remaining target equals the leaf value; recurse into either child otherwise."
+        "front": "Root-to-Leaf Target: what result do you get on this input, and why?\n12 7 -3 8 null 5\n14",
+        "back": "true\n\nThe route through −3 and 5 gives 12 − 3 + 5 = 14."
       }
     ],
-    "testCode": "if (!(new Solution().hasPathSum(new TreeNode(3,new TreeNode(-1),null),2))) throw new AssertionError(\"LC 112 failed\");\nif (!(!new Solution().hasPathSum(null,0))) throw new AssertionError(\"LC 112 failed\");"
+    "testCode": "if (!(new Solution().hasPathSum(new TreeNode(3,new TreeNode(-1),null),2))) throw new AssertionError(\"RC-155 failed\");\nif (!(!new Solution().hasPathSum(null,0))) throw new AssertionError(\"RC-155 failed\");"
   },
   {
     "id": "rc-156",
@@ -2776,8 +2776,8 @@ export default [
     "slug": "list-root-to-leaf-targets",
     "difficulty": "Medium",
     "tags": "Binary tree",
-    "context": "Return every root-to-leaf value sequence whose sum equals targetSum. Values can be negative; each returned path must own its list of values.",
-    "examples": "Root 2 with two leaf children 1 yields two paths [2,1] when target is 3.",
+    "context": "List every downward route starting at the root and ending at a leaf whose node values sum to the target. Record each route as its sequence of values.",
+    "examples": "Input\n8 4 6 3 null 1\n15\nOutput\n[[8,4,3],[8,6,1]]\nThe two branches each contribute 7 after the root, so both routes qualify.",
     "solution": "Maintain the current path during DFS, subtracting visited values. Copy it at a matching leaf, then remove the last element while unwinding to restore sibling state.",
     "timeComplexity": "O(n + total returned path lengths)",
     "spaceComplexity": "O(h), excluding output",
@@ -2802,11 +2802,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "List Root-to-Leaf Targets: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Root 2 with two leaf children 1 yields two paths [2,1] when target is 3.\n\nMaintain the current path during DFS, subtracting visited values. Copy it at a matching leaf, then remove the last element while unwinding to restore sibling state."
+        "front": "List Root-to-Leaf Targets: what result do you get on this input, and why?\n8 4 6 3 null 1\n15",
+        "back": "[[8,4,3],[8,6,1]]\n\nThe two branches each contribute 7 after the root, so both routes qualify."
       }
     ],
-    "testCode": "if (!(new Solution().pathSum(new TreeNode(2,new TreeNode(1),new TreeNode(1)),3).size()==2)) throw new AssertionError(\"LC 113 failed\");\nif (!(new Solution().pathSum(null,0).isEmpty())) throw new AssertionError(\"LC 113 failed\");"
+    "testCode": "if (!(new Solution().pathSum(new TreeNode(2,new TreeNode(1),new TreeNode(1)),3).size()==2)) throw new AssertionError(\"RC-156 failed\");\nif (!(new Solution().pathSum(null,0).isEmpty())) throw new AssertionError(\"RC-156 failed\");"
   },
   {
     "id": "rc-157",
@@ -2815,8 +2815,8 @@ export default [
     "slug": "unroll-a-tree-in-preorder",
     "difficulty": "Medium",
     "tags": "Binary tree",
-    "context": "Rewire a binary tree in-place into its preorder sequence using right pointers only; all left pointers must become null.",
-    "examples": "Root 1 with children 2 and 3 becomes 1→2→3 along right links.",
+    "context": "Convert a binary tree in place to a preorder chain. Use right links to connect consecutive visits and set every left link to null. Reuse all nodes.",
+    "examples": "Input\n7 2 8 4 5 null 6\nOutput\n7 2 4 5 8 6\nThe full branch beginning at 2 must appear before the chain reaches 8.",
     "solution": "If a left subtree exists, attach the old right subtree to its rightmost node, move the left subtree to the right, and clear left. Then continue down the right chain.",
     "timeComplexity": "O(n) amortized pointer scanning",
     "spaceComplexity": "O(1)",
@@ -2841,11 +2841,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Unroll a Tree in Preorder: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Root 1 with children 2 and 3 becomes 1→2→3 along right links.\n\nIf a left subtree exists, attach the old right subtree to its rightmost node, move the left subtree to the right, and clear left. Then continue down the right chain."
+        "front": "Unroll a Tree in Preorder: what result do you get on this input, and why?\n7 2 8 4 5 null 6",
+        "back": "7 2 4 5 8 6\n\nThe full branch beginning at 2 must appear before the chain reaches 8."
       }
     ],
-    "testCode": "if (!(new Solution().check(true))) throw new AssertionError(\"LC 114 failed\");\nif (!(new Solution().check(false))) throw new AssertionError(\"LC 114 failed\");"
+    "testCode": "if (!(new Solution().check(true))) throw new AssertionError(\"RC-157 failed\");\nif (!(new Solution().check(false))) throw new AssertionError(\"RC-157 failed\");"
   },
   {
     "id": "rc-158",
@@ -2854,8 +2854,8 @@ export default [
     "slug": "link-peers-in-a-perfect-tree",
     "difficulty": "Medium",
     "tags": "Binary tree",
-    "context": "In a perfect binary tree, fill each node’s next pointer with its same-level neighbor to the right, or null at the end. Initially next pointers are null.",
-    "examples": "The left child of a parent connects to its sibling; the right child connects to the next parent’s left child.",
+    "context": "In a perfect binary tree, connect each node’s initially empty next field to its immediate right neighbor at the same depth. End each row with null.",
+    "examples": "Input\n6 3 8 4 1 9 5\nOutput\n6 # 3 8 # 4 1 9 5 #\nThe bottom row crosses from 1 to 9 even though they have different parents.",
     "solution": "Walk a level using already-established next links. Connect each sibling pair, then bridge adjacent parents. Descend through the leftmost node.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
@@ -2880,11 +2880,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Link Peers in a Perfect Tree: trace the algorithm on a small example, including its intermediate state.",
-        "back": "The left child of a parent connects to its sibling; the right child connects to the next parent’s left child.\n\nWalk a level using already-established next links. Connect each sibling pair, then bridge adjacent parents. Descend through the leftmost node."
+        "front": "Link Peers in a Perfect Tree: what result do you get on this input, and why?\n6 3 8 4 1 9 5",
+        "back": "6 # 3 8 # 4 1 9 5 #\n\nThe bottom row crosses from 1 to 9 even though they have different parents."
       }
     ],
-    "testCode": "if (!(new Solution().connect(null)==null)) throw new AssertionError(\"LC 116 failed\");\nif (!(new Solution().check())) throw new AssertionError(\"LC 116 failed\");"
+    "testCode": "if (!(new Solution().connect(null)==null)) throw new AssertionError(\"RC-158 failed\");\nif (!(new Solution().check())) throw new AssertionError(\"RC-158 failed\");"
   },
   {
     "id": "rc-159",
@@ -2893,8 +2893,8 @@ export default [
     "slug": "link-peers-in-a-sparse-tree",
     "difficulty": "Medium",
     "tags": "Binary tree",
-    "context": "Fill same-level next pointers in an arbitrary binary tree, leaving the last node on each level pointing to null. Initial next pointers are null.",
-    "examples": "A left-only child of one parent can link to a right-only child of the next parent.",
+    "context": "Build rightward next links across every level of a binary tree with gaps. Skip missing positions, leave the last pointer of each row null and start with empty links.",
+    "examples": "Input\n5 3 7 null 8 null 6\nOutput\n5 # 3 7 # 8 6 #\nThe only nodes on the last row are 8 and 6, so 8 links directly to 6.",
     "solution": "Traverse the current level via next pointers and append each existing child to a dummy-headed next-level chain. Move to dummy.next after completing the level.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1) live auxiliary space",
@@ -2919,11 +2919,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Link Peers in a Sparse Tree: trace the algorithm on a small example, including its intermediate state.",
-        "back": "A left-only child of one parent can link to a right-only child of the next parent.\n\nTraverse the current level via next pointers and append each existing child to a dummy-headed next-level chain. Move to dummy.next after completing the level."
+        "front": "Link Peers in a Sparse Tree: what result do you get on this input, and why?\n5 3 7 null 8 null 6",
+        "back": "5 # 3 7 # 8 6 #\n\nThe only nodes on the last row are 8 and 6, so 8 links directly to 6."
       }
     ],
-    "testCode": "if (!(new Solution().connect(null)==null)) throw new AssertionError(\"LC 117 failed\");\nif (!(new Solution().check())) throw new AssertionError(\"LC 117 failed\");"
+    "testCode": "if (!(new Solution().connect(null)==null)) throw new AssertionError(\"RC-159 failed\");\nif (!(new Solution().check())) throw new AssertionError(\"RC-159 failed\");"
   },
   {
     "id": "rc-160",
@@ -2932,8 +2932,8 @@ export default [
     "slug": "highest-scoring-tree-path",
     "difficulty": "Hard",
     "tags": "Binary tree",
-    "context": "Find the largest value sum along any nonempty simple path in a nonempty binary tree. A path can start and end anywhere and need not include the root.",
-    "examples": "Root -2 with children 4 and 5 has best path 4→-2→5, sum 7.",
+    "context": "Choose a nonempty simple path in a binary tree with signed node scores. Maximize the sum of the visited scores. The path may start and end anywhere.",
+    "examples": "Input\n-12 6 9 null null 8 7\nOutput\n24\nThe path 8 to 9 to 7 earns 24. Extending toward the root would incur a loss.",
     "solution": "Return the best one-branch gain to each parent. At each node consider a complete path using both nonnegative child gains; update a global maximum before returning only one branch.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(h)",
@@ -2958,11 +2958,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Highest-Scoring Tree Path: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Root -2 with children 4 and 5 has best path 4→-2→5, sum 7.\n\nReturn the best one-branch gain to each parent. At each node consider a complete path using both nonnegative child gains; update a global maximum before returning only one branch."
+        "front": "Highest-Scoring Tree Path: what result do you get on this input, and why?\n-12 6 9 null null 8 7",
+        "back": "24\n\nThe path 8 to 9 to 7 earns 24. Extending toward the root would incur a loss."
       }
     ],
-    "testCode": "if (!(new Solution().maxPathSum(new TreeNode(-2,new TreeNode(4),new TreeNode(5)))==7)) throw new AssertionError(\"LC 124 failed\");\nif (!(new Solution().maxPathSum(new TreeNode(-7))==-7)) throw new AssertionError(\"LC 124 failed\");"
+    "testCode": "if (!(new Solution().maxPathSum(new TreeNode(-2,new TreeNode(4),new TreeNode(5)))==7)) throw new AssertionError(\"RC-160 failed\");\nif (!(new Solution().maxPathSum(new TreeNode(-7))==-7)) throw new AssertionError(\"RC-160 failed\");"
   },
   {
     "id": "rc-161",
@@ -2971,8 +2971,8 @@ export default [
     "slug": "root-left-right-traversal",
     "difficulty": "Easy",
     "tags": "Binary tree, Stack",
-    "context": "Return binary-tree values in root, left-subtree, right-subtree order. Empty input returns an empty list.",
-    "examples": "Root 2 with children 1 and 3 yields [2,1,3].",
+    "context": "Record a binary tree in preorder. On entering a node emit its value immediately, then process the left branch and finally the right branch.",
+    "examples": "Input\n6 5 7 4 null 8\nOutput\n6 5 4 7 8\nThe visit to 5 precedes its child 4, and both precede 7.",
     "solution": "Pop and visit a node, then push right before left. Because the stack is LIFO, the left subtree is processed completely before the right.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(h), excluding output",
@@ -2997,11 +2997,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Root-Left-Right Traversal: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Root 2 with children 1 and 3 yields [2,1,3].\n\nPop and visit a node, then push right before left. Because the stack is LIFO, the left subtree is processed completely before the right."
+        "front": "Root-Left-Right Traversal: what result do you get on this input, and why?\n6 5 7 4 null 8",
+        "back": "6 5 4 7 8\n\nThe visit to 5 precedes its child 4, and both precede 7."
       }
     ],
-    "testCode": "if (!(new Solution().preorderTraversal(null).isEmpty())) throw new AssertionError(\"LC 144 failed\");\nif (!(new Solution().preorderTraversal(new TreeNode(2,new TreeNode(1),new TreeNode(3))).equals(List.of(2,1,3)))) throw new AssertionError(\"LC 144 failed\");"
+    "testCode": "if (!(new Solution().preorderTraversal(null).isEmpty())) throw new AssertionError(\"RC-161 failed\");\nif (!(new Solution().preorderTraversal(new TreeNode(2,new TreeNode(1),new TreeNode(3))).equals(List.of(2,1,3)))) throw new AssertionError(\"RC-161 failed\");"
   },
   {
     "id": "rc-162",
@@ -3010,8 +3010,8 @@ export default [
     "slug": "left-right-root-traversal",
     "difficulty": "Easy",
     "tags": "Binary tree, Stack",
-    "context": "Return node values in left-subtree, right-subtree, root order. Empty input yields an empty list.",
-    "examples": "Root 2 with children 1 and 3 yields [1,3,2].",
+    "context": "Record a binary tree in postorder. Finish the entire left branch and then the right branch before emitting a node’s own value.",
+    "examples": "Input\n6 5 7 4 null 8\nOutput\n4 5 8 7 6\nCompleting the two branches yields 4, 5 and then 8, 7. The root comes last.",
     "solution": "Traverse root-right-left using a stack and prepend every visited value. Reversing that visitation order gives left-right-root.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(h) stack, excluding output",
@@ -3036,11 +3036,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Left-Right-Root Traversal: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Root 2 with children 1 and 3 yields [1,3,2].\n\nTraverse root-right-left using a stack and prepend every visited value. Reversing that visitation order gives left-right-root."
+        "front": "Left-Right-Root Traversal: what result do you get on this input, and why?\n6 5 7 4 null 8",
+        "back": "4 5 8 7 6\n\nCompleting the two branches yields 4, 5 and then 8, 7. The root comes last."
       }
     ],
-    "testCode": "if (!(new Solution().postorderTraversal(null).isEmpty())) throw new AssertionError(\"LC 145 failed\");\nif (!(new Solution().postorderTraversal(new TreeNode(2,new TreeNode(1),new TreeNode(3))).equals(List.of(1,3,2)))) throw new AssertionError(\"LC 145 failed\");"
+    "testCode": "if (!(new Solution().postorderTraversal(null).isEmpty())) throw new AssertionError(\"RC-162 failed\");\nif (!(new Solution().postorderTraversal(new TreeNode(2,new TreeNode(1),new TreeNode(3))).equals(List.of(1,3,2)))) throw new AssertionError(\"RC-162 failed\");"
   },
   {
     "id": "rc-163",
@@ -3049,8 +3049,8 @@ export default [
     "slug": "visible-nodes-from-the-right",
     "difficulty": "Medium",
     "tags": "Binary tree, Queue",
-    "context": "Return the values visible from the right side, one per depth from top to bottom. A deep left subtree can be visible below a shorter right subtree.",
-    "examples": "Root 1 with left child 2 whose left child is 4, and right child 3, yields [1,3,4].",
+    "context": "Display the rightmost occupied position at each depth of a binary tree. Read the result from root level downward, skipping gaps.",
+    "examples": "Input\n8 5 3 6 7 null null 4\nOutput\n8 3 7 4\nNode 3 hides 5, but the next two levels are visible entirely from the branch under 5.",
     "solution": "Run BFS left-to-right and record only the final node in each level. That node has no same-depth node to its right.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(w), excluding output",
@@ -3075,11 +3075,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Visible Nodes from the Right: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Root 1 with left child 2 whose left child is 4, and right child 3, yields [1,3,4].\n\nRun BFS left-to-right and record only the final node in each level. That node has no same-depth node to its right."
+        "front": "Visible Nodes from the Right: what result do you get on this input, and why?\n8 5 3 6 7 null null 4",
+        "back": "8 3 7 4\n\nNode 3 hides 5, but the next two levels are visible entirely from the branch under 5."
       }
     ],
-    "testCode": "if (!(new Solution().rightSideView(null).isEmpty())) throw new AssertionError(\"LC 199 failed\");\nif (!(new Solution().rightSideView(new TreeNode(1,new TreeNode(2,new TreeNode(4),null),new TreeNode(3))).equals(List.of(1,3,4)))) throw new AssertionError(\"LC 199 failed\");"
+    "testCode": "if (!(new Solution().rightSideView(null).isEmpty())) throw new AssertionError(\"RC-163 failed\");\nif (!(new Solution().rightSideView(new TreeNode(1,new TreeNode(2,new TreeNode(4),null),new TreeNode(3))).equals(List.of(1,3,4)))) throw new AssertionError(\"RC-163 failed\");"
   },
   {
     "id": "rc-164",
@@ -3088,8 +3088,8 @@ export default [
     "slug": "build-a-prefix-dictionary",
     "difficulty": "Medium",
     "tags": "Trie, Design",
-    "context": "Store lowercase words and support exact-word search and prefix search. Inserting a word does not automatically insert all its prefixes as complete words.",
-    "examples": "Insert \"code\": search(\"co\") is false, startsWith(\"co\") is true.",
+    "context": "Build a prefix index for lowercase labels. The insert command saves a complete label, search tests whole-label membership and startsWith tests whether any stored label begins with its argument.",
+    "examples": "Input\ninsert harbor\nsearch har\nstartsWith har\nsearch harbor\nOutput\nfalse true true\nThe path for har exists inside harbor, but no stored label ends there.",
     "solution": "Each edge represents a character and each node a prefix. A terminal marker distinguishes a stored word from a mere path through longer words.",
     "timeComplexity": "O(L) per insert/search/prefix query",
     "spaceComplexity": "O(total inserted characters × alphabet), alphabet fixed at 26",
@@ -3114,11 +3114,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Build a Prefix Dictionary: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Insert \"code\": search(\"co\") is false, startsWith(\"co\") is true.\n\nEach edge represents a character and each node a prefix. A terminal marker distinguishes a stored word from a mere path through longer words."
+        "front": "Build a Prefix Dictionary: what result do you get on this input, and why?\ninsert harbor\nsearch har\nstartsWith har\nsearch harbor",
+        "back": "false true true\n\nThe path for har exists inside harbor, but no stored label ends there."
       }
     ],
-    "testCode": "if (!(Trie.check())) throw new AssertionError(\"LC 208 failed\");\nif (!(!new Trie().startsWith(\"a\"))) throw new AssertionError(\"LC 208 failed\");"
+    "testCode": "if (!(Trie.check())) throw new AssertionError(\"RC-164 failed\");\nif (!(!new Trie().startsWith(\"a\"))) throw new AssertionError(\"RC-164 failed\");"
   },
   {
     "id": "rc-165",
@@ -3127,8 +3127,8 @@ export default [
     "slug": "dictionary-search-with-wildcards",
     "difficulty": "Medium",
     "tags": "Trie, Design",
-    "context": "Store lowercase words and search patterns where a dot matches any single letter. Pattern length must match the stored word length.",
-    "examples": "After adding \"cat\", search(\"c.t\") is true and search(\"c.\") is false.",
+    "context": "Maintain a lowercase dictionary with addWord and search. A search must match an entire entry. Each dot consumes exactly one letter at its position.",
+    "examples": "Input\naddWord orbit\nsearch o.b.t\nsearch or.t\nOutput\ntrue false\nThe first pattern spans all five letters. The second spans only four.",
     "solution": "Use a trie for insertion. Literal search characters follow one edge; a dot recursively tries each existing child, accepting only a terminal node at pattern end.",
     "timeComplexity": "O(L) insertion; O(26^d × L) search upper bound for d dots, bounded by visited trie nodes",
     "spaceComplexity": "O(total inserted characters); O(L) search recursion",
@@ -3153,11 +3153,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Dictionary Search with Wildcards: trace the algorithm on a small example, including its intermediate state.",
-        "back": "After adding \"cat\", search(\"c.t\") is true and search(\"c.\") is false.\n\nUse a trie for insertion. Literal search characters follow one edge; a dot recursively tries each existing child, accepting only a terminal node at pattern end."
+        "front": "Dictionary Search with Wildcards: what result do you get on this input, and why?\naddWord orbit\nsearch o.b.t\nsearch or.t",
+        "back": "true false\n\nThe first pattern spans all five letters. The second spans only four."
       }
     ],
-    "testCode": "if (!(WordDictionary.check())) throw new AssertionError(\"LC 211 failed\");\nif (!(!new WordDictionary().search(\".\"))) throw new AssertionError(\"LC 211 failed\");"
+    "testCode": "if (!(WordDictionary.check())) throw new AssertionError(\"RC-165 failed\");\nif (!(!new WordDictionary().search(\".\"))) throw new AssertionError(\"RC-165 failed\");"
   },
   {
     "id": "rc-166",
@@ -3166,8 +3166,8 @@ export default [
     "slug": "mirror-a-tree-in-place",
     "difficulty": "Easy",
     "tags": "Binary tree",
-    "context": "Mirror a binary tree by swapping left and right children at every node, returning the same root object.",
-    "examples": "Root 2 with children 1 and 3 becomes root 2 with left 3 and right 1.",
+    "context": "Reverse the left and right orientation of an entire binary tree in place. Each former left subtree must become a mirrored right subtree and vice versa.",
+    "examples": "Input\n9 4 8 2 null 5\nOutput\n9 8 4 null 5 null 2\nSwapping the root’s children brings 8 to the left. Its own child 5 moves to the right.",
     "solution": "Recursively mirror both original subtrees, then exchange their positions. Every node’s local swap composes into a full-tree reflection.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(h)",
@@ -3192,11 +3192,11 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Mirror a Tree in Place: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Root 2 with children 1 and 3 becomes root 2 with left 3 and right 1.\n\nRecursively mirror both original subtrees, then exchange their positions. Every node’s local swap composes into a full-tree reflection."
+        "front": "Mirror a Tree in Place: what result do you get on this input, and why?\n9 4 8 2 null 5",
+        "back": "9 8 4 null 5 null 2\n\nSwapping the root’s children brings 8 to the left. Its own child 5 moves to the right."
       }
     ],
-    "testCode": "if (!(new Solution().invertTree(null)==null)) throw new AssertionError(\"LC 226 failed\");\nif (!(new Solution().invertTree(new TreeNode(2,new TreeNode(1),new TreeNode(3))).left.val==3)) throw new AssertionError(\"LC 226 failed\");"
+    "testCode": "if (!(new Solution().invertTree(null)==null)) throw new AssertionError(\"RC-166 failed\");\nif (!(new Solution().invertTree(new TreeNode(2,new TreeNode(1),new TreeNode(3))).left.val==3)) throw new AssertionError(\"RC-166 failed\");"
   },
   {
     "id": "rc-167",
@@ -3205,8 +3205,8 @@ export default [
     "slug": "rank-selection-in-a-search-tree",
     "difficulty": "Medium",
     "tags": "Binary tree, BST, Stack",
-    "context": "Given a BST with distinct keys and valid positive k, return its kth smallest value.",
-    "examples": "Root 3 with left 1 and right 5, k=2 returns 3.",
+    "context": "Find the key at rank k when the distinct entries of a binary search tree are read from smallest to largest. Rank one is the smallest.",
+    "examples": "Input\n15 8 21 6 10 19 23\n4\nOutput\n15\nThe keys 6, 8 and 10 precede 15, putting the root in fourth place.",
     "solution": "Iterative inorder traversal emits keys in sorted order. Count popped nodes and stop immediately at the kth visit.",
     "timeComplexity": "O(h+k)",
     "spaceComplexity": "O(h)",
@@ -3231,10 +3231,10 @@ export default [
       },
       {
         "type": "Algorithm steps",
-        "front": "Rank Selection in a Search Tree: trace the algorithm on a small example, including its intermediate state.",
-        "back": "Root 3 with left 1 and right 5, k=2 returns 3.\n\nIterative inorder traversal emits keys in sorted order. Count popped nodes and stop immediately at the kth visit."
+        "front": "Rank Selection in a Search Tree: what result do you get on this input, and why?\n15 8 21 6 10 19 23\n4",
+        "back": "15\n\nThe keys 6, 8 and 10 precede 15, putting the root in fourth place."
       }
     ],
-    "testCode": "if (!(new Solution().kthSmallest(new TreeNode(3,new TreeNode(1),new TreeNode(5)),2)==3)) throw new AssertionError(\"LC 230 failed\");\nif (!(new Solution().kthSmallest(new TreeNode(-1),1)==-1)) throw new AssertionError(\"LC 230 failed\");"
+    "testCode": "if (!(new Solution().kthSmallest(new TreeNode(3,new TreeNode(1),new TreeNode(5)),2)==3)) throw new AssertionError(\"RC-167 failed\");\nif (!(new Solution().kthSmallest(new TreeNode(-1),1)==-1)) throw new AssertionError(\"RC-167 failed\");"
   }
 ];

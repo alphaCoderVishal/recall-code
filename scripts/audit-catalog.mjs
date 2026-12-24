@@ -8,19 +8,61 @@ const rows = await readCatalog();
 assert.equal(rows.length, 250);
 const seen = new Map();
 const checked = [];
-const actions = new Map([
-  [1, "New target-pair examples"],
-  [8, "Removed submission instructions"],
-  [9, "Removed submission instructions"],
-  [61, "Queue capacity scenario"],
-  [64, "Sensor placement scenario"],
-  [69, "Service windows scenario"],
-  [78, "Memory allocation scenario"],
-  [176, "Network propagation scenario"],
-  [210, "Slot allocation scenario"],
-  [211, "Circular slot allocation scenario"],
-  [231, "Token removal scenario"],
+// Editorial review of the c015ff1 release. These flags indicate where to
+// investigate provenance. They are not findings that anyone copied a work.
+const familiarExamples = new Set([
+  2, 3, 4, 10, 13, 15, 18, 20, 26, 27, 28, 30, 31, 32, 34, 37, 39, 40, 41, 42,
+  43, 44, 45, 48, 49, 50, 61, 63, 64, 65, 66, 67, 72, 74, 75, 76, 77, 78, 80,
+  81, 82, 83, 84, 85, 90, 96, 97, 98, 99, 106, 107, 109, 115, 117, 122, 124,
+  125, 126, 130, 133, 135, 136, 138, 140, 141, 142, 160, 174, 176, 178, 183,
+  184, 187, 190, 191, 197, 200, 208, 210, 211, 212, 213, 214, 215, 216, 217,
+  218, 219, 220, 221, 222, 223, 225, 226, 227, 228, 230, 231, 232, 233, 234,
+  235, 236, 241, 242, 243, 244, 245, 248, 250,
 ]);
+const themeReview = new Map([
+  [47, "fruit baskets"],
+  [61, "eating-rate method"],
+  [63, "bouquets"],
+  [64, "placement API"],
+  [69, "arrow method"],
+  [77, "candy allocation"],
+  [78, "child-matching method"],
+  [79, "height queue"],
+  [81, "rescue boats"],
+  [142, "stone collision"],
+  [174, "province story"],
+  [176, "orange method"],
+  [177, "mutation narrative"],
+  [178, "ladder method"],
+  [179, "snakes and ladders"],
+  [180, "lock narrative"],
+  [193, "named oceans"],
+  [210, "robbery method"],
+  [211, "robbery method"],
+  [231, "coin method"],
+  [246, "external public problem reference"],
+]);
+const opened = new Set();
+for (const section of ["arrays", "structures", "graph-dp"]) {
+  const history = await readFile(
+    new URL("../docs/research-" + section + ".md", import.meta.url),
+    "utf8",
+  );
+  for (const [, slug] of history.matchAll(
+    /leetcode\.com\/problems\/([^/\s)]+)/g,
+  )) {
+    const record = legacyIds.find(
+      ([, key]) => key.replaceAll("-", "") === slug.replaceAll("-", ""),
+    );
+    assert.ok(record, "Unmapped research reference " + slug);
+    opened.add(record[2]);
+  }
+}
+assert.equal(opened.size, 119);
+const direct = new Set([...familiarExamples, ...themeReview.keys()]);
+const remaining = rows.filter(
+  (q) => !direct.has(q.number) && opened.has(q.id),
+).length;
 for (const [i, q] of rows.entries()) {
   const b = briefFor(q);
   const [, slug, id] = legacyIds[i];
@@ -35,6 +77,22 @@ for (const [i, q] of rows.entries()) {
     q.id,
   );
   assert.equal(b.examples.length, 2);
+  assert.equal(q.context, b.task);
+  const [[input, expected]] = b.examples;
+  assert.equal(
+    q.examples,
+    ["Input", input, "Output", expected, b.why].join("\n"),
+    q.id + " guide example",
+  );
+  for (const card of q.cards.filter((c) => c.type === "Algorithm steps")) {
+    assert.ok(card.front.endsWith("\n" + input), q.id + " trace input");
+    assert.equal(card.back, expected + "\n\n" + b.why, q.id + " trace result");
+  }
+  assert.doesNotMatch(
+    JSON.stringify([q, b]),
+    /\bLC \d+|ADOBECODEBANC|abcabcbb|AABABBA|eidbaooo|cbaebabacd|nagaram|abbaca|rabbbit|catsandog|ababcbacadefegdehijhklij|1432219|snakesAndLadders|orangesRotting|pacificAtlantic|minEatingSpeed|lastStoneWeight|current public problem/i,
+    q.id,
+  );
   assert.deepEqual(
     casesFor(q.id).map((c) => [c.input, c.expected]),
     b.examples,
@@ -75,7 +133,15 @@ for (const [i, q] of rows.entries()) {
       q.difficulty,
       q.cards.length,
       b.examples.length,
-      actions.get(q.number) ?? "Retitled",
+      opened.has(id) ? "Yes" : "Unrecorded",
+      [
+        familiarExamples.has(q.number) ? "Familiar sample" : null,
+        themeReview.get(q.number),
+      ]
+        .filter(Boolean)
+        .join(" + ") ||
+        (opened.has(id) ? "Source history only" : "General review"),
+      "Rewritten",
     ].join(" | "),
   );
 }
@@ -88,7 +154,29 @@ const report = [
     rows.reduce((n, q) => n + q.cards.length, 0) +
     " recall cards and " +
     rows.length * 2 +
-    " practice examples. Every row received a new title, native ID and slug. Platform URLs were removed from the curriculum. The last column highlights additional changes.",
+    " practice examples. All 250 task statements, 500 sample inputs and their answers, and 250 worked explanations were prepared afresh. Guides and trace cards share those examples. Stable IDs, core algorithms, compatible input formats, applicable constraints and project-authored reference implementations were retained. Selected narratives, methods and labs also changed.",
+  "",
+  "## What needed attention in the previous release?",
+  "",
+  "Baseline [c015ff1](https://github.com/alphaCoderVishal/recall-code/tree/c015ff1). The review used the local curriculum, prior research notes and editorial recognition of familiar examples. No external question bank was fetched or used as a rewrite template.",
+  "",
+  "- " +
+    direct.size +
+    " exercises were prioritized for recognizable example patterns or distinctive story and API references. Short numeric examples can coincide independently. A flag is a precaution.",
+  "- " +
+    remaining +
+    " further exercises had a documented source-page visit without a specific example or story flag.",
+  "- " +
+    (rows.length - direct.size - remaining) +
+    " others received the same rewrite. Unrecorded means that the research notes do not document an individual page visit.",
+  "",
+  "The source column records " +
+    opened.size +
+    " historical page visits, including visits returning only limited metadata. It overlaps the editorial flags. The previous authors describe writing the explanations and solutions for RecallCode. This review did not independently verify each contribution or compare all third-party solutions.",
+  "",
+  "## Commercial review still needed",
+  "",
+  "[WIPO’s copyright overview](https://www.wipo.int/en/web/copyright) distinguishes ideas from expression. [LeetCode’s terms](https://leetcode.com/terms/) separately address questions, solutions, automated collection and direct competition. Review applicability, past access, the selection and ordering of the collection, and contributor rights with counsel before charging customers. The historical mapping still supports personal imports and restores. This is a revision of the existing collection, not an independently sourced selection of 250 algorithms.",
   "",
   "## Scope and limitations",
   "",
@@ -98,10 +186,10 @@ const report = [
   "",
   "This is an internal content and provenance review. It cannot establish copyright ownership or licensing, exclude similarity to outside material, or verify that every earlier author wrote independently. No third-party bank was scraped for comparison. Before relying on commercial rights, review the provenance of any disputed material with counsel. Remove or replace content when rights cannot be established.",
   "",
-  "Run `npm run audit:catalog` to regenerate the table. CI runs `npm run audit:catalog -- --check` and checks the Java programs separately.",
+  "Run `npm run audit:catalog` to regenerate the table. CI runs `npm run audit:catalog -- --check` and `npm run test:java`. The Java checks exercise the two published samples per question through method adapters and run separate edge cases. They do not prove general correctness.",
   "",
-  "ID | Exercise | Level | Cards | Examples | Review",
-  "--- | --- | --- | ---: | ---: | ---",
+  "ID | Exercise | Level | Cards | Examples | Source page opened | Earlier review signal | Task and samples",
+  "--- | --- | --- | ---: | ---: | --- | --- | ---",
   ...checked,
   "",
 ].join("\n");

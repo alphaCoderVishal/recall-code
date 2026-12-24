@@ -34,7 +34,7 @@ test("interactive traces reach expected results and do not mutate examples", () 
     "rc-039": ["best length = 3", "best length = 1", "best length = 2"],
     "extra-max-slice": ["best overall = 6", "best overall = -1"],
     "rc-212": ["answer = 2", "answer = -1"],
-    "rc-066": ["[[1,6],[8,10],[15,18]]", "[[1,5]]"],
+    "rc-066": ["[[2,9],[12,14],[20,26]]", "[[6,12]]"],
   };
   for (const [id, lab] of Object.entries(labs))
     for (const [i, c] of lab.cases.entries()) {

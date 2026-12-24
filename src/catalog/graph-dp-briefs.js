@@ -2,7 +2,6 @@
 export default {
   // Count Connected Land Regions
   168: {
-    "task": "Count the islands in a rectangular map. A 1 is land and a 0 is water. An island consists of all land cells reachable from one another by moving up, down, left or right. Treat everything outside the map as water.",
     "input": [
       "One row per line, using 0 and 1 without spaces"
     ],
@@ -10,15 +9,15 @@ export default {
     "limits": "1–300 rows and columns. Land connects only across a shared edge.",
     "examples": [
       [
-        "110\n010\n001",
-        "2"
+        "10110\n10001\n01101",
+        "4"
       ],
       [
-        "000\n000",
-        "0"
+        "1111\n0000\n1010",
+        "3"
       ]
     ],
-    "why": "The three land cells at the top left form one island. The bottom-right cell touches them only diagonally and forms a second."
+    "why": "The left column, upper middle pair, far right pair and lower middle pair are separate. Diagonal touches do not join them."
   },
   // Deep Copy a Network
   169: {
@@ -29,60 +28,58 @@ export default {
     "limits": "0–100 nodes labeled from 1. Start at node 1 when present. Use [] for an empty graph.",
     "examples": [
       [
-        "[[2],[1]]",
-        "[[2],[1]]"
+        "[[2,3],[1,3],[1,2]]",
+        "[[2,3],[1,3],[1,2]]"
       ],
       [
-        "[[]]",
-        "[[]]"
+        "[[2],[1,3],[2]]",
+        "[[2],[1,3],[2]]"
       ]
     ],
-    "why": "The two new nodes point to each other. Their adjacency lists are identical to the originals."
+    "why": "All three nodes form a triangle. The two routes to the third node must reach the same copy."
   },
   // Prerequisite Feasibility
   170: {
-    "task": "Decide whether you can finish every course. A pair [a,b] means course b must be completed before course a. Courses are numbered from 0 to n − 1.",
     "input": [
-      "Number n of courses",
-      "JSON array of [course,prerequisite] pairs"
+      "Number of modules n",
+      "JSON array of [module,prerequisite] pairs"
     ],
-    "output": "true if every course can be taken, otherwise false.",
-    "limits": "1–2,000 courses and up to 5,000 pairs. Every prerequisite must finish before the course begins.",
+    "output": "true if the full plan can be completed, otherwise false.",
+    "limits": "1–2,000 modules labeled 0 through n − 1. Include isolated modules. There are at most 5,000 dependency pairs.",
     "examples": [
       [
-        "2\n[[1,0],[0,1]]",
+        "5\n[[2,1],[3,2],[1,3],[4,0]]",
         "false"
       ],
       [
-        "3\n[[1,0],[2,1]]",
+        "4\n[[2,1],[3,1],[1,0]]",
         "true"
       ]
     ],
-    "why": "0 must precede 1 and 1 must precede 0. Neither can start."
+    "why": "Modules 1, 2 and 3 depend on one another in a cycle. None can be the first to finish."
   },
   // Build a Prerequisite Order
   171: {
     "input": [
-      "Number n of courses",
-      "JSON array of [course,prerequisite] pairs"
+      "Number of modules n",
+      "JSON array of [module,prerequisite] pairs"
     ],
     "output": "A valid sequence of space-separated IDs, or [] if impossible.",
-    "limits": "1–2,000 courses labeled 0 through n − 1. Include courses with no prerequisites.",
+    "limits": "1–2,000 modules labeled 0 through n − 1. Include isolated modules. There are at most 5,000 dependency pairs.",
     "examples": [
       [
-        "2\n[[1,0]]",
-        "0 1"
+        "4\n[[0,3],[3,1],[1,2]]",
+        "2 1 3 0"
       ],
       [
-        "2\n[[1,0],[0,1]]",
+        "3\n[[0,2],[2,1],[1,0]]",
         "[]"
       ]
     ],
-    "why": "Course 0 must be taken before 1, so the order is 0 1."
+    "why": "Only 2 can begin. Completing it unlocks 1, then 3 and finally 0."
   },
   // Capture Enclosed Cells
   172: {
-    "task": "Capture surrounded regions on a board of X and O. An O is safe if it is on the boundary or can reach the boundary through other O cells using up, down, left or right moves. Change every other O to X in place.",
     "input": [
       "One board row per line using X and O without spaces"
     ],
@@ -90,15 +87,15 @@ export default {
     "limits": "1–200 rows and columns. Only horizontal and vertical connections count.",
     "examples": [
       [
-        "XXX\nXOX\nXXX",
-        "XXX\nXXX\nXXX"
+        "XOXX\nXXOX\nXXXX",
+        "XOXX\nXXXX\nXXXX"
       ],
       [
-        "XOX\nXOX\nXXX",
-        "XOX\nXOX\nXXX"
+        "XXXX\nXOOX\nXXOX",
+        "XXXX\nXOOX\nXXOX"
       ]
     ],
-    "why": "The central O has no path through O cells to an edge, so it becomes X."
+    "why": "The inner O touches the top opening only at a corner, so the inner cell is filled."
   },
   // Ratios Along a Graph
   173: {
@@ -109,34 +106,34 @@ export default {
     "limits": "1–20 equations and 1–20 queries. Variables are case sensitive. Use decimal results without trailing zeros.",
     "examples": [
       [
-        "a b 2\nb c 3\na c",
-        "6"
+        "rod span 4\nspan mark 5\nrod mark\nmark span",
+        "20 0.2"
       ],
       [
-        "a b 4\nb a\nx x",
-        "0.25 -1"
+        "arc dot 8\narc arc\narc peg",
+        "1 -1"
       ]
     ],
-    "why": "a is twice b and b is three times c, so a is six times c."
+    "why": "Each rod spans four units of five marks. A mark is one fifth of a span."
   },
   // Count Network Components
   174: {
     "input": [
       "Square matrix as a JSON array of rows"
     ],
-    "output": "Number of provinces.",
-    "limits": "1–200 cities. A 1 indicates a direct link. Each city links to itself.",
+    "output": "Count of connected groups.",
+    "limits": "1–200 sites. Each diagonal entry is 1. Off the diagonal, a 1 represents a direct link.",
     "examples": [
       [
-        "[[1,1,0],[1,1,0],[0,0,1]]",
+        "[[1,0,1,0],[0,1,0,1],[1,0,1,0],[0,1,0,1]]",
         "2"
       ],
       [
-        "[[1,0],[0,1]]",
-        "2"
+        "[[1,1],[1,1]]",
+        "1"
       ]
     ],
-    "why": "The first two cities connect to each other while the last is isolated."
+    "why": "Sites 0 and 2 share one network. Sites 1 and 3 form another."
   },
   // Reach Every Locked Room
   175: {
@@ -147,19 +144,18 @@ export default {
     "limits": "1–1,000 rooms and at most 3,000 keys. A key with value j opens room j.",
     "examples": [
       [
-        "[[1],[2],[]]",
+        "[[2,3],[],[1],[2]]",
         "true"
       ],
       [
-        "[[1],[],[0]]",
+        "[[3],[2],[1],[]]",
         "false"
       ]
     ],
-    "why": "Room 0 opens 1, and 1 opens 2. All rooms can be visited."
+    "why": "The first room opens 2 and 3. Room 2 supplies the remaining key for 1."
   },
   // Grid Propagation Time
   176: {
-    "task": "A network starts with some active nodes. At the end of each minute, every waiting node next to an active node joins the network. Only horizontal and vertical links exist. Empty cells cannot relay the signal. How long until every node is active?",
     "input": [
       "One grid row per line without spaces. 0 is empty, 1 waiting and 2 active."
     ],
@@ -167,36 +163,36 @@ export default {
     "limits": "1–10 rows and columns. All active nodes spread simultaneously to edge neighbors each minute.",
     "examples": [
       [
-        "211\n110\n011",
-        "4"
+        "2111\n1001\n1112",
+        "2"
       ],
       [
-        "201",
+        "2101\n0001",
         "-1"
       ]
     ],
-    "why": "The bottom-right node is four moves from the original active node via the center and bottom-middle cells."
+    "why": "The two senders cover the perimeter together. Every waiting node is at most two links from a sender."
   },
   // Shortest Valid Sequence Mutation
   177: {
     "input": [
-      "Start gene",
-      "End gene",
-      "Space-separated bank entries"
+      "Initial display",
+      "Goal display",
+      "Approved displays separated by spaces"
     ],
-    "output": "Minimum mutations, or -1.",
-    "limits": "0–10 bank entries. The starting gene need not be listed.",
+    "output": "Minimum commands, or −1 for an unreachable goal.",
+    "limits": "Up to 10 approved entries. The initial display may be unlisted.",
     "examples": [
       [
-        "AAAAAAAA\nAAAAAAAC\nAAAAAAAC",
-        "1"
+        "ACGTACGT\nTCGTACGA\nTCGTACGT TCGTACGA",
+        "2"
       ],
       [
-        "AAAAAAAA\nAAAAAACC\nAAAAAACC",
+        "GATTACAG\nGATTACCT\nGATTACCT",
         "-1"
       ]
     ],
-    "why": "Only the last character must change and the new sequence is in the bank."
+    "why": "First change the leftmost symbol to T. Then change the rightmost symbol to A."
   },
   // Shortest One-Letter Transformation
   178: {
@@ -209,35 +205,34 @@ export default {
     "limits": "1–5,000 dictionary entries of equal length 1–10. The start may be outside the dictionary.",
     "examples": [
       [
-        "hit\ncog\nhot dot dog lot log cog",
+        "cold\nwarm\ncord card ward warm worn",
         "5"
       ],
       [
-        "hit\ncog\nhot dot dog",
+        "farm\npark\nfare pale park",
         "0"
       ]
     ],
-    "why": "hit → hot → dot → dog → cog uses five words. The target cannot be reached in fewer changes."
+    "why": "The chain cold, cord, card, ward, warm changes each of the four differing positions once."
   },
   // Shortest Route with Board Portals
   179: {
-    "task": "Start on square 1 of an n × n board. Choose a roll from 1 through 6 and move forward that many squares. If you land on a snake or ladder, follow it once and stop until the next roll. Find the fewest rolls to reach n² exactly.",
     "input": [
-      "Square board as JSON rows from top to bottom. -1 means no jump. Other entries give destination labels."
+      "JSON grid from top to bottom. A value of −1 means no redirect. Other entries specify a destination."
     ],
-    "output": "Minimum rolls from square 1, or -1.",
+    "output": "Minimum actions, or −1 for an unreachable final cell.",
     "limits": "2 ≤ n ≤ 20. Number squares from 1 at bottom left, going right across the first row and reversing direction on each row above. Do not overshoot the final square.",
     "examples": [
       [
-        "[[-1,-1],[-1,-1]]",
+        "[[-1,-1,-1],[-1,-1,-1],[-1,9,-1]]",
         "1"
       ],
       [
-        "[[-1,-1,-1],[-1,-1,-1],[-1,-1,-1]]",
+        "[[-1,-1,-1],[-1,-1,-1],[-1,-1,1]]",
         "2"
       ]
     ],
-    "why": "On this 2 × 2 board a roll of 3 moves directly from 1 to 4."
+    "why": "Advance one position to cell 2. Its redirect takes you straight to cell 9."
   },
   // Dial Combination Search
   180: {
@@ -249,15 +244,15 @@ export default {
     "limits": "Four digits per code, including leading zeros. Up to 500 forbidden codes. A forbidden start makes the task impossible.",
     "examples": [
       [
-        "8888\n0009",
-        "1"
+        "0001\n0002",
+        "4"
       ],
       [
-        "0000\n0001",
-        "-1"
+        "1111 9999\n0909",
+        "2"
       ]
     ],
-    "why": "Turning the last wheel back one step wraps 0 to 9, reaching 0009."
+    "why": "Use 0010, 0011 and 0012 before 0002. The direct two-press path would pass through 0001."
   },
   // Two-Color a Graph
   181: {
@@ -268,35 +263,35 @@ export default {
     "limits": "1–100 vertices. Edges are undirected with no self-loops.",
     "examples": [
       [
-        "[[1,2],[0,2],[0,1]]",
-        "false"
+        "[[1,3],[0,2],[1,3],[0,2],[]]",
+        "true"
       ],
       [
-        "[[1],[0],[]]",
-        "true"
+        "[[1,4],[0,2],[1,3],[2,4],[0,3]]",
+        "false"
       ]
     ],
-    "why": "The three vertices all connect to one another. Two groups cannot separate all three pairs."
+    "why": "Alternate colors around the four-cycle. The isolated vertex can use either color."
   },
   // Split Incompatible Pairs
   182: {
     "input": [
       "Number n of people",
-      "JSON array of dislike pairs"
+      "JSON array of conflict pairs"
     ],
     "output": "true if a valid split exists, otherwise false.",
     "limits": "1–2,000 people and up to 10,000 pairs. Each pair contains two different IDs.",
     "examples": [
       [
-        "3\n[[1,2],[2,3],[1,3]]",
-        "false"
+        "5\n[[1,4],[2,4],[2,5],[3,5]]",
+        "true"
       ],
       [
-        "4\n[[1,2],[2,3],[3,4]]",
-        "true"
+        "5\n[[1,4],[4,5],[1,5]]",
+        "false"
       ]
     ],
-    "why": "All three people dislike one another, so two groups cannot suffice."
+    "why": "Placing 1, 2 and 3 together opposite 4 and 5 separates every listed pair."
   },
   // Find the Extra Tree Edge
   183: {
@@ -307,15 +302,15 @@ export default {
     "limits": "3–1,000 nodes with n edges. Every pair represents one undirected edge.",
     "examples": [
       [
-        "[[1,2],[1,3],[2,3]]",
-        "2 3"
+        "[[1,4],[2,4],[2,3],[1,3],[3,5]]",
+        "1 3"
       ],
       [
-        "[[1,2],[2,3],[3,4],[1,4],[1,5]]",
-        "1 4"
+        "[[1,2],[1,4],[3,4],[2,3]]",
+        "2 3"
       ]
     ],
-    "why": "Removing any edge breaks the triangle. The last eligible edge is 2 3."
+    "why": "The path through 4 and 2 already joins 1 to 3. The final link to 5 must remain."
   },
   // Minimum Cable Reassignments
   184: {
@@ -327,15 +322,15 @@ export default {
     "limits": "1–100,000 computers labeled 0 through n − 1. Up to 100,000 existing cables.",
     "examples": [
       [
-        "4\n[[0,1],[0,2],[1,2]]",
+        "6\n[[0,2],[2,4],[0,4],[1,3],[3,5]]",
         "1"
       ],
       [
-        "4\n[[0,1],[2,3]]",
+        "5\n[[0,4],[1,2],[2,3]]",
         "-1"
       ]
     ],
-    "why": "The triangle has a spare cable. Moving it to connect computer 3 completes the network."
+    "why": "The triangle among 0, 2 and 4 has a spare cable that can join the two groups."
   },
   // Unify Records by Shared Email
   185: {
@@ -346,15 +341,15 @@ export default {
     "limits": "1–1,000 accounts with 1–9 emails each. Accounts belonging to one person have the same name.",
     "examples": [
       [
-        "[[\"Ana\",\"a@x\",\"b@x\"],[\"Ana\",\"b@x\",\"c@x\"]]",
-        "[[\"Ana\",\"a@x\",\"b@x\",\"c@x\"]]"
+        "[[\"Ira\",\"z@a\",\"m@b\"],[\"Ira\",\"b@c\",\"z@a\"],[\"Ira\",\"b@c\",\"d@a\"]]",
+        "[[\"Ira\",\"b@c\",\"d@a\",\"m@b\",\"z@a\"]]"
       ],
       [
-        "[[\"A\",\"x@y\"],[\"A\",\"a@b\"]]",
-        "[[\"A\",\"x@y\"],[\"A\",\"a@b\"]]"
+        "[[\"Jo\",\"x@a\"],[\"Jo\",\"q@a\"]]",
+        "[[\"Jo\",\"x@a\"],[\"Jo\",\"q@a\"]]"
       ]
     ],
-    "why": "Both records contain b@x. Their combined emails in sorted order are a@x, b@x and c@x."
+    "why": "The middle entry shares z@a with the first and b@c with the last, joining all three."
   },
   // Signal Arrival Times
   186: {
@@ -366,15 +361,15 @@ export default {
     "limits": "1–100 nodes. Up to 6,000 edges taking 0–100 time units. Transmission can happen in parallel.",
     "examples": [
       [
-        "[[1,2,3],[2,3,2]]\n3 1",
-        "5"
+        "[[3,1,6],[3,2,2],[2,1,1],[1,4,5]]\n4 3",
+        "8"
       ],
       [
-        "[[1,2,1]]\n2 2",
+        "[[2,1,7],[2,3,4]]\n3 1",
         "-1"
       ]
     ],
-    "why": "Node 2 receives at time 3 and node 3 receives two units later at time 5."
+    "why": "Routing through 2 reaches 1 at time 3. The last receiver, 4, gets the message at time 8."
   },
   // Lowest Fare with a Stop Limit
   187: {
@@ -387,15 +382,15 @@ export default {
     "limits": "2–100 cities numbered 0 through n − 1. Prices ≤ 10,000. 0 ≤ k < n.",
     "examples": [
       [
-        "3\n[[0,1,100],[1,2,100],[0,2,500]]\n0 2 1",
-        "200"
+        "4\n[[0,1,26],[1,2,9],[2,3,18],[0,2,44],[0,3,85]]\n0 3 1",
+        "62"
       ],
       [
-        "3\n[[0,1,100],[1,2,100],[0,2,500]]\n0 2 0",
-        "500"
+        "3\n[[2,1,15],[1,0,8]]\n2 0 0",
+        "-1"
       ]
     ],
-    "why": "One stop at 1 gives a total of 200, cheaper than the direct fare of 500."
+    "why": "Going through 2 costs 44 + 18. The cheaper route through both 1 and 2 exceeds the stop limit."
   },
   // Connect Points by Manhattan Cost
   188: {
@@ -406,15 +401,15 @@ export default {
     "limits": "1–1,000 distinct points. Coordinates are within ±10⁶. An edge costs the absolute x difference plus the absolute y difference.",
     "examples": [
       [
-        "[[0,0],[1,0],[1,2]]",
-        "3"
+        "[[-2,1],[2,1],[2,4],[6,4]]",
+        "11"
       ],
       [
-        "[[0,0]]",
-        "0"
+        "[[7,-4],[-1,3]]",
+        "15"
       ]
     ],
-    "why": "The horizontal edge costs 1 and the vertical edge costs 2. Together they connect all three points."
+    "why": "Link consecutive listed points at costs 4, 3 and 4. No cheaper edge crosses either outer gap."
   },
   // Minimum Bottleneck Grid Route
   189: {
@@ -425,15 +420,15 @@ export default {
     "limits": "1–100 rows and columns. Heights range from 1 to 10⁶. Use absolute differences.",
     "examples": [
       [
-        "[[1,2],[4,3]]",
-        "1"
+        "[[3,10,8],[5,6,9]]",
+        "3"
       ],
       [
-        "[[7]]",
+        "[[8,8,8]]",
         "0"
       ]
     ],
-    "why": "The path 1 → 2 → 3 has two differences of 1, so its largest step is 1."
+    "why": "Following 3, 5, 6, 9 costs at most 3 per step. A limit of 2 leaves the last column unreachable."
   },
   // Enumerate Directed Routes
   190: {
@@ -444,19 +439,18 @@ export default {
     "limits": "2–15 vertices. Each path must include both endpoints.",
     "examples": [
       [
-        "[[1,2],[3],[3],[]]",
-        "[[0,1,3],[0,2,3]]"
+        "[[1,3],[2],[3],[]]",
+        "[[0,1,2,3],[0,3]]"
       ],
       [
-        "[[],[]]",
+        "[[2],[],[1],[]]",
         "[]"
       ]
     ],
-    "why": "The first edge can lead to 1 or 2. Each leads directly to 3."
+    "why": "One route takes the direct edge to 3. The other passes through both intermediate nodes."
   },
   // Shortest Eight-Way Grid Route
   191: {
-    "task": "Find the shortest clear path from the top-left to the bottom-right of a square grid. A 0 is open and a 1 is blocked. You can step to any of the eight neighboring cells. Count cells along the path.",
     "input": [
       "One row per line, using 0 and 1 without spaces"
     ],
@@ -464,15 +458,15 @@ export default {
     "limits": "1–100 rows. Diagonal moves are allowed. Both endpoints must be open.",
     "examples": [
       [
-        "01\n10",
-        "2"
+        "000\n110\n000",
+        "4"
       ],
       [
-        "1",
+        "010\n111\n010",
         "-1"
       ]
     ],
-    "why": "A single diagonal move connects the two open cells. The path visits two cells."
+    "why": "The route right, diagonally down-right, down visits four cells. The central obstacle prevents a shorter route."
   },
   // Nearest Maze Boundary
   192: {
@@ -484,15 +478,15 @@ export default {
     "limits": "1–100 rows and columns. Each move crosses a single shared edge.",
     "examples": [
       [
-        "+.+\n...\n+++\n1 1",
-        "1"
+        "+++.+\n+...+\n+++++\n1 1",
+        "3"
       ],
       [
-        ".++\n0 0",
-        "-1"
+        ".++\n..+\n+++\n0 0",
+        "1"
       ]
     ],
-    "why": "From the center, a single move up, left or right reaches an open boundary cell."
+    "why": "Move right twice along the middle corridor and then up to the only open edge."
   },
   // Drainage to Opposite Borders
   193: {
@@ -500,18 +494,18 @@ export default {
       "Height matrix as a JSON array of rows"
     ],
     "output": "Zero-based [row,column] pairs as a compact JSON array in any order.",
-    "limits": "1–200 rows and columns. Heights are in [0, 100,000]. A cell may use different downhill paths to each ocean.",
+    "limits": "1–200 rows and columns. Heights range from 0 to 100,000. Use a separate path for each collector if necessary.",
     "examples": [
       [
-        "[[1,2],[4,3]]",
-        "[[0,1],[1,0],[1,1]]"
+        "[[9,5],[6,2]]",
+        "[[0,0],[0,1],[1,0]]"
       ],
       [
-        "[[7]]",
-        "[[0,0]]"
+        "[[3,3,3]]",
+        "[[0,0],[0,1],[0,2]]"
       ]
     ],
-    "why": "The top-right and bottom-left cells touch both oceans. The bottom-right can drain upward to the Pacific and touches the Atlantic."
+    "why": "The two side corners already touch both collectors. The high corner drains toward either, while 2 cannot climb out."
   },
   // Largest Connected Land Region
   194: {
@@ -522,15 +516,15 @@ export default {
     "limits": "1–50 rows and columns. Diagonal contact does not connect land.",
     "examples": [
       [
-        "110\n010\n001",
-        "3"
+        "1011\n1010\n0011",
+        "5"
       ],
       [
-        "00\n00",
+        "000\n000",
         "0"
       ]
     ],
-    "why": "Three cells are connected in the upper left. The isolated bottom-right cell has area 1."
+    "why": "The right patch contains two cells at the top, one in the middle and two at the bottom."
   },
   // Coastline Length
   195: {
@@ -541,15 +535,15 @@ export default {
     "limits": "1–100 rows and columns. Each cell is a unit square. 1 is land and 0 is water.",
     "examples": [
       [
-        "11\n10",
-        "8"
+        "0110\n1110\n0100",
+        "12"
       ],
       [
-        "1",
-        "4"
+        "1111",
+        "10"
       ]
     ],
-    "why": "The three cells have twelve sides in total. Two shared edges account for four internal sides, leaving eight exposed."
+    "why": "Six cells supply 24 edges before joining. Six shared sides remove two edges each."
   },
   // Keypad Word Generator
   196: {
@@ -560,15 +554,15 @@ export default {
     "limits": "0–4 digits. The keypad groups for 2 through 9 are abc, def, ghi, jkl, mno, pqrs, tuv and wxyz.",
     "examples": [
       [
-        "2",
-        "a b c"
+        "58",
+        "jt ju jv kt ku kv lt lu lv"
       ],
       [
-        "79",
-        "pw px py pz qw qx qy qz rw rx ry rz sw sx sy sz"
+        "6",
+        "m n o"
       ]
     ],
-    "why": "The digit 2 has exactly the three choices a, b and c."
+    "why": "Choose j, k or l for the first position and t, u or v for the second. The choices multiply to nine."
   },
   // Reusable Values for a Target
   197: {
@@ -580,15 +574,15 @@ export default {
     "limits": "1–30 distinct values in [2, 40]. Target is in [1, 40].",
     "examples": [
       [
-        "2 3 6 7\n7",
-        "[[2,2,3],[7]]"
+        "4 6 9\n18",
+        "[[4,4,4,6],[6,6,6],[9,9]]"
       ],
       [
-        "3 5\n2",
+        "5 8\n9",
         "[]"
       ]
     ],
-    "why": "The two ways to reach 7 are 2 + 2 + 3 and 7 alone. Rearrangements count once."
+    "why": "Using a 9 requires another 9 because every other size is even. Without nines there are two options."
   },
   // Single-Use Values for a Target
   198: {
@@ -600,15 +594,15 @@ export default {
     "limits": "1–100 values in [1, 50]. Target is in [1, 30].",
     "examples": [
       [
-        "1 1 2\n2",
-        "[[1,1],[2]]"
+        "3 4 3 7 1\n7",
+        "[[1,3,3],[3,4],[7]]"
       ],
       [
-        "1 1 1\n2",
-        "[[1,1]]"
+        "2 2 5\n6",
+        "[]"
       ]
     ],
-    "why": "Both copies of 1 together make 2, as does the single 2. Each position is used at most once."
+    "why": "Either copy of 3 can join 4 but both give the same combination. The two threes can also join 1."
   },
   // Enumerate Distinct-Value Orders
   199: {
@@ -619,15 +613,15 @@ export default {
     "limits": "1–6 distinct entries between −10 and 10.",
     "examples": [
       [
-        "1 2",
-        "[[1,2],[2,1]]"
+        "-4 7",
+        "[[-4,7],[7,-4]]"
       ],
       [
-        "9",
-        "[[9]]"
+        "6 3",
+        "[[6,3],[3,6]]"
       ]
     ],
-    "why": "With two different entries there are two choices for the first and one for the second."
+    "why": "Each job can run first. That choice determines the remaining slot."
   },
   // Enumerate Orders with Ties
   200: {
@@ -638,15 +632,15 @@ export default {
     "limits": "1–8 entries between −10 and 10.",
     "examples": [
       [
-        "1 1",
-        "[[1,1]]"
+        "4 9 9",
+        "[[4,9,9],[9,4,9],[9,9,4]]"
       ],
       [
-        "1 1 2",
-        "[[1,1,2],[1,2,1],[2,1,1]]"
+        "-3 -3 -3",
+        "[[-3,-3,-3]]"
       ]
     ],
-    "why": "Exchanging the two equal entries still yields 1 1. Include it only once."
+    "why": "There are three choices for the position of 4. Both remaining slots must hold 9."
   },
   // Choose a Fixed-Size Group
   201: {
@@ -657,15 +651,15 @@ export default {
     "limits": "1 ≤ k ≤ n ≤ 20.",
     "examples": [
       [
-        "3 2",
-        "[[1,2],[1,3],[2,3]]"
+        "4 3",
+        "[[1,2,3],[1,2,4],[1,3,4],[2,3,4]]"
       ],
       [
-        "2 2",
-        "[[1,2]]"
+        "3 1",
+        "[[1],[2],[3]]"
       ]
     ],
-    "why": "The possible pairs are 1 with 2, 1 with 3, and 2 with 3."
+    "why": "Every three-person group is determined by the single person omitted."
   },
   // Enumerate a Power Set
   202: {
@@ -676,15 +670,15 @@ export default {
     "limits": "1–10 distinct entries between −10 and 10.",
     "examples": [
       [
-        "1",
-        "[[],[1]]"
+        "-2 7",
+        "[[],[-2],[-2,7],[7]]"
       ],
       [
-        "1 2",
-        "[[],[1],[1,2],[2]]"
+        "5",
+        "[[],[5]]"
       ]
     ],
-    "why": "The sole element can be omitted or included."
+    "why": "Each of the two features has two states. This gives four configurations."
   },
   // Power Set with Repeated Inputs
   203: {
@@ -695,15 +689,15 @@ export default {
     "limits": "1–10 entries between −10 and 10.",
     "examples": [
       [
-        "1 1",
-        "[[],[1],[1,1]]"
+        "3 3 6",
+        "[[],[3],[3,3],[3,3,6],[3,6],[6]]"
       ],
       [
-        "0",
-        "[[],[0]]"
+        "5 5",
+        "[[],[5],[5,5]]"
       ]
     ],
-    "why": "A subset can contain zero, one or two copies of 1. Choosing either single copy gives the same subset."
+    "why": "Take zero, one or two threes. Each choice works with or without the six."
   },
   // Trace a Word on a Grid
   204: {
@@ -715,15 +709,15 @@ export default {
     "limits": "1–6 rows and columns. The word contains 1–15 letters. Case matters.",
     "examples": [
       [
-        "AB\nCD\nABD",
+        "LAM\nOEP\nLOG\nLAMP",
         "true"
       ],
       [
-        "AB\nCD\nABA",
+        "ZX\nYU\nZXZ",
         "false"
       ]
     ],
-    "why": "A to B moves right and B to D moves down. Three different cells are used."
+    "why": "Read L, A and M along the top and move down one cell to P."
   },
   // Split into Mirror Strings
   205: {
@@ -734,15 +728,15 @@ export default {
     "limits": "1–16 letters. Each piece must be nonempty.",
     "examples": [
       [
-        "aa",
-        "[[\"a\",\"a\"],[\"aa\"]]"
+        "eve",
+        "[[\"e\",\"v\",\"e\"],[\"eve\"]]"
       ],
       [
-        "ab",
-        "[[\"a\",\"b\"]]"
+        "noo",
+        "[[\"n\",\"o\",\"o\"],[\"n\",\"oo\"]]"
       ]
     ],
-    "why": "Both single a characters are palindromes, and aa is also a palindrome."
+    "why": "The whole word is symmetric and so are all single letters. Neither two-letter piece is symmetric."
   },
   // Place Nonattacking Queens
   206: {
@@ -753,19 +747,18 @@ export default {
     "limits": "1 ≤ n ≤ 9. Each row contains exactly one queen.",
     "examples": [
       [
-        "1",
-        "[[\"Q\"]]"
+        "4",
+        "[[\".Q..\",\"...Q\",\"Q...\",\"..Q.\"],[\"..Q.\",\"Q...\",\"...Q\",\".Q..\"]]"
       ],
       [
-        "2",
+        "3",
         "[]"
       ]
     ],
-    "why": "The single cell can hold one queen with no conflicts."
+    "why": "Reading columns from one, the placements 2, 4, 1, 3 and 3, 1, 4, 2 avoid all diagonal clashes."
   },
   // Count Nonattacking Queen Layouts
   207: {
-    "task": "Count the ways to place n queens on an n × n board so that no two queens share a row, column or diagonal.",
     "input": [
       "Board size n"
     ],
@@ -773,15 +766,15 @@ export default {
     "limits": "1 ≤ n ≤ 9. Reflections count separately if the positions change.",
     "examples": [
       [
-        "4",
-        "2"
+        "5",
+        "10"
       ],
       [
-        "3",
-        "0"
+        "6",
+        "4"
       ]
     ],
-    "why": "Using one-based column numbers by row, the two solutions are 2 4 1 3 and 3 1 4 2."
+    "why": "Each of the five first-row columns admits two complete placements."
   },
   // Fixed-Size Digit Totals
   208: {
@@ -792,35 +785,34 @@ export default {
     "limits": "2 ≤ k ≤ 9 and 1 ≤ n ≤ 60.",
     "examples": [
       [
-        "3 7",
-        "[[1,2,4]]"
+        "3 10",
+        "[[1,2,7],[1,3,6],[1,4,5],[2,3,5]]"
       ],
       [
-        "4 3",
+        "2 19",
         "[]"
       ]
     ],
-    "why": "1 + 2 + 4 = 7. Every other choice of three different positive digits totals 6 or at least 8."
+    "why": "Three panels include 1. Without 1 the only feasible smallest pair is 2 and 3."
   },
   // Count One- and Two-Step Routes
   209: {
-    "task": "You need to climb exactly n stairs, moving up one or two stairs at a time. How many different sequences of moves take you to the top?",
     "input": [
-      "Number of steps n"
+      "Destination position n"
     ],
-    "output": "Number of ordered ways to climb exactly n steps.",
+    "output": "Number of distinct command sequences.",
     "limits": "1 ≤ n ≤ 45. Different orders count separately.",
     "examples": [
       [
-        "4",
-        "5"
+        "6",
+        "13"
       ],
       [
-        "1",
-        "1"
+        "8",
+        "34"
       ]
     ],
-    "why": "For four steps the sequences are 1111, 112, 121, 211 and 22. Each digit is one move."
+    "why": "The last command comes from position 5 or 4. Their eight and five routes combine to thirteen."
   },
   // Maximum Nonadjacent Total
   210: {
@@ -831,16 +823,15 @@ export default {
     "limits": "1–100 slots with amounts in [0, 400]. The slot is a straight line.",
     "examples": [
       [
-        "2 7 9 3 1",
-        "12"
+        "8 3 4 12 5 6",
+        "26"
       ],
       [
-        "2 1 1 2",
-        "4"
+        "6 10 6",
+        "12"
       ]
     ],
-    "why": "Taking 2, 9 and 1 gives 12 without choosing neighboring slots.",
-    "task": "Each time slot offers a nonnegative payout. Select slots to maximize total payout. Consecutive slots cannot both be selected."
+    "why": "Taking 8, 12 and 6 avoids every conflict. The 12 alone beats the adjacent 4 and 5 together."
   },
   // Maximum Nonadjacent Circular Total
   211: {
@@ -851,20 +842,18 @@ export default {
     "limits": "1–100 slots with amounts in [0, 1,000]. A single slot can be chosen.",
     "examples": [
       [
-        "2 3 2",
-        "3"
+        "9 3 5 7 10",
+        "16"
       ],
       [
-        "1 2 3 1",
-        "4"
+        "14",
+        "14"
       ]
     ],
-    "why": "The first and last slots are adjacent. The middle slot alone gives the best total of 3.",
-    "task": "Each time slot offers a nonnegative payout. Select slots to maximize total payout. Consecutive slots cannot both be selected. The schedule repeats in a circle. If there are at least two slots, the final slot also conflicts with the first."
+    "why": "Choosing 9 with 7 earns 16. The apparently better pair of 9 and 10 conflicts at the wrap."
   },
   // Fewest Coins for a Total
   212: {
-    "task": "You have an unlimited number of coins of each listed denomination. Find the fewest coins needed to pay the exact amount. You cannot overpay or receive change.",
     "input": [
       "Space-separated coin values",
       "Amount"
@@ -873,15 +862,15 @@ export default {
     "limits": "1–12 denominations. Amount is in [0, 10,000]. Making zero needs no coins.",
     "examples": [
       [
-        "1 2 5\n11",
+        "3 7 9\n17",
         "3"
       ],
       [
-        "2\n3",
+        "4 10\n13",
         "-1"
       ]
     ],
-    "why": "Two 5s and a 1 make 11. Two coins could total at most 10."
+    "why": "Two sevens and a three make 17. No pair of listed denominations sums to 17."
   },
   // Count Coin Combinations
   213: {
@@ -893,15 +882,15 @@ export default {
     "limits": "0–5,000 target amount. 1–300 distinct denominations in [1, 5,000]. Order does not matter.",
     "examples": [
       [
-        "5\n1 2 5",
+        "12\n3 4 6",
         "4"
       ],
       [
-        "0\n2 3",
-        "1"
+        "7\n4 6",
+        "0"
       ]
     ],
-    "why": "The possibilities are 5, 2 + 2 + 1, 2 + 1 + 1 + 1 and five 1s."
+    "why": "The options are four threes, three fours, two sixes, or one six with two threes."
   },
   // Longest Strictly Rising Sequence
   214: {
@@ -912,15 +901,15 @@ export default {
     "limits": "1–2,500 entries between −10,000 and 10,000. Equal values cannot extend a sequence.",
     "examples": [
       [
-        "10 9 2 5 3 7 101 18",
+        "8 2 6 3 7 4 11",
         "4"
       ],
       [
-        "7 7 7",
+        "9 7 6 6 2",
         "1"
       ]
     ],
-    "why": "2, 3, 7 and 18 occur in that order. No five entries increase strictly."
+    "why": "The readings 2, 3, 4 and 11 form a rising sequence. Neither 6 nor 7 fits between 3 and 4."
   },
   // Longest Shared Subsequence
   215: {
@@ -932,15 +921,15 @@ export default {
     "limits": "1–1,000 lowercase letters per word. If no characters match, return 0.",
     "examples": [
       [
-        "abcde\nace",
-        "3"
+        "planet\nplate",
+        "4"
       ],
       [
-        "abc\ndef",
+        "blue\nsky",
         "0"
       ]
     ],
-    "why": "a, c and e appear in that order in both strings, using every character of the shorter one."
+    "why": "Both can keep plat. Keeping e as well would reverse its order relative to t in one word."
   },
   // Minimum Text Edits
   216: {
@@ -952,15 +941,15 @@ export default {
     "limits": "0–500 lowercase letters per line. Use a blank line for an empty word.",
     "examples": [
       [
-        "horse\nros",
-        "3"
+        "bake\nbrakes",
+        "2"
       ],
       [
-        "same\nsame",
-        "0"
+        "grain\ntrain",
+        "1"
       ]
     ],
-    "why": "Change h to r to get rorse, delete the second r to get rose, then delete e."
+    "why": "Insert r after b and append s. The length difference rules out using fewer steps."
   },
   // Segment Text with a Dictionary
   217: {
@@ -972,15 +961,15 @@ export default {
     "limits": "1–300 lowercase letters. Up to 1,000 words of length 1–20. No gaps or overlaps.",
     "examples": [
       [
-        "redblue\nred blue",
+        "foglampfog\nlamp fog ago",
         "true"
       ],
       [
-        "catsandog\ncats dog sand and cat",
+        "raincoatx\nrain coat train",
         "false"
       ]
     ],
-    "why": "red followed by blue covers the entire text."
+    "why": "Use fog twice with lamp between the occurrences."
   },
   // Split into Equal Totals
   218: {
@@ -991,15 +980,15 @@ export default {
     "limits": "1–200 values in [1, 100]. Repeated values are separate entries.",
     "examples": [
       [
-        "1 5 11 5",
+        "8 3 7 4 6",
         "true"
       ],
       [
-        "1 2 3 5",
+        "2 4 8",
         "false"
       ]
     ],
-    "why": "11 alone on one side balances 1 + 5 + 5 on the other."
+    "why": "The 8 and 6 weigh 14 together. The other three also weigh 14."
   },
   // Assign Signs to Reach a Target
   219: {
@@ -1011,15 +1000,15 @@ export default {
     "limits": "1–20 entries with total ≤ 1,000. Target in [−1,000, 1,000].",
     "examples": [
       [
-        "1 1 1 1 1\n3",
-        "5"
+        "2 3 5 0\n0",
+        "4"
       ],
       [
-        "0 1\n1",
-        "2"
+        "4 4 4\n4",
+        "3"
       ]
     ],
-    "why": "Giving one of five ones a minus sign and the rest plus signs produces 3. There are five choices."
+    "why": "Either 5 cancels 2 + 3 or the signs all reverse. The independent sign on zero doubles those two possibilities."
   },
   // Count Right-and-Down Routes
   220: {
@@ -1030,15 +1019,15 @@ export default {
     "limits": "1–100 rows and columns. Include only inputs whose result fits in a signed 32-bit integer.",
     "examples": [
       [
-        "3 7",
-        "28"
+        "4 5",
+        "35"
       ],
       [
-        "1 5",
-        "1"
+        "2 8",
+        "8"
       ]
     ],
-    "why": "Each path uses two down moves and six right moves. Choosing two of eight move positions gives 28 possibilities."
+    "why": "Each route uses three down moves among seven moves. There are 35 ways to choose those positions."
   },
   // Count Routes Around Obstacles
   221: {
@@ -1049,15 +1038,15 @@ export default {
     "limits": "1–100 rows and columns. The answer fits signed 32 bits.",
     "examples": [
       [
-        "000\n010\n000",
-        "2"
+        "0000\n0100\n0000",
+        "4"
       ],
       [
-        "10\n00",
+        "000\n001",
         "0"
       ]
     ],
-    "why": "Only the routes along the top and right edges or the left and bottom edges avoid the center."
+    "why": "Of ten unrestricted routes, six pass through the obstacle. The other four avoid it."
   },
   // Cheapest Right-and-Down Route
   222: {
@@ -1068,15 +1057,15 @@ export default {
     "limits": "1–200 rows and columns. Each cell costs 0–200.",
     "examples": [
       [
-        "[[1,3,1],[1,5,1],[4,2,1]]",
-        "7"
+        "[[4,2,8],[6,1,3]]",
+        "10"
       ],
       [
-        "[[5]]",
-        "5"
+        "[[9],[2],[7]]",
+        "18"
       ]
     ],
-    "why": "Moving right twice and down twice visits 1, 3, 1, 1 and 1 for a total of 7."
+    "why": "Go right, down and right to pay 4 + 2 + 1 + 3."
   },
   // Cheapest Descent Through Rows
   223: {
@@ -1087,19 +1076,18 @@ export default {
     "limits": "1–200 rows with entries in [−10,000, 10,000]. Start at the single top cell.",
     "examples": [
       [
-        "[[2],[3,4],[6,5,7],[4,1,8,3]]",
-        "11"
+        "[[6],[2,4],[7,-3,5],[2,9,4,6]]",
+        "9"
       ],
       [
-        "[[-5]]",
-        "-5"
+        "[[8],[-3,6]]",
+        "5"
       ]
     ],
-    "why": "The path 2 → 3 → 5 → 1 is valid and totals 11."
+    "why": "The low route follows 6, 2, −3 and 4. The 2 at the bottom left is unreachable from −3."
   },
   // Largest Filled Grid Square
   224: {
-    "task": "Find the area of the largest square made entirely of 1 cells in a rectangular binary grid.",
     "input": [
       "One row per line, using 0 and 1 without spaces"
     ],
@@ -1107,19 +1095,18 @@ export default {
     "limits": "1–300 rows and columns. The square must follow the grid axes.",
     "examples": [
       [
-        "11\n11",
-        "4"
+        "0111\n1111\n0111",
+        "9"
       ],
       [
-        "111",
+        "010\n101",
         "1"
       ]
     ],
-    "why": "The entire 2 by 2 grid is filled with ones, giving area 4."
+    "why": "The last three columns contain a solid three-by-three square."
   },
   // Highest Product Slice
   225: {
-    "task": "Choose a nonempty contiguous segment whose values have the largest possible product. Values can be positive, negative or zero.",
     "input": [
       "Space-separated integers"
     ],
@@ -1127,15 +1114,15 @@ export default {
     "limits": "1–20,000 entries between −10 and 10. Products fit signed 32 bits.",
     "examples": [
       [
-        "-2 3 -4",
-        "24"
+        "4 -3 2 -5 0 -8",
+        "120"
       ],
       [
-        "-2 0 -1",
-        "0"
+        "-7 -2 -3",
+        "14"
       ]
     ],
-    "why": "All three entries together give 24. The two negative signs cancel."
+    "why": "The first four factors contain two negatives. Their product is 120 and crossing zero would erase it."
   },
   // Count Numeric Message Decodings
   226: {
@@ -1146,15 +1133,15 @@ export default {
     "limits": "1–100 digits. Codes 1 through 26 correspond to A through Z. Counts fit signed 32 bits.",
     "examples": [
       [
-        "226",
-        "3"
+        "1210",
+        "2"
       ],
       [
-        "06",
+        "301",
         "0"
       ]
     ],
-    "why": "The splits are 2 2 6, 22 6 and 2 26. The full value 226 is too large."
+    "why": "The final zero must pair with 1. The preceding 12 works either together or separately."
   },
   // Longest Mirror Substring
   227: {
@@ -1165,15 +1152,15 @@ export default {
     "limits": "1–1,000 English letters or digits. Case matters.",
     "examples": [
       [
-        "cbbd",
-        "bb"
+        "xlevel73",
+        "level"
       ],
       [
-        "racecar",
-        "racecar"
+        "moony",
+        "oo"
       ]
     ],
-    "why": "bb is symmetric. Extending it to include c or d breaks the symmetry."
+    "why": "The five letters of level mirror around v. The surrounding x and 7 differ."
   },
   // Count Mirror Substrings
   228: {
@@ -1184,15 +1171,15 @@ export default {
     "limits": "1–1,000 letters. Count only nonempty contiguous pieces.",
     "examples": [
       [
-        "aaa",
+        "noon",
         "6"
       ],
       [
-        "abc",
-        "3"
+        "civic",
+        "7"
       ]
     ],
-    "why": "Three single letters, two adjacent pairs and the entire string give six occurrences."
+    "why": "The four individual letters qualify, along with oo and noon."
   },
   // Weave Two Strings in Order
   229: {
@@ -1205,15 +1192,15 @@ export default {
     "limits": "0–100 lowercase letters per source and up to 200 in the target. Use a blank line for an empty source.",
     "examples": [
       [
-        "ab\ncd\nacbd",
+        "map\nsun\nmsaunp",
         "true"
       ],
       [
-        "ab\ncd\nbacd",
+        "red\nink\nerdink",
         "false"
       ]
     ],
-    "why": "Taking a then c then b then d preserves both ab and cd."
+    "why": "The letters m, a, p retain their order, as do s, u, n."
   },
   // Count Subsequence Matches
   230: {
@@ -1225,34 +1212,34 @@ export default {
     "limits": "1–1,000 letters per string. Matching is case sensitive. Count fits signed 32 bits.",
     "examples": [
       [
-        "rabbbit\nrabbit",
+        "banana\nban",
         "3"
       ],
       [
-        "aaa\naaaa",
-        "0"
+        "pepper\npr",
+        "3"
       ]
     ],
-    "why": "Choose two of the three b characters while keeping all other letters. There are three choices."
+    "why": "Using the first a permits either following n. Using the middle a permits only the last n."
   },
   // Best Reward for Removing Neighbors
   231: {
     "input": [
       "Space-separated token values in line order"
     ],
-    "output": "Maximum total coins.",
+    "output": "Greatest total reward.",
     "limits": "1–300 values in [0, 100]. Missing neighbors contribute 1. The remaining tokens close each gap.",
     "examples": [
       [
-        "3 1 5 8",
-        "167"
+        "2 4 3",
+        "33"
       ],
       [
-        "5",
-        "5"
+        "6 2",
+        "18"
       ]
     ],
-    "why": "Removing 1, 5, 3 and then 8 earns 15 + 120 + 24 + 8 = 167."
+    "why": "Removing 4 first earns 24. Then remove 2 for 6 and finally 3 for 3."
   },
   // Trading with a Rest Day
   232: {
@@ -1263,15 +1250,15 @@ export default {
     "limits": "1–5,000 days with prices in [0, 1,000]. Start with no shares.",
     "examples": [
       [
-        "1 2 3 0 2",
-        "3"
+        "4 9 3 2 8",
+        "11"
       ],
       [
-        "5 4",
+        "8 7 4 3",
         "0"
       ]
     ],
-    "why": "Buy at 1, sell at 2, rest a day, then buy at 0 and sell at 2. Total profit is 3."
+    "why": "Sell at 9 after buying at 4, rest on day three, then earn 6 on the remaining rise."
   },
   // Trading with a Fixed Fee
   233: {
@@ -1283,15 +1270,15 @@ export default {
     "limits": "1–50,000 days. Prices and fee are at most 50,000. Start with no shares.",
     "examples": [
       [
-        "1 3 2 8 4 9\n2",
-        "8"
+        "2 9 4 12\n3",
+        "9"
       ],
       [
-        "1 2 3\n3",
+        "7 8 7\n2",
         "0"
       ]
     ],
-    "why": "Trading from 1 to 8 earns 5 after fees. Trading from 4 to 9 earns another 3."
+    "why": "The two rises pay 7 and 8 before fees. Deduct 3 from each."
   },
   // Profit with Two Trades
   234: {
@@ -1302,15 +1289,15 @@ export default {
     "limits": "1–100,000 prices in [0, 100,000]. Sell before buying again.",
     "examples": [
       [
-        "3 3 5 0 0 3 1 4",
-        "6"
+        "8 2 9 4 11 3 8",
+        "14"
       ],
       [
-        "7 6 5",
-        "0"
+        "6 4 9 7",
+        "5"
       ]
     ],
-    "why": "One trade from 0 to 3 and a later trade from 1 to 4 each earn 3."
+    "why": "Buy at 2 and sell at 9, then buy at 4 and sell at 11. Each trade earns 7."
   },
   // Profit with a Trade Limit
   235: {
@@ -1322,15 +1309,15 @@ export default {
     "limits": "0 ≤ k ≤ 100. 1–1,000 days with prices in [0, 1,000]. Sell before buying again.",
     "examples": [
       [
-        "2\n3 2 6 5 0 3",
-        "7"
+        "2\n9 2 7 4 12 3 6",
+        "13"
       ],
       [
-        "1\n1 5 2 7",
-        "6"
+        "0\n1 8 19",
+        "0"
       ]
     ],
-    "why": "A trade from 2 to 6 earns 4 and a later trade from 0 to 3 earns 3."
+    "why": "The trades from 2 to 7 and 4 to 12 earn 5 and 8. The later gain of 3 cannot improve that total."
   },
   // Cheapest Step Sequence
   236: {
@@ -1341,15 +1328,15 @@ export default {
     "limits": "2–1,000 costs in [0, 999]. The position after the last step is free.",
     "examples": [
       [
-        "10 15 20",
-        "15"
+        "8 3 6 2 9 4",
+        "9"
       ],
       [
-        "0 1",
-        "0"
+        "7 11",
+        "7"
       ]
     ],
-    "why": "Start at index 1, pay 15 and jump two positions to the top."
+    "why": "Pay 3 at index 1, 2 at index 3 and 4 at index 5 before stepping onto the landing."
   },
   // Three-Term Recurrence
   237: {
@@ -1360,15 +1347,15 @@ export default {
     "limits": "0 ≤ n ≤ 37. Indexing starts at 0.",
     "examples": [
       [
-        "4",
-        "4"
+        "7",
+        "24"
       ],
       [
-        "0",
-        "0"
+        "10",
+        "149"
       ]
     ],
-    "why": "The first five values are 0, 1, 1, 2 and 4."
+    "why": "After the initial readings come 2, 4, 7, 13 and 24."
   },
   // Tile a Two-Row Board
   238: {
@@ -1379,19 +1366,18 @@ export default {
     "limits": "1 ≤ n ≤ 1,000. Dominoes cover two adjacent cells. A tromino covers three corners of a 2 × 2 block.",
     "examples": [
       [
-        "3",
-        "5"
+        "4",
+        "11"
       ],
       [
-        "1",
-        "1"
+        "6",
+        "53"
       ]
     ],
-    "why": "Three arrangements use only dominoes. Two more use a pair of L-shaped tiles."
+    "why": "Five coverings use only dominoes. Six more include a pair of L pieces."
   },
   // Maximize Block Replacement Totals
   239: {
-    "task": "Split the array into consecutive blocks of at most k elements. Replace each element with the largest original value in its block. Choose the split that maximizes the final sum.",
     "input": [
       "Space-separated nonnegative integers",
       "Maximum block length k"
@@ -1400,15 +1386,15 @@ export default {
     "limits": "1 ≤ k ≤ length ≤ 500. Final answer fits signed 32 bits.",
     "examples": [
       [
-        "1 5 2\n2",
-        "12"
+        "3 8 2 6 1\n2",
+        "31"
       ],
       [
-        "2 3 7\n1",
-        "12"
+        "4 1 7 3\n4",
+        "28"
       ]
     ],
-    "why": "Grouping 1 and 5 together makes the sequence 5 5 2, which totals 12."
+    "why": "Using blocks [3,8], [2,6] and [1] totals 29. Choosing [3], [8,2] and [6,1] gives 31."
   },
   // Binary Strings Under Two Budgets
   240: {
@@ -1420,15 +1406,15 @@ export default {
     "limits": "1–600 strings of length 1–100. Each budget is 1–100.",
     "examples": [
       [
-        "0 1 01\n1 1",
-        "2"
+        "01 00 1 10 0\n3 2",
+        "3"
       ],
       [
-        "00 11\n1 1",
-        "0"
+        "11 11 00\n2 4",
+        "3"
       ]
     ],
-    "why": "Choosing 0 and 1 uses both budgets and gives two strings. Choosing 01 alone gives only one."
+    "why": "Selecting 00, 1 and 10 spends three zeros and two ones. Any four entries require at least six bits."
   },
   // Fewest Square Terms
   241: {
@@ -1439,15 +1425,15 @@ export default {
     "limits": "1 ≤ n ≤ 10,000. Each term is the square of a positive integer.",
     "examples": [
       [
-        "13",
-        "2"
+        "23",
+        "4"
       ],
       [
-        "12",
-        "3"
+        "41",
+        "2"
       ]
     ],
-    "why": "13 = 9 + 4. No single integer squared equals 13."
+    "why": "Nine plus nine plus four plus one gives 23. No choice of three or fewer squares from 1, 4, 9 and 16 works."
   },
   // Unpaired Value Among Pairs
   242: {
@@ -1458,15 +1444,15 @@ export default {
     "limits": "1–30,000 entries. Use linear time and constant extra space.",
     "examples": [
       [
-        "2 2 1",
-        "1"
+        "18 -7 2 18 2",
+        "-7"
       ],
       [
-        "4 1 2 1 2",
-        "4"
+        "6 0 6",
+        "0"
       ]
     ],
-    "why": "The two copies of 2 form a pair, leaving 1."
+    "why": "The copies of 18 and 2 cancel in pairs, leaving −7."
   },
   // Unpaired Value Among Triples
   243: {
@@ -1477,15 +1463,15 @@ export default {
     "limits": "1–30,000 signed 32-bit entries. All remaining values occur three times.",
     "examples": [
       [
-        "2 2 3 2",
-        "3"
+        "-11 9 4 9 -11 -11 9",
+        "4"
       ],
       [
-        "0 -7 0 0",
-        "-7"
+        "8 -19 8 8",
+        "-19"
       ]
     ],
-    "why": "2 occupies three positions. Only 3 occurs once."
+    "why": "There are three copies each of −11 and 9. Only 4 appears once."
   },
   // Two Unpaired Values
   244: {
@@ -1496,19 +1482,18 @@ export default {
     "limits": "2–30,000 signed 32-bit entries. Each unpaired value occurs exactly once.",
     "examples": [
       [
-        "1 2 1 3 2 5",
-        "5 3"
+        "8 3 6 8 11 3",
+        "6 11"
       ],
       [
-        "0 -1",
-        "0 -1"
+        "-5 -3 9 -3",
+        "-5 9"
       ]
     ],
-    "why": "1 and 2 each occur twice. The remaining values are 3 and 5."
+    "why": "The repeated IDs are 8 and 3. Neither 6 nor 11 has a partner."
   },
   // Count Set Bits
   245: {
-    "task": "Count the bits equal to 1 in the binary representation of a positive integer.",
     "input": [
       "A positive integer in decimal"
     ],
@@ -1516,19 +1501,18 @@ export default {
     "limits": "1 ≤ n ≤ 2³¹ − 1.",
     "examples": [
       [
-        "11",
-        "3"
+        "86",
+        "4"
       ],
       [
-        "8",
+        "256",
         "1"
       ]
     ],
-    "why": "11 in decimal is 1011 in binary, containing three ones."
+    "why": "The binary digits of 86 are 1010110, with four ones."
   },
   // Reverse a Binary Word
   246: {
-    "task": "Write the input as exactly 32 binary digits. Reverse their order and return the value represented by the reversed digits.",
     "input": [
       "A nonnegative even integer in decimal"
     ],
@@ -1536,15 +1520,15 @@ export default {
     "limits": "0 ≤ n ≤ 2³¹ − 2. Keep leading zeros when reversing the 32 positions.",
     "examples": [
       [
-        "2",
-        "1073741824"
+        "10",
+        "1342177280"
       ],
       [
-        "0",
-        "0"
+        "24",
+        "402653184"
       ]
     ],
-    "why": "The only set bit moves from position 1 to position 30 counting from the right, producing 2³⁰."
+    "why": "Bits 1 and 3 move to positions 30 and 28. Their values add to 1342177280."
   },
   // Population Counts Through a Limit
   247: {
@@ -1555,15 +1539,15 @@ export default {
     "limits": "0 ≤ n ≤ 100,000. Include both endpoints.",
     "examples": [
       [
-        "4",
-        "0 1 1 2 1"
+        "7",
+        "0 1 1 2 1 2 2 3"
       ],
       [
-        "0",
-        "0"
+        "2",
+        "0 1 1"
       ]
     ],
-    "why": "0, 1, 10, 11 and 100 have 0, 1, 1, 2 and 1 set bits respectively."
+    "why": "The values 4 through 7 prepend a one to the two-bit patterns for 0 through 3."
   },
   // Shared Bits Across a Range
   248: {
@@ -1574,19 +1558,18 @@ export default {
     "limits": "0 ≤ left ≤ right ≤ 2³¹ − 1. Include both endpoints.",
     "examples": [
       [
-        "5 7",
-        "4"
+        "24 29",
+        "24"
       ],
       [
-        "7 7",
-        "7"
+        "14 17",
+        "0"
       ]
     ],
-    "why": "101, 110 and 111 share only the high bit. The result is 100 in binary, or 4."
+    "why": "All six numbers begin with binary 11 in the top two occupied places. Lower bits each disappear somewhere."
   },
   // Integer Exponentiation
   249: {
-    "task": "Compute x raised to the integer power n. A negative exponent means the reciprocal of the corresponding positive power.",
     "input": [
       "Base x and integer exponent n separated by a space"
     ],
@@ -1594,15 +1577,15 @@ export default {
     "limits": "−100 < x < 100. n is a signed 32-bit integer. If x is zero, n must be positive.",
     "examples": [
       [
-        "2 -3",
-        "0.125"
+        "4 -2",
+        "0.0625"
       ],
       [
-        "3 0",
-        "1"
+        "-3 3",
+        "-27"
       ]
     ],
-    "why": "2 raised to −3 equals 1 divided by 8."
+    "why": "A power of −2 takes the reciprocal of 4 squared, giving one sixteenth."
   },
   // Repeated Digit-Square Totals
   250: {
@@ -1613,14 +1596,14 @@ export default {
     "limits": "1 ≤ n ≤ 2³¹ − 1. Use base-10 digits.",
     "examples": [
       [
-        "19",
+        "28",
         "true"
       ],
       [
-        "2",
+        "20",
         "false"
       ]
     ],
-    "why": "19 leads to 82, then 68, then 100 and finally 1."
+    "why": "The sequence runs from 28 through 68, 100 and finally 1."
   },
 };
