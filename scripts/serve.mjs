@@ -36,14 +36,14 @@ http
         "." +
           (path === "/"
             ? "/index.html"
-            : ["/terms", "/privacy", "/contact"].includes(path)
+            : ["/admin", "/terms", "/privacy", "/contact"].includes(path)
               ? path + ".html"
               : path),
       );
       const rel = file.slice(root.length + 1).replaceAll(sep, "/");
       if (
         !file.startsWith(root + sep) ||
-        !/^((?:index|terms|privacy|contact)\.html|share\.png|favicon\.svg|sw\.js|manifest\.webmanifest|icon-(192|512)\.png|src\/[a-zA-Z0-9/_.-]+)$/.test(
+        !/^((?:index|admin|terms|privacy|contact)\.html|share\.png|favicon\.svg|sw\.js|manifest\.webmanifest|icon-(192|512)\.png|src\/[a-zA-Z0-9/_.-]+)$/.test(
           rel,
         )
       ) {

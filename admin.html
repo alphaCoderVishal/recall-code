@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Traffic overview · RecallCode</title>
+    <script src="/src/theme.js"></script>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/launch.css" />
+    <link rel="stylesheet" href="/src/theme.css" />
+    <link rel="stylesheet" href="/src/admin.css" />
+    <script type="module" src="/src/admin.js"></script>
+  </head>
+  <body>
+    <main class="traffic">
+      <a href="/">← RecallCode</a>
+      <div class="page-heading">
+        <div>
+          <h1>Traffic overview</h1>
+          <p class="muted">Website activity · UTC</p>
+        </div>
+        <div class="actions" hidden id="controls">
+          <select aria-label="Reporting period">
+            <option value="1">Today</option>
+            <option selected value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+          </select>
+          <button>Refresh</button>
+        </div>
+      </div>
+      <p role="status">Checking admin access…</p>
+      <a id="login" href="/#/profile" hidden>Sign in to RecallCode</a>
+      <div id="report"></div>
+    </main>
+  </body>
+</html>

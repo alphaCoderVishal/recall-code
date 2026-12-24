@@ -12,7 +12,7 @@
     "dev": "npm start",
     "build": "node scripts/build.mjs",
     "pretest": "node --input-type=module -e \"import {buildCatalog} from './scripts/catalog.mjs'; await buildCatalog();\"",
-    "test": "node --test tests/assessment-plan.test.mjs tests/p3.test.mjs tests/mock-coach.test.mjs tests/workbench.test.mjs tests/reliability.test.mjs tests/behavior.test.mjs tests/practice.test.mjs tests/prep.test.mjs tests/model.test.mjs tests/sync.test.mjs tests/database.test.mjs tests/catalog.test.mjs tests/reminders.test.mjs tests/progress.test.mjs tests/streak.test.mjs tests/leaderboard.test.mjs tests/auth.test.mjs tests/learning.test.mjs tests/independence.test.mjs",
+    "test": "node --test tests/traffic.test.mjs tests/assessment-plan.test.mjs tests/p3.test.mjs tests/mock-coach.test.mjs tests/workbench.test.mjs tests/reliability.test.mjs tests/behavior.test.mjs tests/practice.test.mjs tests/prep.test.mjs tests/model.test.mjs tests/sync.test.mjs tests/database.test.mjs tests/catalog.test.mjs tests/reminders.test.mjs tests/progress.test.mjs tests/streak.test.mjs tests/leaderboard.test.mjs tests/auth.test.mjs tests/learning.test.mjs tests/independence.test.mjs",
     "test:e2e": "playwright test",
     "audit:catalog": "node scripts/audit-catalog.mjs",
     "test:java": "node scripts/verify-java.mjs",

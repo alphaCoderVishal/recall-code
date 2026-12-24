@@ -10,7 +10,8 @@
     <link rel="stylesheet" href="/src/styles.css" />
     <link rel="stylesheet" href="/src/launch.css" />
     <link rel="stylesheet" href="/src/theme.css" />
-  </head>
+    <script type="module" src="/src/traffic.js"></script>
+</head>
   <body>
     <main class="policy">
       <a class="brand" href="/" aria-label="RecallCode home"
@@ -25,6 +26,9 @@
         can practice as a guest or choose to sign in for cloud sync. This page
         explains where your information goes and how to manage it.
       </p>
+      <h2>Website traffic</h2>
+      <p>We use random browser and visit IDs to estimate repeat visits. We send them to Supabase with the page category and whether the screen is at most 760 pixels wide. Traffic reports exclude account IDs, names, search terms, code and notes. Browser IDs rotate after 30 days. Older activity is removed when new traffic arrives. We respect Do Not Track and Global Privacy Control.</p>
+      <label><input type="checkbox" id="skip-traffic" style="display:inline;width:auto"> Exclude this browser from future traffic counts</label>
       <h2>In this browser</h2>
       <p>
         Guest practice, your plan, saved code and notes, card schedules,

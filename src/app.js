@@ -1,6 +1,7 @@
 import { clearEvidence, recordEvidence, checkStatus } from "./evidence.js";
 import { calibration, chooseProblem, recommendation } from "./mock-coach.js";
 import { codeDiscussion } from "./mock-views.js";
+import { trackPage } from "./traffic.js";
 import { starter } from "./starters.js";
 import {
   submissionPanel,
@@ -1072,6 +1073,7 @@ function render() {
     return;
   }
   syncRoute();
+  trackPage(round ? "round" : screen);
   clearInterval(timer);
   clearRun();
   reviewRequest?.abort();

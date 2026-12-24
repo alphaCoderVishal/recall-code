@@ -100,7 +100,7 @@ Browser tests stub external execution by default. Set `LIVE_RUNNER=1` to send on
 
 Browser storage is scoped to origin and account. Signed-in documents are protected by owner-only RLS and server-side revision checks. Static catalog content is not duplicated per account; snapshots store references plus edits. Backup export expands those references into complete portable content. Export before clearing browser data or replacing a dataset. Cloud sync uses whole-document conflict resolution, not automatic merging or realtime collaboration.
 
-Clearing local storage removes cached progress and login state. Supabase stores signed-in progress; guest data stays in the browser. Google Fonts may be requested for typography. No analytics or hosted AI service is included.
+Clearing local storage removes cached progress and login state. Supabase stores signed-in progress; guest data stays in the browser. Google Fonts may be requested for typography. First-party traffic reporting is described below.
 
 RecallCode is independent of external coding platforms. See the [terms](terms.html) and [privacy policy](privacy.html).
 
@@ -123,3 +123,15 @@ References: [MDN Push API](https://developer.mozilla.org/en-US/docs/Web/API/Push
 On a phone, open **Install app** on the dashboard or **Install RecallCode** in Data & backup. On iOS use Safari → Share → Add to Home Screen. Launch from the Home Screen before enabling daily notifications. Choose **Daily reminder** to set a local time. Notification clicks open daily review.
 
 After the service worker finishes installing online, the public app shell, quiz and question material are available offline. The worker excludes API calls, account data and URLs with query strings. Guest progress stays in browser storage. Use a connection for account sync, code execution and reminder delivery. Run the production build to generate the offline asset list.
+
+## Traffic dashboard
+
+Open /admin after signing into RecallCode. Deploy the migration supabase/migrations/202612240004_traffic.sql before publishing the frontend. No account is an admin by default. In the Supabase SQL editor grant access only to a verified owner's Auth UUID.
+
+```sql
+insert into public.traffic_admins(user_id) values ('<owner-auth-uuid>');
+-- To revoke access
+delete from public.traffic_admins where user_id = '<owner-auth-uuid>';
+```
+
+Counts start after activation. Visits are grouped by a browser ID and a 30-minute inactivity window. The dashboard excludes itself. Disabled storage, opt-outs, automation, blocked requests and offline use can undercount traffic. Counts are client-reported estimates. Public writes can be spoofed. Use upstream rate limits for high traffic. Each page is capped at 1,000 views per visit, date and screen category. Rows older than the 30 UTC dates are removed on the next view.

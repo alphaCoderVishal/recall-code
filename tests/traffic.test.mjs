@@ -1,0 +1,133 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { PGlite } from "@electric-sql/pglite";
+
+test("traffic counts browsers, repeat visits and views without granting access to raw rows", async () => {
+  const db = new PGlite();
+  const owner = "11111111-1111-4111-8111-111111111111";
+  const member = "22222222-2222-4222-8222-222222222222";
+  try {
+    await db.exec(`create role anon;create role authenticated;create schema auth;
+  create table auth.users(id uuid primary key);
+  create function auth.uid() returns uuid language sql stable as $$select current_setting('request.jwt.claim.sub',true)::uuid$$;
+  insert into auth.users values('${owner}'),('${member}');`);
+    await db.exec(
+      await readFile("supabase/migrations/202612240004_traffic.sql", "utf8"),
+    );
+    await db.exec(`insert into public.traffic_admins values ('${owner}');
+    insert into public.traffic_views values ((now() at time zone 'UTC')::date-30,gen_random_uuid(),gen_random_uuid(),'progress',true,1);
+    set role anon`);
+    const read = async (days = 7) =>
+      (await db.query("select public.traffic_report($1) as stats", [days]))
+        .rows[0].stats;
+    const view = (page, browser, visit, mobile) =>
+      db.query("select public.record_view($1,$2,$3,$4)", [
+        browser,
+        visit,
+        page,
+        mobile,
+      ]);
+    await assert.rejects(read(), /permission denied/);
+    await assert.rejects(
+      db.query("select * from public.traffic_views"),
+      /permission denied/,
+    );
+    await assert.rejects(
+      view("search?secret", owner, member, false),
+      /Unknown page/,
+    );
+    await view("dashboard", owner, owner, true);
+    await view("dashboard", owner, owner, true);
+    await view("review", owner, member, true);
+    await view("review", member, member, false);
+    await db.exec(
+      `reset role;set role authenticated;select set_config('request.jwt.claim.sub','${member}',false)`,
+    );
+    await assert.rejects(read(), /Admin access required/);
+    await assert.rejects(
+      db.query(`insert into public.traffic_admins values ('${member}')`),
+      /permission denied/,
+    );
+    await db.exec(
+      `select set_config('request.jwt.claim.sub','${owner}',false)`,
+    );
+    await assert.rejects(read(100), /Invalid period/);
+    const data = await read();
+    assert.equal(data.visitors, 2);
+    assert.equal(data.visits, 3);
+    assert.equal(data.views, 4);
+    assert.equal(data.mobileViews, 3);
+    assert.equal(data.returning, 1);
+    assert.equal(data.daily.length, 7);
+    assert.equal(data.daily[6].views, 4);
+    assert.equal(data.pages.length, 2);
+    assert.ok(!JSON.stringify(data).includes(owner));
+    await db.exec("reset role");
+    assert.equal(
+      (await db.query("select * from public.traffic_views")).rows.length,
+      3,
+    );
+  } finally {
+    await db.close();
+  }
+});
+
+test("traffic collection respects browser choices and filters repeated screen renders", async () => {
+  const { build } = await import("esbuild");
+  const { runInNewContext } = await import("node:vm");
+  const { outputFiles } = await build({
+    entryPoints: ["src/traffic.js"],
+    bundle: true,
+    write: false,
+    format: "iife",
+    globalName: "tracker",
+    define: {
+      __SUPABASE_URL__: '"https://traffic-test.invalid"',
+      __SUPABASE_KEY__: '"fixture"',
+    },
+  });
+  const storage = new Map(),
+    events = [],
+    checkbox = {};
+  let now = 0;
+  const browser = {
+    localStorage: {
+      getItem: (k) => storage.get(k),
+      setItem: (k, v) => storage.set(k, v),
+      removeItem: (k) => storage.delete(k),
+    },
+    document: { querySelector: () => checkbox },
+    location: { pathname: "/", search: "?q=private" },
+    navigator: {},
+    innerWidth: 380,
+    URL,
+    crypto,
+    Date: { now: () => now },
+    fetch: async (_, options) => events.push(JSON.parse(options.body)),
+  };
+  runInNewContext(outputFiles[0].text, browser);
+  const track = browser.tracker.trackPage;
+  track("dashboard");
+  track("dashboard");
+  track("review");
+  assert.equal(events.length, 2);
+  assert.equal(events[0].p_visit, events[1].p_visit);
+  assert.equal(events[0].p_mobile, true);
+  assert.ok(!JSON.stringify(events).includes("private"));
+  now += 1800000;
+  track("quiz");
+  assert.notEqual(events[2].p_visit, events[0].p_visit);
+  assert.equal(events[2].p_browser, events[0].p_browser);
+  now += 30 * 86400000;
+  track("dashboard");
+  assert.notEqual(events[3].p_browser, events[0].p_browser);
+  browser.navigator.globalPrivacyControl = true;
+  track("settings");
+  browser.navigator.globalPrivacyControl = false;
+  checkbox.checked = true;
+  checkbox.onchange();
+  track("review");
+  assert.equal(events.length, 4);
+  assert.equal(storage.has("recallcode.traffic.v1"), false);
+});

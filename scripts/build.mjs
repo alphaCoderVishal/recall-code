@@ -47,6 +47,7 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 for (const file of [
   "index.html",
+  "admin.html",
   "terms.html",
   "privacy.html",
   "contact.html",
@@ -61,6 +62,7 @@ for (const file of [
 ])
   await copyFile(file, `dist/${file}`);
 await mkdir("dist/src", { recursive: true });
+await copyFile("src/admin.css", "dist/src/admin.css");
 await copyFile("src/styles.css", "dist/src/styles.css");
 await copyFile("src/prep.css", "dist/src/prep.css");
 await copyFile("src/diagram.css","dist/src/diagram.css");
@@ -76,7 +78,7 @@ await copyFile(
 await copyFile(inter + "/LICENSE", "dist/src/inter-LICENSE.txt");
 const { metafile } = await build({
   metafile: true,
-  entryPoints: ["src/app.js", "src/contact.js"],
+  entryPoints: ["src/app.js", "src/contact.js", "src/admin.js", "src/traffic.js"],
   outdir: "dist/src",
   splitting: true,
   plugins: [catalogChunks(questions)],
