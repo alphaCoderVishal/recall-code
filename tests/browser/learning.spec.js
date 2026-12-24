@@ -54,8 +54,8 @@ test("catalog lesson demos operate inside preview without submitting enrollment"
   await page.goto("/");
   await page.getByRole("button", { name: "Explore 250", exact: true }).click();
   await page
-    .getByPlaceholder("Title, pattern, or problem number")
-    .fill("Trapping Rain Water");
+    .getByLabel("Search collection")
+    .fill("Water Above a Skyline");
   await page.locator('[data-action="preview-catalog"]').click();
   await page.getByText("Reveal approach & reasoning", { exact: true }).click();
   await page.getByRole("button", { name: "Next step", exact: true }).click();

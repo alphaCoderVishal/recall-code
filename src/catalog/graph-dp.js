@@ -1,10 +1,10 @@
-// Original curated study guides; source provenance is in docs/research-graph-dp.md
+// RecallCode curriculum. See docs/catalog-audit.md for scope and provenance.
 export default [
   {
-    "id": "lc-200",
-    "number": 200,
-    "title": "Number of Islands",
-    "slug": "number-of-islands",
+    "id": "rc-168",
+    "number": 168,
+    "title": "Count Connected Land Regions",
+    "slug": "count-connected-land-regions",
     "difficulty": "Medium",
     "tags": "Graph, BFS, Grid",
     "context": "Given a nonempty rectangular grid of land (1) and water (0), return the number of land components using four-direction adjacency. Diagonals do not connect land. This implementation consumes land cells.",
@@ -18,33 +18,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Number of Islands: what state or invariant makes the solution work?",
+        "front": "Count Connected Land Regions: what state or invariant makes the solution work?",
         "back": "Start a flood at each unseen land cell and increment the count. Mark when enqueuing: every land cell enters the queue once, and one flood visits exactly one connected component."
       },
       {
         "type": "Edge case",
-        "front": "Number of Islands: what implementation trap should you check before submitting?",
+        "front": "Count Connected Land Regions: what implementation trap should you check before submitting?",
         "back": "Mark on enqueue, not on dequeue; otherwise neighbors can enqueue the same cell repeatedly."
       },
       {
         "type": "Complexity",
-        "front": "Number of Islands: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Count Connected Land Regions: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(rows * cols). Space: O(rows * cols) queue. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Number of Islands: trace this case without running code: [[1,0],[0,1]] ",
+        "front": "Count Connected Land Regions: trace this case without running code: [[1,0],[0,1]] ",
         "back": "[[1,0],[0,1]] => 2: the two diagonal cells start separate floods."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.numIslands(new char[][]{{'1','0'},{'0','1'}})!=2)throw new AssertionError(); if(s.numIslands(new char[][]{{'0'}})!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/number-of-islands/"
+    "testCode": "Solution s = new Solution();\nif(s.numIslands(new char[][]{{'1','0'},{'0','1'}})!=2)throw new AssertionError(); if(s.numIslands(new char[][]{{'0'}})!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-133",
-    "number": 133,
-    "title": "Clone Graph",
-    "slug": "clone-graph",
+    "id": "rc-169",
+    "number": 169,
+    "title": "Deep Copy a Network",
+    "slug": "deep-copy-a-network",
     "difficulty": "Medium",
     "tags": "Graph, DFS, Identity map",
     "context": "Given a node in an undirected connected graph, return a deep copy preserving values and neighbor relationships. Null denotes an empty graph. Copied nodes must not reuse original objects.",
@@ -58,33 +57,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Clone Graph: what state or invariant makes the solution work?",
+        "front": "Deep Copy a Network: what state or invariant makes the solution work?",
         "back": "Map each original node identity to its clone before exploring neighbors. A repeated encounter returns the already allocated clone, preserving cycles and shared references."
       },
       {
         "type": "Edge case",
-        "front": "Clone Graph: what implementation trap should you check before submitting?",
+        "front": "Deep Copy a Network: what implementation trap should you check before submitting?",
         "back": "Register the clone before recursion; registering afterward loops forever on a cycle."
       },
       {
         "type": "Complexity",
-        "front": "Clone Graph: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Deep Copy a Network: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(V + E). Space: O(V) map and recursion, plus O(V + E) output. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Clone Graph: trace this case without running code: Two nodes 7--9 ",
+        "front": "Deep Copy a Network: trace this case without running code: Two nodes 7--9 ",
         "back": "Two nodes 7--9 => two new objects with the same mutual edge; null => null."
       }
     ],
-    "testCode": "Solution s = new Solution();\nNode a=new Node(7),b=new Node(9);a.neighbors.add(b);b.neighbors.add(a);Node c=s.cloneGraph(a);if(c==a||c.val!=7||c.neighbors.get(0)==b||c.neighbors.get(0).neighbors.get(0)!=c)throw new AssertionError();if(s.cloneGraph(null)!=null)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/clone-graph/"
+    "testCode": "Solution s = new Solution();\nNode a=new Node(7),b=new Node(9);a.neighbors.add(b);b.neighbors.add(a);Node c=s.cloneGraph(a);if(c==a||c.val!=7||c.neighbors.get(0)==b||c.neighbors.get(0).neighbors.get(0)!=c)throw new AssertionError();if(s.cloneGraph(null)!=null)throw new AssertionError();"
   },
   {
-    "id": "lc-207",
-    "number": 207,
-    "title": "Course Schedule",
-    "slug": "course-schedule",
+    "id": "rc-170",
+    "number": 170,
+    "title": "Prerequisite Feasibility",
+    "slug": "prerequisite-feasibility",
     "difficulty": "Medium",
     "tags": "Graph, Topological sort",
     "context": "Courses are labeled 0 through n-1. Each prerequisite pair [a,b] requires b before a. Return whether every course can be completed.",
@@ -98,33 +96,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Course Schedule: what state or invariant makes the solution work?",
+        "front": "Prerequisite Feasibility: what state or invariant makes the solution work?",
         "back": "Build edges prerequisite -> dependent. Repeatedly remove indegree-zero courses. Their prerequisites are already removed; a remaining directed cycle prevents the processed count from reaching n."
       },
       {
         "type": "Edge case",
-        "front": "Course Schedule: what implementation trap should you check before submitting?",
+        "front": "Prerequisite Feasibility: what implementation trap should you check before submitting?",
         "back": "Reverse prerequisite pairs consistently; count all courses, including isolated vertices."
       },
       {
         "type": "Complexity",
-        "front": "Course Schedule: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Prerequisite Feasibility: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(V + E). Space: O(V + E). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Course Schedule: trace this case without running code: n=3, [[1,0],[2,1]] ",
+        "front": "Prerequisite Feasibility: trace this case without running code: n=3, [[1,0],[2,1]] ",
         "back": "n=3, [[1,0],[2,1]] => true; adding [0,2] creates a cycle => false."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(!s.canFinish(3,new int[][]{{1,0},{2,1}}))throw new AssertionError();if(s.canFinish(3,new int[][]{{1,0},{2,1},{0,2}}))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/course-schedule/"
+    "testCode": "Solution s = new Solution();\nif(!s.canFinish(3,new int[][]{{1,0},{2,1}}))throw new AssertionError();if(s.canFinish(3,new int[][]{{1,0},{2,1},{0,2}}))throw new AssertionError();"
   },
   {
-    "id": "lc-210",
-    "number": 210,
-    "title": "Course Schedule II",
-    "slug": "course-schedule-ii",
+    "id": "rc-171",
+    "number": 171,
+    "title": "Build a Prerequisite Order",
+    "slug": "build-a-prerequisite-order",
     "difficulty": "Medium",
     "tags": "Graph, Topological sort",
     "context": "Return any order of all n courses respecting prerequisite pairs [course, prerequisite]. Return an empty array if a directed cycle makes an order impossible.",
@@ -138,33 +135,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Course Schedule II: what state or invariant makes the solution work?",
+        "front": "Build a Prerequisite Order: what state or invariant makes the solution work?",
         "back": "Kahn traversal emits each indegree-zero course before its dependents. If exactly n vertices are emitted, every prerequisite edge points forward in the returned order."
       },
       {
         "type": "Edge case",
-        "front": "Course Schedule II: what implementation trap should you check before submitting?",
+        "front": "Build a Prerequisite Order: what implementation trap should you check before submitting?",
         "back": "A partial topological order is not a valid answer when a disconnected component contains a cycle."
       },
       {
         "type": "Complexity",
-        "front": "Course Schedule II: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Build a Prerequisite Order: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(V + E). Space: O(V + E). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Course Schedule II: trace this case without running code: n=3, [[1,0],[2,1]] ",
+        "front": "Build a Prerequisite Order: trace this case without running code: n=3, [[1,0],[2,1]] ",
         "back": "n=3, [[1,0],[2,1]] => [0,1,2]; a mutual dependency => []."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(!Arrays.equals(s.findOrder(3,new int[][]{{1,0},{2,1}}),new int[]{0,1,2}))throw new AssertionError();if(s.findOrder(2,new int[][]{{0,1},{1,0}}).length!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/course-schedule-ii/"
+    "testCode": "Solution s = new Solution();\nif(!Arrays.equals(s.findOrder(3,new int[][]{{1,0},{2,1}}),new int[]{0,1,2}))throw new AssertionError();if(s.findOrder(2,new int[][]{{0,1},{1,0}}).length!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-130",
-    "number": 130,
-    "title": "Surrounded Regions",
-    "slug": "surrounded-regions",
+    "id": "rc-172",
+    "number": 172,
+    "title": "Capture Enclosed Cells",
+    "slug": "capture-enclosed-cells",
     "difficulty": "Medium",
     "tags": "Graph, Flood fill",
     "context": "Modify a rectangular board of X and O in place: replace each O region that cannot reach the boundary through four-direction O cells with X.",
@@ -178,33 +174,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Surrounded Regions: what state or invariant makes the solution work?",
+        "front": "Capture Enclosed Cells: what state or invariant makes the solution work?",
         "back": "Flood boundary O cells first, marking safe cells. Every unmarked O lacks a path to the boundary, so capture it; then restore marked cells."
       },
       {
         "type": "Edge case",
-        "front": "Surrounded Regions: what implementation trap should you check before submitting?",
+        "front": "Capture Enclosed Cells: what implementation trap should you check before submitting?",
         "back": "Do not capture a region merely because its starting cell is interior; it may have a long path to the boundary."
       },
       {
         "type": "Complexity",
-        "front": "Surrounded Regions: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Capture Enclosed Cells: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(rows * cols). Space: O(rows * cols). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Surrounded Regions: trace this case without running code: XXX / XOX / XXX ",
+        "front": "Capture Enclosed Cells: trace this case without running code: XXX / XOX / XXX ",
         "back": "XXX / XOX / XXX => all X; an O touching an edge survives."
       }
     ],
-    "testCode": "Solution s = new Solution();\nchar[][] a={{'X','X','X'},{'X','O','X'},{'X','X','X'}};s.solve(a);if(a[1][1]!='X')throw new AssertionError();char[][] b={{'O'}};s.solve(b);if(b[0][0]!='O')throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/surrounded-regions/"
+    "testCode": "Solution s = new Solution();\nchar[][] a={{'X','X','X'},{'X','O','X'},{'X','X','X'}};s.solve(a);if(a[1][1]!='X')throw new AssertionError();char[][] b={{'O'}};s.solve(b);if(b[0][0]!='O')throw new AssertionError();"
   },
   {
-    "id": "lc-399",
-    "number": 399,
-    "title": "Evaluate Division",
-    "slug": "evaluate-division",
+    "id": "rc-173",
+    "number": 173,
+    "title": "Ratios Along a Graph",
+    "slug": "ratios-along-a-graph",
     "difficulty": "Medium",
     "tags": "Graph, Weighted traversal",
     "context": "Consistent positive equations a/b=value define ratios between named variables. Answer each ratio query; return -1 when either variable is unknown or no connecting equations exist.",
@@ -218,33 +213,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Evaluate Division: what state or invariant makes the solution work?",
+        "front": "Ratios Along a Graph: what state or invariant makes the solution work?",
         "back": "Store a forward weighted edge and its reciprocal. DFS multiplies weights along a path; telescoping ratios give the requested quotient. A visited set prevents cycles."
       },
       {
         "type": "Edge case",
-        "front": "Evaluate Division: what implementation trap should you check before submitting?",
+        "front": "Ratios Along a Graph: what implementation trap should you check before submitting?",
         "back": "Unknown x/x is -1, not 1; check graph membership before the equality base case."
       },
       {
         "type": "Complexity",
-        "front": "Evaluate Division: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Ratios Along a Graph: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(E + Q(V + E)). Space: O(V + E). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Evaluate Division: trace this case without running code: p/q=4 and q/r=2 ",
+        "front": "Ratios Along a Graph: trace this case without running code: p/q=4 and q/r=2 ",
         "back": "p/q=4 and q/r=2 => p/r=8, r/p=0.125; unknown z/z => -1."
       }
     ],
-    "testCode": "Solution s = new Solution();\ndouble[] a=s.calcEquation(List.of(List.of(\"p\",\"q\"),List.of(\"q\",\"r\")),new double[]{4,2},List.of(List.of(\"p\",\"r\"),List.of(\"z\",\"z\")));if(Math.abs(a[0]-8)>1e-9)throw new AssertionError();if(a[1]!=-1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/evaluate-division/"
+    "testCode": "Solution s = new Solution();\ndouble[] a=s.calcEquation(List.of(List.of(\"p\",\"q\"),List.of(\"q\",\"r\")),new double[]{4,2},List.of(List.of(\"p\",\"r\"),List.of(\"z\",\"z\")));if(Math.abs(a[0]-8)>1e-9)throw new AssertionError();if(a[1]!=-1)throw new AssertionError();"
   },
   {
-    "id": "lc-547",
-    "number": 547,
-    "title": "Number of Provinces",
-    "slug": "number-of-provinces",
+    "id": "rc-174",
+    "number": 174,
+    "title": "Count Network Components",
+    "slug": "count-network-components",
     "difficulty": "Medium",
     "tags": "Graph, Connected components",
     "context": "A symmetric adjacency matrix represents directly connected cities. Count connected components, including isolated cities.",
@@ -258,33 +252,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Number of Provinces: what state or invariant makes the solution work?",
+        "front": "Count Network Components: what state or invariant makes the solution work?",
         "back": "Start DFS from each unvisited city. Mark all reachable cities; each new DFS root represents exactly one province."
       },
       {
         "type": "Edge case",
-        "front": "Number of Provinces: what implementation trap should you check before submitting?",
+        "front": "Count Network Components: what implementation trap should you check before submitting?",
         "back": "The matrix diagonal does not create extra provinces; visited state belongs to cities."
       },
       {
         "type": "Complexity",
-        "front": "Number of Provinces: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Count Network Components: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n²). Space: O(n). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Number of Provinces: trace this case without running code: [[1,1,0],[1,1,0],[0,0,1]] ",
+        "front": "Count Network Components: trace this case without running code: [[1,1,0],[1,1,0],[0,0,1]] ",
         "back": "[[1,1,0],[1,1,0],[0,0,1]] => 2 components."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.findCircleNum(new int[][]{{1,1,0},{1,1,0},{0,0,1}})!=2)throw new AssertionError();if(s.findCircleNum(new int[][]{{1}})!=1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/number-of-provinces/"
+    "testCode": "Solution s = new Solution();\nif(s.findCircleNum(new int[][]{{1,1,0},{1,1,0},{0,0,1}})!=2)throw new AssertionError();if(s.findCircleNum(new int[][]{{1}})!=1)throw new AssertionError();"
   },
   {
-    "id": "lc-841",
-    "number": 841,
-    "title": "Keys and Rooms",
-    "slug": "keys-and-rooms",
+    "id": "rc-175",
+    "number": 175,
+    "title": "Reach Every Locked Room",
+    "slug": "reach-every-locked-room",
     "difficulty": "Medium",
     "tags": "Graph, Reachability",
     "context": "Room 0 is open; each room lists keys to other numbered rooms. Return whether collecting reachable keys lets you visit every room.",
@@ -298,73 +291,71 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Keys and Rooms: what state or invariant makes the solution work?",
+        "front": "Reach Every Locked Room: what state or invariant makes the solution work?",
         "back": "Treat keys as directed edges. Traverse from room 0 and count distinct visited rooms; access expands only from rooms already reached."
       },
       {
         "type": "Edge case",
-        "front": "Keys and Rooms: what implementation trap should you check before submitting?",
+        "front": "Reach Every Locked Room: what implementation trap should you check before submitting?",
         "back": "Keys are directed permissions; do not assume that a key from a to b unlocks a from b."
       },
       {
         "type": "Complexity",
-        "front": "Keys and Rooms: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Reach Every Locked Room: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(V + E). Space: O(V). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Keys and Rooms: trace this case without running code: [[1],[2],[]] ",
+        "front": "Reach Every Locked Room: trace this case without running code: [[1],[2],[]] ",
         "back": "[[1],[2],[]] => true; [[1],[],[]] => false because room 2 stays unreachable."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(!s.canVisitAllRooms(List.of(List.of(1),List.of(2),List.of())))throw new AssertionError();if(s.canVisitAllRooms(List.of(List.of(1),List.of(),List.of())))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/keys-and-rooms/"
+    "testCode": "Solution s = new Solution();\nif(!s.canVisitAllRooms(List.of(List.of(1),List.of(2),List.of())))throw new AssertionError();if(s.canVisitAllRooms(List.of(List.of(1),List.of(),List.of())))throw new AssertionError();"
   },
   {
-    "id": "lc-994",
-    "number": 994,
-    "title": "Rotting Oranges",
-    "slug": "rotting-oranges",
+    "id": "rc-176",
+    "number": 176,
+    "title": "Grid Propagation Time",
+    "slug": "grid-propagation-time",
     "difficulty": "Medium",
     "tags": "Graph, Multi-source BFS",
-    "context": "Cells hold empty space, fresh oranges, or rotten oranges. Each minute rot spreads to four-direction fresh neighbors. Return minutes until no fresh fruit remains, or -1 if impossible.",
+    "context": "Each minute, every active node (2) activates waiting neighbors (1) along shared edges. Empty cells (0) cannot relay signals. Return elapsed minutes or -1 if some node cannot be reached.",
     "examples": "[[2,1,1]] => 2 minutes; [[1,0,2]] => -1.",
-    "solution": "Enqueue all initially rotten cells as distance zero. Each BFS layer is one simultaneous minute. Decrement fresh count exactly when a fresh cell becomes rotten.",
+    "solution": "Enqueue all initially active cells as distance zero. Each BFS layer is one simultaneous minute. Decrement waiting count exactly when a waiting cell becomes active.",
     "timeComplexity": "O(rows * cols)",
     "spaceComplexity": "O(rows * cols)",
-    "pitfall": "Starting a separate BFS per rotten cell incorrectly serializes simultaneous spread.",
+    "pitfall": "Starting a separate BFS per active cell incorrectly serializes simultaneous spread.",
     "followUp": "How would unequal transmission times change BFS into a shortest-path problem?",
     "code": "import java.util.*;\n\nclass Solution {\n\n    public int orangesRotting(int[][] g) {\n        int m = g.length,\n            n = g[0].length,\n            fresh = 0,\n            t = 0;\n        Queue<Integer> q = new ArrayDeque<>();\n        for (int r = 0; r < m; r++) for (int c = 0; c < n; c++) if (\n            g[r][c] == 2\n        ) q.add(r * n + c);\n        else if (g[r][c] == 1) fresh++;\n        int[] d = { 1, 0, -1, 0, 1 };\n        while (fresh > 0 && !q.isEmpty()) {\n            int size = q.size();\n            while (size-- > 0) {\n                int v = q.remove();\n                for (int k = 0; k < 4; k++) {\n                    int r = v / n + d[k],\n                        c = (v % n) + d[k + 1];\n                    if (r >= 0 && r < m && c >= 0 && c < n && g[r][c] == 1) {\n                        g[r][c] = 2;\n                        fresh--;\n                        q.add(r * n + c);\n                    }\n                }\n            }\n            t++;\n        }\n        return fresh == 0 ? t : -1;\n    }\n}\n",
     "cards": [
       {
         "type": "Key insight",
-        "front": "Rotting Oranges: what state or invariant makes the solution work?",
-        "back": "Enqueue all initially rotten cells as distance zero. Each BFS layer is one simultaneous minute. Decrement fresh count exactly when a fresh cell becomes rotten."
+        "front": "Grid Propagation Time: what state or invariant makes the solution work?",
+        "back": "Enqueue all initially active cells as distance zero. Each BFS layer is one simultaneous minute. Decrement waiting count exactly when a waiting cell becomes active."
       },
       {
         "type": "Edge case",
-        "front": "Rotting Oranges: what implementation trap should you check before submitting?",
-        "back": "Starting a separate BFS per rotten cell incorrectly serializes simultaneous spread."
+        "front": "Grid Propagation Time: what implementation trap should you check before submitting?",
+        "back": "Starting a separate BFS per active cell incorrectly serializes simultaneous spread."
       },
       {
         "type": "Complexity",
-        "front": "Rotting Oranges: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Grid Propagation Time: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(rows * cols). Space: O(rows * cols). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Rotting Oranges: trace this case without running code: [[2,1,1]] ",
+        "front": "Grid Propagation Time: trace this case without running code: [[2,1,1]] ",
         "back": "[[2,1,1]] => 2 minutes; [[1,0,2]] => -1."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.orangesRotting(new int[][]{{2,1,1}})!=2)throw new AssertionError();if(s.orangesRotting(new int[][]{{1,0,2}})!=-1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/rotting-oranges/"
+    "testCode": "Solution s = new Solution();\nif(s.orangesRotting(new int[][]{{2,1,1}})!=2)throw new AssertionError();if(s.orangesRotting(new int[][]{{1,0,2}})!=-1)throw new AssertionError();"
   },
   {
-    "id": "lc-433",
-    "number": 433,
-    "title": "Minimum Genetic Mutation",
-    "slug": "minimum-genetic-mutation",
+    "id": "rc-177",
+    "number": 177,
+    "title": "Shortest Valid Sequence Mutation",
+    "slug": "shortest-valid-sequence-mutation",
     "difficulty": "Medium",
     "tags": "Graph, BFS",
     "context": "Genes have eight characters from A,C,G,T. Change one character per mutation; every resulting gene must be in the bank. Return the minimum mutations from start to end, or -1.",
@@ -378,33 +369,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Minimum Genetic Mutation: what state or invariant makes the solution work?",
+        "front": "Shortest Valid Sequence Mutation: what state or invariant makes the solution work?",
         "back": "BFS over bank strings, generating all one-position substitutions. Remove a gene from the unused bank when enqueuing, so its first visit uses the fewest mutations."
       },
       {
         "type": "Edge case",
-        "front": "Minimum Genetic Mutation: what implementation trap should you check before submitting?",
+        "front": "Shortest Valid Sequence Mutation: what implementation trap should you check before submitting?",
         "back": "The starting gene need not be in the bank, but the ending gene must be reachable through bank entries."
       },
       {
         "type": "Complexity",
-        "front": "Minimum Genetic Mutation: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Shortest Valid Sequence Mutation: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(B * L² * 4), L=8. Space: O(B * L). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Minimum Genetic Mutation: trace this case without running code: AAAAAAAA to AAAAAAAC with bank [AAAAAAAC] ",
+        "front": "Shortest Valid Sequence Mutation: trace this case without running code: AAAAAAAA to AAAAAAAC with bank [AAAAAAAC] ",
         "back": "AAAAAAAA to AAAAAAAC with bank [AAAAAAAC] => 1; empty bank => -1."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.minMutation(\"AAAAAAAA\",\"AAAAAAAC\",new String[]{\"AAAAAAAC\"})!=1)throw new AssertionError();if(s.minMutation(\"AAAAAAAA\",\"AAAAAAAC\",new String[]{})!=-1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/minimum-genetic-mutation/"
+    "testCode": "Solution s = new Solution();\nif(s.minMutation(\"AAAAAAAA\",\"AAAAAAAC\",new String[]{\"AAAAAAAC\"})!=1)throw new AssertionError();if(s.minMutation(\"AAAAAAAA\",\"AAAAAAAC\",new String[]{})!=-1)throw new AssertionError();"
   },
   {
-    "id": "lc-127",
-    "number": 127,
-    "title": "Word Ladder",
-    "slug": "word-ladder",
+    "id": "rc-178",
+    "number": 178,
+    "title": "Shortest One-Letter Transformation",
+    "slug": "shortest-one-letter-transformation",
     "difficulty": "Hard",
     "tags": "Graph, BFS",
     "context": "Transform a lowercase word into a distinct same-length target, changing one character at a time. Every new word must belong to the dictionary. Return the minimum number of words in a valid sequence, or zero.",
@@ -418,33 +408,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Word Ladder: what state or invariant makes the solution work?",
+        "front": "Shortest One-Letter Transformation: what state or invariant makes the solution work?",
         "back": "Explore one-character dictionary neighbors by BFS. Layer depth counts words, starting at one. Remove visited words on enqueue so each dictionary vertex is processed once."
       },
       {
         "type": "Edge case",
-        "front": "Word Ladder: what implementation trap should you check before submitting?",
+        "front": "Shortest One-Letter Transformation: what implementation trap should you check before submitting?",
         "back": "Return word count rather than mutation count, and return zero if the target is absent."
       },
       {
         "type": "Complexity",
-        "front": "Word Ladder: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Shortest One-Letter Transformation: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(26 * N * L²), including Java string creation. Space: O(N * L). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Word Ladder: trace this case without running code: cat to dog, dictionary [cot,dot,dog] ",
+        "front": "Shortest One-Letter Transformation: trace this case without running code: cat to dog, dictionary [cot,dot,dog] ",
         "back": "cat to dog, dictionary [cot,dot,dog] => 4 words: cat,cot,dot,dog."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.ladderLength(\"cat\",\"dog\",List.of(\"cot\",\"dot\",\"dog\"))!=4)throw new AssertionError();if(s.ladderLength(\"cat\",\"dog\",List.of(\"cot\",\"dot\"))!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/word-ladder/"
+    "testCode": "Solution s = new Solution();\nif(s.ladderLength(\"cat\",\"dog\",List.of(\"cot\",\"dot\",\"dog\"))!=4)throw new AssertionError();if(s.ladderLength(\"cat\",\"dog\",List.of(\"cot\",\"dot\"))!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-909",
-    "number": 909,
-    "title": "Snakes and Ladders",
-    "slug": "snakes-and-ladders",
+    "id": "rc-179",
+    "number": 179,
+    "title": "Shortest Route with Board Portals",
+    "slug": "shortest-route-with-board-portals",
     "difficulty": "Medium",
     "tags": "Graph, BFS, Coordinate mapping",
     "context": "An n by n board numbers squares in alternating left/right rows from the bottom. Roll 1..6, then apply at most one snake or ladder on the landing square. Return the fewest rolls to n², or -1.",
@@ -458,33 +447,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Snakes and Ladders: what state or invariant makes the solution work?",
+        "front": "Shortest Route with Board Portals: what state or invariant makes the solution work?",
         "back": "BFS uses square numbers as states and dice outcomes as edges. Convert a square to its serpentine coordinates, apply its single forced jump, and mark the resulting square."
       },
       {
         "type": "Edge case",
-        "front": "Snakes and Ladders: what implementation trap should you check before submitting?",
+        "front": "Shortest Route with Board Portals: what implementation trap should you check before submitting?",
         "back": "Do not chain several ladders within a single roll; the rules allow only one jump."
       },
       {
         "type": "Complexity",
-        "front": "Snakes and Ladders: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Shortest Route with Board Portals: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n²). Space: O(n²). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Snakes and Ladders: trace this case without running code: A 2x2 board with no jumps ",
+        "front": "Shortest Route with Board Portals: trace this case without running code: A 2x2 board with no jumps ",
         "back": "A 2x2 board with no jumps => 1 roll from square 1 to 4."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.snakesAndLadders(new int[][]{{-1,-1},{-1,-1}})!=1)throw new AssertionError();if(s.snakesAndLadders(new int[][]{{-1,-1,-1},{-1,-1,-1},{-1,-1,-1}})!=2)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/snakes-and-ladders/"
+    "testCode": "Solution s = new Solution();\nif(s.snakesAndLadders(new int[][]{{-1,-1},{-1,-1}})!=1)throw new AssertionError();if(s.snakesAndLadders(new int[][]{{-1,-1,-1},{-1,-1,-1},{-1,-1,-1}})!=2)throw new AssertionError();"
   },
   {
-    "id": "lc-752",
-    "number": 752,
-    "title": "Open the Lock",
-    "slug": "open-the-lock",
+    "id": "rc-180",
+    "number": 180,
+    "title": "Dial Combination Search",
+    "slug": "dial-combination-search",
     "difficulty": "Medium",
     "tags": "Graph, BFS",
     "context": "A four-wheel decimal lock starts at 0000. One move rotates one wheel by one step with wraparound. Forbidden combinations cannot be entered. Return minimum moves to the target, or -1.",
@@ -498,33 +486,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Open the Lock: what state or invariant makes the solution work?",
+        "front": "Dial Combination Search: what state or invariant makes the solution work?",
         "back": "BFS explores eight neighboring combinations per state. Use the forbidden set as a combined blocked/visited set; first arrival has minimum moves."
       },
       {
         "type": "Edge case",
-        "front": "Open the Lock: what implementation trap should you check before submitting?",
+        "front": "Dial Combination Search: what implementation trap should you check before submitting?",
         "back": "Check whether the starting state is forbidden before accepting even target 0000."
       },
       {
         "type": "Complexity",
-        "front": "Open the Lock: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Dial Combination Search: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(10⁴) for fixed four-wheel lock. Space: O(10⁴). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Open the Lock: trace this case without running code: No forbidden states, target 0009 ",
+        "front": "Dial Combination Search: trace this case without running code: No forbidden states, target 0009 ",
         "back": "No forbidden states, target 0009 => 1 via wraparound; forbidden 0000 => -1."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.openLock(new String[]{},\"0009\")!=1)throw new AssertionError();if(s.openLock(new String[]{\"0000\"},\"0000\")!=-1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/open-the-lock/"
+    "testCode": "Solution s = new Solution();\nif(s.openLock(new String[]{},\"0009\")!=1)throw new AssertionError();if(s.openLock(new String[]{\"0000\"},\"0000\")!=-1)throw new AssertionError();"
   },
   {
-    "id": "lc-785",
-    "number": 785,
-    "title": "Is Graph Bipartite?",
-    "slug": "is-graph-bipartite",
+    "id": "rc-181",
+    "number": 181,
+    "title": "Two-Color a Graph",
+    "slug": "two-color-a-graph",
     "difficulty": "Medium",
     "tags": "Graph, Two-coloring",
     "context": "An undirected graph is supplied as adjacency lists. Return whether its vertices can be split into two groups so every edge joins different groups. The graph may be disconnected.",
@@ -538,33 +525,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Is Graph Bipartite?: what state or invariant makes the solution work?",
+        "front": "Two-Color a Graph: what state or invariant makes the solution work?",
         "back": "BFS each uncolored component and assign opposite colors across edges. An equal-color edge is an odd-cycle contradiction; without contradictions the colors form the partition."
       },
       {
         "type": "Edge case",
-        "front": "Is Graph Bipartite?: what implementation trap should you check before submitting?",
+        "front": "Two-Color a Graph: what implementation trap should you check before submitting?",
         "back": "Start a traversal for every component, not only vertex zero."
       },
       {
         "type": "Complexity",
-        "front": "Is Graph Bipartite?: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Two-Color a Graph: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(V + E). Space: O(V). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Is Graph Bipartite?: trace this case without running code: A path 0--1--2 ",
+        "front": "Two-Color a Graph: trace this case without running code: A path 0--1--2 ",
         "back": "A path 0--1--2 => true; a triangle => false."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(!s.isBipartite(new int[][]{{1},{0,2},{1}}))throw new AssertionError();if(s.isBipartite(new int[][]{{1,2},{0,2},{0,1}}))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/is-graph-bipartite/"
+    "testCode": "Solution s = new Solution();\nif(!s.isBipartite(new int[][]{{1},{0,2},{1}}))throw new AssertionError();if(s.isBipartite(new int[][]{{1,2},{0,2},{0,1}}))throw new AssertionError();"
   },
   {
-    "id": "lc-886",
-    "number": 886,
-    "title": "Possible Bipartition",
-    "slug": "possible-bipartition",
+    "id": "rc-182",
+    "number": 182,
+    "title": "Split Incompatible Pairs",
+    "slug": "split-incompatible-pairs",
     "difficulty": "Medium",
     "tags": "Graph, Two-coloring",
     "context": "People are labeled 1..n; each dislike pair must be placed in different groups. Return whether two groups suffice.",
@@ -578,33 +564,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Possible Bipartition: what state or invariant makes the solution work?",
+        "front": "Split Incompatible Pairs: what state or invariant makes the solution work?",
         "back": "Construct an undirected dislike graph and two-color each component. Every processed edge enforces opposite colors, and a conflict proves no valid partition exists."
       },
       {
         "type": "Edge case",
-        "front": "Possible Bipartition: what implementation trap should you check before submitting?",
+        "front": "Split Incompatible Pairs: what implementation trap should you check before submitting?",
         "back": "Input is one-indexed; allocate n+1 slots or translate consistently."
       },
       {
         "type": "Complexity",
-        "front": "Possible Bipartition: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Split Incompatible Pairs: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n + dislikes.length). Space: O(n + dislikes.length). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Possible Bipartition: trace this case without running code: n=3, dislikes [[1,2],[2,3]] ",
+        "front": "Split Incompatible Pairs: trace this case without running code: n=3, dislikes [[1,2],[2,3]] ",
         "back": "n=3, dislikes [[1,2],[2,3]] => true; add [1,3] => false."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(!s.possibleBipartition(3,new int[][]{{1,2},{2,3}}))throw new AssertionError();if(s.possibleBipartition(3,new int[][]{{1,2},{2,3},{1,3}}))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/possible-bipartition/"
+    "testCode": "Solution s = new Solution();\nif(!s.possibleBipartition(3,new int[][]{{1,2},{2,3}}))throw new AssertionError();if(s.possibleBipartition(3,new int[][]{{1,2},{2,3},{1,3}}))throw new AssertionError();"
   },
   {
-    "id": "lc-684",
-    "number": 684,
-    "title": "Redundant Connection",
-    "slug": "redundant-connection",
+    "id": "rc-183",
+    "number": 183,
+    "title": "Find the Extra Tree Edge",
+    "slug": "find-the-extra-tree-edge",
     "difficulty": "Medium",
     "tags": "Graph, Union-find",
     "context": "An undirected tree on labels 1..n has one additional edge. Return the edge whose removal restores a tree; when several removals work, return the one appearing last in input order.",
@@ -618,33 +603,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Redundant Connection: what state or invariant makes the solution work?",
+        "front": "Find the Extra Tree Edge: what state or invariant makes the solution work?",
         "back": "Union endpoints in input order. A failed union identifies the edge closing the unique cycle; because its other cycle edges appeared earlier, it is the last removable cycle edge."
       },
       {
         "type": "Edge case",
-        "front": "Redundant Connection: what implementation trap should you check before submitting?",
+        "front": "Find the Extra Tree Edge: what implementation trap should you check before submitting?",
         "back": "Compare representatives, not immediate parents. Path compression alone does not make parent labels equal automatically."
       },
       {
         "type": "Complexity",
-        "front": "Redundant Connection: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Find the Extra Tree Edge: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n α(n)). Space: O(n). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Redundant Connection: trace this case without running code: [[1,2],[2,3],[1,3]] ",
+        "front": "Find the Extra Tree Edge: trace this case without running code: [[1,2],[2,3],[1,3]] ",
         "back": "[[1,2],[2,3],[1,3]] => [1,3], whose endpoints are already connected."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(!Arrays.equals(s.findRedundantConnection(new int[][]{{1,2},{2,3},{1,3}}),new int[]{1,3}))throw new AssertionError();if(!Arrays.equals(s.findRedundantConnection(new int[][]{{1,2},{1,3},{2,3}}),new int[]{2,3}))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/redundant-connection/"
+    "testCode": "Solution s = new Solution();\nif(!Arrays.equals(s.findRedundantConnection(new int[][]{{1,2},{2,3},{1,3}}),new int[]{1,3}))throw new AssertionError();if(!Arrays.equals(s.findRedundantConnection(new int[][]{{1,2},{1,3},{2,3}}),new int[]{2,3}))throw new AssertionError();"
   },
   {
-    "id": "lc-1319",
-    "number": 1319,
-    "title": "Number of Operations to Make Network Connected",
-    "slug": "number-of-operations-to-make-network-connected",
+    "id": "rc-184",
+    "number": 184,
+    "title": "Minimum Cable Reassignments",
+    "slug": "minimum-cable-reassignments",
     "difficulty": "Medium",
     "tags": "Graph, Union-find",
     "context": "There are n computers and undirected cables. One operation moves a redundant cable to connect a different pair. Return the minimum moves needed for full connectivity, or -1.",
@@ -658,33 +642,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Number of Operations to Make Network Connected: what state or invariant makes the solution work?",
+        "front": "Minimum Cable Reassignments: what state or invariant makes the solution work?",
         "back": "At least n-1 cables are necessary. If enough cables exist, count components with union-find; exactly components-1 spare cables can join them, because the remaining cables exceed a spanning forest by that amount."
       },
       {
         "type": "Edge case",
-        "front": "Number of Operations to Make Network Connected: what implementation trap should you check before submitting?",
+        "front": "Minimum Cable Reassignments: what implementation trap should you check before submitting?",
         "back": "Check the total cable count before returning components-1; isolated vertices still count as components."
       },
       {
         "type": "Complexity",
-        "front": "Number of Operations to Make Network Connected: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Minimum Cable Reassignments: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n + E α(n)). Space: O(n). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Number of Operations to Make Network Connected: trace this case without running code: n=4 with triangle edges among 0,1,2 ",
+        "front": "Minimum Cable Reassignments: trace this case without running code: n=4 with triangle edges among 0,1,2 ",
         "back": "n=4 with triangle edges among 0,1,2 => 1 move to connect computer 3; one cable => -1."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.makeConnected(4,new int[][]{{0,1},{1,2},{2,0}})!=1)throw new AssertionError();if(s.makeConnected(4,new int[][]{{0,1}})!=-1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/number-of-operations-to-make-network-connected/"
+    "testCode": "Solution s = new Solution();\nif(s.makeConnected(4,new int[][]{{0,1},{1,2},{2,0}})!=1)throw new AssertionError();if(s.makeConnected(4,new int[][]{{0,1}})!=-1)throw new AssertionError();"
   },
   {
-    "id": "lc-721",
-    "number": 721,
-    "title": "Accounts Merge",
-    "slug": "accounts-merge",
+    "id": "rc-185",
+    "number": 185,
+    "title": "Unify Records by Shared Email",
+    "slug": "unify-records-by-shared-email",
     "difficulty": "Medium",
     "tags": "Graph, Union-find",
     "context": "Each account contains a name followed by emails. Accounts sharing any email belong to the same person. Merge connected accounts, sorting unique emails; equal names alone do not imply identity.",
@@ -698,33 +681,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Accounts Merge: what state or invariant makes the solution work?",
+        "front": "Unify Records by Shared Email: what state or invariant makes the solution work?",
         "back": "Assign every email an owning account index and union accounts whenever an email repeats. Group emails by final representative, sort each group, and prepend the representative name."
       },
       {
         "type": "Edge case",
-        "front": "Accounts Merge: what implementation trap should you check before submitting?",
+        "front": "Unify Records by Shared Email: what implementation trap should you check before submitting?",
         "back": "Do not merge solely by name; connectivity through shared emails is transitive."
       },
       {
         "type": "Complexity",
-        "front": "Accounts Merge: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Unify Records by Shared Email: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(M α(A) + M log M), M=email occurrences, A=accounts. Space: O(M + A). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Accounts Merge: trace this case without running code: [Ana,a@x,b@x] and [Ana,b@x,c@x] ",
+        "front": "Unify Records by Shared Email: trace this case without running code: [Ana,a@x,b@x] and [Ana,b@x,c@x] ",
         "back": "[Ana,a@x,b@x] and [Ana,b@x,c@x] => [Ana,a@x,b@x,c@x]."
       }
     ],
-    "testCode": "Solution s = new Solution();\nvar a=s.accountsMerge(List.of(List.of(\"Ana\",\"a@x\",\"b@x\"),List.of(\"Ana\",\"b@x\",\"c@x\")));if(a.size()!=1||!a.get(0).equals(List.of(\"Ana\",\"a@x\",\"b@x\",\"c@x\")))throw new AssertionError();if(s.accountsMerge(List.of(List.of(\"Ana\",\"a@x\"),List.of(\"Ana\",\"b@x\"))).size()!=2)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/accounts-merge/"
+    "testCode": "Solution s = new Solution();\nvar a=s.accountsMerge(List.of(List.of(\"Ana\",\"a@x\",\"b@x\"),List.of(\"Ana\",\"b@x\",\"c@x\")));if(a.size()!=1||!a.get(0).equals(List.of(\"Ana\",\"a@x\",\"b@x\",\"c@x\")))throw new AssertionError();if(s.accountsMerge(List.of(List.of(\"Ana\",\"a@x\"),List.of(\"Ana\",\"b@x\"))).size()!=2)throw new AssertionError();"
   },
   {
-    "id": "lc-743",
-    "number": 743,
-    "title": "Network Delay Time",
-    "slug": "network-delay-time",
+    "id": "rc-186",
+    "number": 186,
+    "title": "Signal Arrival Times",
+    "slug": "signal-arrival-times",
     "difficulty": "Medium",
     "tags": "Graph, Dijkstra",
     "context": "Directed edges [u,v,w] give nonnegative travel times on nodes 1..n. A signal begins at k. Return the time when all nodes receive it, or -1 if any node is unreachable.",
@@ -738,33 +720,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Network Delay Time: what state or invariant makes the solution work?",
+        "front": "Signal Arrival Times: what state or invariant makes the solution work?",
         "back": "Dijkstra finalizes the smallest known arrival time because edge costs are nonnegative. Relax outgoing edges and skip stale queue entries; the maximum shortest distance is the total delay."
       },
       {
         "type": "Edge case",
-        "front": "Network Delay Time: what implementation trap should you check before submitting?",
+        "front": "Signal Arrival Times: what implementation trap should you check before submitting?",
         "back": "The answer is the maximum shortest arrival, not a sum of distances or a minimum spanning-tree weight."
       },
       {
         "type": "Complexity",
-        "front": "Network Delay Time: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Signal Arrival Times: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O((V + E) log(V + E)). Space: O(V + E). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Network Delay Time: trace this case without running code: 1->2 costs 3, 2->3 costs 4 ",
+        "front": "Signal Arrival Times: trace this case without running code: 1->2 costs 3, 2->3 costs 4 ",
         "back": "1->2 costs 3, 2->3 costs 4 => delay 7 from node 1."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.networkDelayTime(new int[][]{{1,2,3},{2,3,4}},3,1)!=7)throw new AssertionError();if(s.networkDelayTime(new int[][]{{1,2,3}},3,1)!=-1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/network-delay-time/"
+    "testCode": "Solution s = new Solution();\nif(s.networkDelayTime(new int[][]{{1,2,3},{2,3,4}},3,1)!=7)throw new AssertionError();if(s.networkDelayTime(new int[][]{{1,2,3}},3,1)!=-1)throw new AssertionError();"
   },
   {
-    "id": "lc-787",
-    "number": 787,
-    "title": "Cheapest Flights Within K Stops",
-    "slug": "cheapest-flights-within-k-stops",
+    "id": "rc-187",
+    "number": 187,
+    "title": "Lowest Fare with a Stop Limit",
+    "slug": "lowest-fare-with-a-stop-limit",
     "difficulty": "Medium",
     "tags": "Graph, Bellman-Ford, Dynamic programming",
     "context": "Directed flights have positive prices. Return the cheapest cost from source to destination using at most k intermediate stops, or -1. A route may use at most k+1 edges.",
@@ -778,33 +759,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Cheapest Flights Within K Stops: what state or invariant makes the solution work?",
+        "front": "Lowest Fare with a Stop Limit: what state or invariant makes the solution work?",
         "back": "Run k+1 bounded Bellman-Ford rounds. Read only the previous distance array and write a clone, so round i represents routes using at most i edges."
       },
       {
         "type": "Edge case",
-        "front": "Cheapest Flights Within K Stops: what implementation trap should you check before submitting?",
+        "front": "Lowest Fare with a Stop Limit: what implementation trap should you check before submitting?",
         "back": "In-place relaxation can use several flights in one round and violate the stop limit."
       },
       {
         "type": "Complexity",
-        "front": "Cheapest Flights Within K Stops: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Lowest Fare with a Stop Limit: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O((k + 1)(V + E)). Space: O(V). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Cheapest Flights Within K Stops: trace this case without running code: 0->1=3, 1->2=3, 0->2=9: k=0 ",
+        "front": "Lowest Fare with a Stop Limit: trace this case without running code: 0->1=3, 1->2=3, 0->2=9: k=0 ",
         "back": "0->1=3, 1->2=3, 0->2=9: k=0 => 9; k=1 => 6."
       }
     ],
-    "testCode": "Solution s = new Solution();\nint[][] f={{0,1,3},{1,2,3},{0,2,9}};if(s.findCheapestPrice(3,f,0,2,0)!=9)throw new AssertionError();if(s.findCheapestPrice(3,f,0,2,1)!=6)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/cheapest-flights-within-k-stops/"
+    "testCode": "Solution s = new Solution();\nint[][] f={{0,1,3},{1,2,3},{0,2,9}};if(s.findCheapestPrice(3,f,0,2,0)!=9)throw new AssertionError();if(s.findCheapestPrice(3,f,0,2,1)!=6)throw new AssertionError();"
   },
   {
-    "id": "lc-1584",
-    "number": 1584,
-    "title": "Min Cost to Connect All Points",
-    "slug": "min-cost-to-connect-all-points",
+    "id": "rc-188",
+    "number": 188,
+    "title": "Connect Points by Manhattan Cost",
+    "slug": "connect-points-by-manhattan-cost",
     "difficulty": "Medium",
     "tags": "Graph, Minimum spanning tree, Prim",
     "context": "Connect all 2D points with minimum total Manhattan edge cost so every point can reach every other. Return the total cost of a minimum spanning tree.",
@@ -818,33 +798,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Min Cost to Connect All Points: what state or invariant makes the solution work?",
+        "front": "Connect Points by Manhattan Cost: what state or invariant makes the solution work?",
         "back": "Dense Prim keeps each unchosen point’s cheapest edge to the chosen set. Repeatedly add the minimum such point; the cut property guarantees a safe spanning-tree edge."
       },
       {
         "type": "Edge case",
-        "front": "Min Cost to Connect All Points: what implementation trap should you check before submitting?",
+        "front": "Connect Points by Manhattan Cost: what implementation trap should you check before submitting?",
         "back": "A shortest-path tree and a minimum spanning tree optimize different objectives."
       },
       {
         "type": "Complexity",
-        "front": "Min Cost to Connect All Points: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Connect Points by Manhattan Cost: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n²). Space: O(n). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Min Cost to Connect All Points: trace this case without running code: [(0,0),(2,0),(2,3)] ",
+        "front": "Connect Points by Manhattan Cost: trace this case without running code: [(0,0),(2,0),(2,3)] ",
         "back": "[(0,0),(2,0),(2,3)] => 5 by edges of lengths 2 and 3."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.minCostConnectPoints(new int[][]{{0,0},{2,0},{2,3}})!=5)throw new AssertionError();if(s.minCostConnectPoints(new int[][]{{4,7}})!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/min-cost-to-connect-all-points/"
+    "testCode": "Solution s = new Solution();\nif(s.minCostConnectPoints(new int[][]{{0,0},{2,0},{2,3}})!=5)throw new AssertionError();if(s.minCostConnectPoints(new int[][]{{4,7}})!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-1631",
-    "number": 1631,
-    "title": "Path With Minimum Effort",
-    "slug": "path-with-minimum-effort",
+    "id": "rc-189",
+    "number": 189,
+    "title": "Minimum Bottleneck Grid Route",
+    "slug": "minimum-bottleneck-grid-route",
     "difficulty": "Medium",
     "tags": "Graph, Dijkstra, Minimax",
     "context": "Travel from the top-left to bottom-right of a height grid using four-direction steps. A path’s effort is its largest adjacent height difference. Return the minimum possible effort.",
@@ -858,33 +837,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Path With Minimum Effort: what state or invariant makes the solution work?",
+        "front": "Minimum Bottleneck Grid Route: what state or invariant makes the solution work?",
         "back": "Use Dijkstra with path extension max(current effort, edge difference). This cost never decreases when extending a path, so extracting the smallest effort safely finalizes a cell."
       },
       {
         "type": "Edge case",
-        "front": "Path With Minimum Effort: what implementation trap should you check before submitting?",
+        "front": "Minimum Bottleneck Grid Route: what implementation trap should you check before submitting?",
         "back": "Relax using max, not addition; the objective is a bottleneck, not total elevation change."
       },
       {
         "type": "Complexity",
-        "front": "Path With Minimum Effort: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Minimum Bottleneck Grid Route: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(rows * cols * log(rows * cols)). Space: O(rows * cols). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Path With Minimum Effort: trace this case without running code: [[1,4],[2,3]] ",
+        "front": "Minimum Bottleneck Grid Route: trace this case without running code: [[1,4],[2,3]] ",
         "back": "[[1,4],[2,3]] => effort 1 via down then right."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.minimumEffortPath(new int[][]{{1,4},{2,3}})!=1)throw new AssertionError();if(s.minimumEffortPath(new int[][]{{8}})!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/path-with-minimum-effort/"
+    "testCode": "Solution s = new Solution();\nif(s.minimumEffortPath(new int[][]{{1,4},{2,3}})!=1)throw new AssertionError();if(s.minimumEffortPath(new int[][]{{8}})!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-797",
-    "number": 797,
-    "title": "All Paths From Source to Target",
-    "slug": "all-paths-from-source-to-target",
+    "id": "rc-190",
+    "number": 190,
+    "title": "Enumerate Directed Routes",
+    "slug": "enumerate-directed-routes",
     "difficulty": "Medium",
     "tags": "Graph, DAG, Backtracking",
     "context": "Given adjacency lists for a directed acyclic graph labeled 0..n-1, return every path from 0 to n-1. Output order is arbitrary.",
@@ -898,33 +876,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "All Paths From Source to Target: what state or invariant makes the solution work?",
+        "front": "Enumerate Directed Routes: what state or invariant makes the solution work?",
         "back": "Backtrack with the current path. Append a neighbor, explore its suffixes, and remove it. The DAG assumption prevents cycles; copy a path only at the target."
       },
       {
         "type": "Edge case",
-        "front": "All Paths From Source to Target: what implementation trap should you check before submitting?",
+        "front": "Enumerate Directed Routes: what implementation trap should you check before submitting?",
         "back": "A global visited set loses valid paths that share a suffix."
       },
       {
         "type": "Complexity",
-        "front": "All Paths From Source to Target: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Enumerate Directed Routes: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(total emitted path length + explored prefixes), O(n * 2^n) upper bound. Space: O(n) working recursion, plus output. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "All Paths From Source to Target: trace this case without running code: [[1,2],[3],[3],[]] ",
+        "front": "Enumerate Directed Routes: trace this case without running code: [[1,2],[3],[3],[]] ",
         "back": "[[1,2],[3],[3],[]] => [0,1,3] and [0,2,3]."
       }
     ],
-    "testCode": "Solution s = new Solution();\nvar a=s.allPathsSourceTarget(new int[][]{{1,2},{3},{3},{}});if(a.size()!=2||!a.contains(List.of(0,2,3)))throw new AssertionError();if(!s.allPathsSourceTarget(new int[][]{{1},{}}).equals(List.of(List.of(0,1))))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/all-paths-from-source-to-target/"
+    "testCode": "Solution s = new Solution();\nvar a=s.allPathsSourceTarget(new int[][]{{1,2},{3},{3},{}});if(a.size()!=2||!a.contains(List.of(0,2,3)))throw new AssertionError();if(!s.allPathsSourceTarget(new int[][]{{1},{}}).equals(List.of(List.of(0,1))))throw new AssertionError();"
   },
   {
-    "id": "lc-1091",
-    "number": 1091,
-    "title": "Shortest Path in Binary Matrix",
-    "slug": "shortest-path-in-binary-matrix",
+    "id": "rc-191",
+    "number": 191,
+    "title": "Shortest Eight-Way Grid Route",
+    "slug": "shortest-eight-way-grid-route",
     "difficulty": "Medium",
     "tags": "Graph, BFS, Grid",
     "context": "In a square binary grid, zero is open and one is blocked. Move in eight directions from top-left to bottom-right. Return the fewest cells on a clear path, or -1. This solution marks the grid.",
@@ -938,33 +915,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Shortest Path in Binary Matrix: what state or invariant makes the solution work?",
+        "front": "Shortest Eight-Way Grid Route: what state or invariant makes the solution work?",
         "back": "BFS over open cells counts layers from one. The first destination visit is shortest because every allowed move costs one."
       },
       {
         "type": "Edge case",
-        "front": "Shortest Path in Binary Matrix: what implementation trap should you check before submitting?",
+        "front": "Shortest Eight-Way Grid Route: what implementation trap should you check before submitting?",
         "back": "This problem allows diagonals and counts cells, unlike four-direction problems that count edges."
       },
       {
         "type": "Complexity",
-        "front": "Shortest Path in Binary Matrix: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Shortest Eight-Way Grid Route: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n²). Space: O(n²). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Shortest Path in Binary Matrix: trace this case without running code: [[0,1],[1,0]] ",
+        "front": "Shortest Eight-Way Grid Route: trace this case without running code: [[0,1],[1,0]] ",
         "back": "[[0,1],[1,0]] => 2 using a diagonal; blocked start => -1."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.shortestPathBinaryMatrix(new int[][]{{0,1},{1,0}})!=2)throw new AssertionError();if(s.shortestPathBinaryMatrix(new int[][]{{1}})!=-1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
+    "testCode": "Solution s = new Solution();\nif(s.shortestPathBinaryMatrix(new int[][]{{0,1},{1,0}})!=2)throw new AssertionError();if(s.shortestPathBinaryMatrix(new int[][]{{1}})!=-1)throw new AssertionError();"
   },
   {
-    "id": "lc-1926",
-    "number": 1926,
-    "title": "Nearest Exit from Entrance in Maze",
-    "slug": "nearest-exit-from-entrance-in-maze",
+    "id": "rc-192",
+    "number": 192,
+    "title": "Nearest Maze Boundary",
+    "slug": "nearest-maze-boundary",
     "difficulty": "Medium",
     "tags": "Graph, BFS, Grid",
     "context": "A maze uses dots for open cells and plus signs for walls. From an open entrance, find the fewest four-direction steps to another boundary open cell. The entrance itself is not an exit.",
@@ -978,33 +954,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Nearest Exit from Entrance in Maze: what state or invariant makes the solution work?",
+        "front": "Nearest Maze Boundary: what state or invariant makes the solution work?",
         "back": "BFS from the entrance and test boundary status after at least one step. Mark cells on enqueue; the first eligible boundary cell is the closest exit."
       },
       {
         "type": "Edge case",
-        "front": "Nearest Exit from Entrance in Maze: what implementation trap should you check before submitting?",
+        "front": "Nearest Maze Boundary: what implementation trap should you check before submitting?",
         "back": "Exclude the entrance even when it lies on the boundary; preserve this distinction before marking cells."
       },
       {
         "type": "Complexity",
-        "front": "Nearest Exit from Entrance in Maze: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Nearest Maze Boundary: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(rows * cols). Space: O(rows * cols). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Nearest Exit from Entrance in Maze: trace this case without running code: One row \"...\", entrance at middle ",
+        "front": "Nearest Maze Boundary: trace this case without running code: One row \"...\", entrance at middle ",
         "back": "One row \"...\", entrance at middle => 1; a single open cell => -1."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.nearestExit(new char[][]{{'.','.','.'}},new int[]{0,1})!=1)throw new AssertionError();if(s.nearestExit(new char[][]{{'.'}},new int[]{0,0})!=-1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/"
+    "testCode": "Solution s = new Solution();\nif(s.nearestExit(new char[][]{{'.','.','.'}},new int[]{0,1})!=1)throw new AssertionError();if(s.nearestExit(new char[][]{{'.'}},new int[]{0,0})!=-1)throw new AssertionError();"
   },
   {
-    "id": "lc-417",
-    "number": 417,
-    "title": "Pacific Atlantic Water Flow",
-    "slug": "pacific-atlantic-water-flow",
+    "id": "rc-193",
+    "number": 193,
+    "title": "Drainage to Opposite Borders",
+    "slug": "drainage-to-opposite-borders",
     "difficulty": "Medium",
     "tags": "Graph, Reverse reachability",
     "context": "Water moves from a cell to an equal-or-lower four-direction neighbor. Top/left borders meet the Pacific; bottom/right meet the Atlantic. Return all cells that can drain to both.",
@@ -1018,33 +993,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Pacific Atlantic Water Flow: what state or invariant makes the solution work?",
+        "front": "Drainage to Opposite Borders: what state or invariant makes the solution work?",
         "back": "Reverse the flow: flood inland from each ocean through equal-or-higher heights. Intersect the two reachable sets. Reverse paths correspond exactly to valid downhill drainage paths."
       },
       {
         "type": "Edge case",
-        "front": "Pacific Atlantic Water Flow: what implementation trap should you check before submitting?",
+        "front": "Drainage to Opposite Borders: what implementation trap should you check before submitting?",
         "back": "In the reversed traversal, compare neighbor >= current; using <= explores the wrong direction."
       },
       {
         "type": "Complexity",
-        "front": "Pacific Atlantic Water Flow: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Drainage to Opposite Borders: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(rows * cols). Space: O(rows * cols). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Pacific Atlantic Water Flow: trace this case without running code: [[1,2],[4,3]] ",
+        "front": "Drainage to Opposite Borders: trace this case without running code: [[1,2],[4,3]] ",
         "back": "[[1,2],[4,3]] => [0,1], [1,0], [1,1] reach both oceans."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.pacificAtlantic(new int[][]{{1,2},{4,3}}).size()!=3)throw new AssertionError();if(!s.pacificAtlantic(new int[][]{{9}}).equals(List.of(List.of(0,0))))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/pacific-atlantic-water-flow/"
+    "testCode": "Solution s = new Solution();\nif(s.pacificAtlantic(new int[][]{{1,2},{4,3}}).size()!=3)throw new AssertionError();if(!s.pacificAtlantic(new int[][]{{9}}).equals(List.of(List.of(0,0))))throw new AssertionError();"
   },
   {
-    "id": "lc-695",
-    "number": 695,
-    "title": "Max Area of Island",
-    "slug": "max-area-of-island",
+    "id": "rc-194",
+    "number": 194,
+    "title": "Largest Connected Land Region",
+    "slug": "largest-connected-land-region",
     "difficulty": "Medium",
     "tags": "Graph, Flood fill",
     "context": "A nonempty rectangular zero/one grid represents water/land. Return the largest four-direction land-component size, or zero if no land exists. The grid may be modified.",
@@ -1058,33 +1032,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Max Area of Island: what state or invariant makes the solution work?",
+        "front": "Largest Connected Land Region: what state or invariant makes the solution work?",
         "back": "Flood each unseen land component, counting removed land cells. Track the maximum component count. Mark on enqueue to count each cell once."
       },
       {
         "type": "Edge case",
-        "front": "Max Area of Island: what implementation trap should you check before submitting?",
+        "front": "Largest Connected Land Region: what implementation trap should you check before submitting?",
         "back": "Diagonal cells belong to separate components unless connected through side neighbors."
       },
       {
         "type": "Complexity",
-        "front": "Max Area of Island: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Largest Connected Land Region: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(rows * cols). Space: O(rows * cols). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Max Area of Island: trace this case without running code: [[1,1,0],[0,1,0],[1,0,1]] ",
+        "front": "Largest Connected Land Region: trace this case without running code: [[1,1,0],[0,1,0],[1,0,1]] ",
         "back": "[[1,1,0],[0,1,0],[1,0,1]] => 3."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.maxAreaOfIsland(new int[][]{{1,1,0},{0,1,0},{1,0,1}})!=3)throw new AssertionError();if(s.maxAreaOfIsland(new int[][]{{0}})!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/max-area-of-island/"
+    "testCode": "Solution s = new Solution();\nif(s.maxAreaOfIsland(new int[][]{{1,1,0},{0,1,0},{1,0,1}})!=3)throw new AssertionError();if(s.maxAreaOfIsland(new int[][]{{0}})!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-463",
-    "number": 463,
-    "title": "Island Perimeter",
-    "slug": "island-perimeter",
+    "id": "rc-195",
+    "number": 195,
+    "title": "Coastline Length",
+    "slug": "coastline-length",
     "difficulty": "Easy",
     "tags": "Grid, Counting",
     "context": "A rectangular binary grid has one four-direction island without internal lakes. Return its perimeter, counting land edges adjacent to water or outside the grid.",
@@ -1098,33 +1071,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Island Perimeter: what state or invariant makes the solution work?",
+        "front": "Coastline Length: what state or invariant makes the solution work?",
         "back": "Add four for each land cell, then subtract two for each land neighbor above or to the left. Each shared edge is seen once and removes two exposed sides."
       },
       {
         "type": "Edge case",
-        "front": "Island Perimeter: what implementation trap should you check before submitting?",
+        "front": "Coastline Length: what implementation trap should you check before submitting?",
         "back": "If you inspect all four neighbors, subtract one per shared side rather than two, or edges are double-subtracted."
       },
       {
         "type": "Complexity",
-        "front": "Island Perimeter: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Coastline Length: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(rows * cols). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Island Perimeter: trace this case without running code: [[1,1]] ",
+        "front": "Coastline Length: trace this case without running code: [[1,1]] ",
         "back": "[[1,1]] => 6: eight initial sides minus two sides at the shared edge."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.islandPerimeter(new int[][]{{1,1}})!=6)throw new AssertionError();if(s.islandPerimeter(new int[][]{{1}})!=4)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/island-perimeter/"
+    "testCode": "Solution s = new Solution();\nif(s.islandPerimeter(new int[][]{{1,1}})!=6)throw new AssertionError();if(s.islandPerimeter(new int[][]{{1}})!=4)throw new AssertionError();"
   },
   {
-    "id": "lc-17",
-    "number": 17,
-    "title": "Letter Combinations of a Phone Number",
-    "slug": "letter-combinations-of-a-phone-number",
+    "id": "rc-196",
+    "number": 196,
+    "title": "Keypad Word Generator",
+    "slug": "keypad-word-generator",
     "difficulty": "Medium",
     "tags": "Backtracking, Cartesian product",
     "context": "Given digits 2..9, return every letter string produced by choosing one keypad letter per digit. Empty input returns an empty list.",
@@ -1138,33 +1110,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Letter Combinations of a Phone Number: what state or invariant makes the solution work?",
+        "front": "Keypad Word Generator: what state or invariant makes the solution work?",
         "back": "At position i choose each letter mapped to digit i, recurse, then remove it. A full-length path contains exactly one choice for every position."
       },
       {
         "type": "Edge case",
-        "front": "Letter Combinations of a Phone Number: what implementation trap should you check before submitting?",
+        "front": "Keypad Word Generator: what implementation trap should you check before submitting?",
         "back": "Empty digits have no combinations in this API, not a list containing the empty string."
       },
       {
         "type": "Complexity",
-        "front": "Letter Combinations of a Phone Number: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Keypad Word Generator: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(L * 4^L). Space: O(L) working space plus output. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Letter Combinations of a Phone Number: trace this case without running code: digits=\"27\" ",
+        "front": "Keypad Word Generator: trace this case without running code: digits=\"27\" ",
         "back": "digits=\"27\" => 12 results, from ap through cs; empty digits => []."
       }
     ],
-    "testCode": "Solution s = new Solution();\nvar a=s.letterCombinations(\"27\");if(a.size()!=12||!a.contains(\"cs\"))throw new AssertionError();if(!s.letterCombinations(\"\").isEmpty())throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
+    "testCode": "Solution s = new Solution();\nvar a=s.letterCombinations(\"27\");if(a.size()!=12||!a.contains(\"cs\"))throw new AssertionError();if(!s.letterCombinations(\"\").isEmpty())throw new AssertionError();"
   },
   {
-    "id": "lc-39",
-    "number": 39,
-    "title": "Combination Sum",
-    "slug": "combination-sum",
+    "id": "rc-197",
+    "number": 197,
+    "title": "Reusable Values for a Target",
+    "slug": "reusable-values-for-a-target",
     "difficulty": "Medium",
     "tags": "Backtracking, Unbounded choices",
     "context": "Distinct positive candidates may be reused any number of times. Return unique combinations summing to a positive target; combination order does not matter.",
@@ -1178,33 +1149,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Combination Sum: what state or invariant makes the solution work?",
+        "front": "Reusable Values for a Target: what state or invariant makes the solution work?",
         "back": "Sort candidates and recurse with a minimum allowed index. Choosing i recurses at i again to allow reuse. Nondecreasing choices give one canonical ordering per combination."
       },
       {
         "type": "Edge case",
-        "front": "Combination Sum: what implementation trap should you check before submitting?",
+        "front": "Reusable Values for a Target: what implementation trap should you check before submitting?",
         "back": "Use index i for reuse; i+1 would silently change the problem to single-use candidates."
       },
       {
         "type": "Complexity",
-        "front": "Combination Sum: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Reusable Values for a Target: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n^(T/min + 1)) coarse upper bound, plus output. Space: O(T/min) recursion plus output. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Combination Sum: trace this case without running code: candidates=[2,5], target=7 ",
+        "front": "Reusable Values for a Target: trace this case without running code: candidates=[2,5], target=7 ",
         "back": "candidates=[2,5], target=7 => [[2,5]]; target=3 => []."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(!s.combinationSum(new int[]{2,5},7).equals(List.of(List.of(2,5))))throw new AssertionError();if(!s.combinationSum(new int[]{2,5},3).isEmpty())throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/combination-sum/"
+    "testCode": "Solution s = new Solution();\nif(!s.combinationSum(new int[]{2,5},7).equals(List.of(List.of(2,5))))throw new AssertionError();if(!s.combinationSum(new int[]{2,5},3).isEmpty())throw new AssertionError();"
   },
   {
-    "id": "lc-40",
-    "number": 40,
-    "title": "Combination Sum II",
-    "slug": "combination-sum-ii",
+    "id": "rc-198",
+    "number": 198,
+    "title": "Single-Use Values for a Target",
+    "slug": "single-use-values-for-a-target",
     "difficulty": "Medium",
     "tags": "Backtracking, Duplicate handling",
     "context": "Candidates may repeat, but each array position can be used at most once. Return unique value combinations summing to the positive target.",
@@ -1218,33 +1188,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Combination Sum II: what state or invariant makes the solution work?",
+        "front": "Single-Use Values for a Target: what state or invariant makes the solution work?",
         "back": "Sort, advance to i+1 after choosing an element, and skip equal values only among siblings at the same recursion depth. This removes duplicate combinations while allowing repeated values from distinct positions."
       },
       {
         "type": "Edge case",
-        "front": "Combination Sum II: what implementation trap should you check before submitting?",
+        "front": "Single-Use Values for a Target: what implementation trap should you check before submitting?",
         "back": "The duplicate check is i>start, not i>0; otherwise a valid pair of equal numbers is forbidden."
       },
       {
         "type": "Complexity",
-        "front": "Combination Sum II: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Single-Use Values for a Target: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n * 2^n). Space: O(n) working space plus output. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Combination Sum II: trace this case without running code: [1,1,2], target=2 ",
+        "front": "Single-Use Values for a Target: trace this case without running code: [1,1,2], target=2 ",
         "back": "[1,1,2], target=2 => [[1,1],[2]], each once."
       }
     ],
-    "testCode": "Solution s = new Solution();\nvar a=s.combinationSum2(new int[]{1,1,2},2);if(a.size()!=2||!a.contains(List.of(1,1))||!a.contains(List.of(2)))throw new AssertionError();if(!s.combinationSum2(new int[]{3},2).isEmpty())throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/combination-sum-ii/"
+    "testCode": "Solution s = new Solution();\nvar a=s.combinationSum2(new int[]{1,1,2},2);if(a.size()!=2||!a.contains(List.of(1,1))||!a.contains(List.of(2)))throw new AssertionError();if(!s.combinationSum2(new int[]{3},2).isEmpty())throw new AssertionError();"
   },
   {
-    "id": "lc-46",
-    "number": 46,
-    "title": "Permutations",
-    "slug": "permutations",
+    "id": "rc-199",
+    "number": 199,
+    "title": "Enumerate Distinct-Value Orders",
+    "slug": "enumerate-distinct-value-orders",
     "difficulty": "Medium",
     "tags": "Backtracking, Permutations",
     "context": "Return every ordering of an array of distinct integers. Each input element must appear exactly once in each result.",
@@ -1258,33 +1227,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Permutations: what state or invariant makes the solution work?",
+        "front": "Enumerate Distinct-Value Orders: what state or invariant makes the solution work?",
         "back": "Track used indices and choose any unused element for the next slot. Backtrack the chosen index and copy the completed path; each root-to-leaf path is one permutation."
       },
       {
         "type": "Edge case",
-        "front": "Permutations: what implementation trap should you check before submitting?",
+        "front": "Enumerate Distinct-Value Orders: what implementation trap should you check before submitting?",
         "back": "Store a copy of each full path; storing the mutable path itself corrupts all results."
       },
       {
         "type": "Complexity",
-        "front": "Permutations: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Enumerate Distinct-Value Orders: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n * n!). Space: O(n) working space plus output. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Permutations: trace this case without running code: [4,7] ",
+        "front": "Enumerate Distinct-Value Orders: trace this case without running code: [4,7] ",
         "back": "[4,7] => [[4,7],[7,4]]; [4] => [[4]]."
       }
     ],
-    "testCode": "Solution s = new Solution();\nvar a=s.permute(new int[]{4,7});if(a.size()!=2||!a.contains(List.of(7,4)))throw new AssertionError();if(!s.permute(new int[]{4}).equals(List.of(List.of(4))))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/permutations/"
+    "testCode": "Solution s = new Solution();\nvar a=s.permute(new int[]{4,7});if(a.size()!=2||!a.contains(List.of(7,4)))throw new AssertionError();if(!s.permute(new int[]{4}).equals(List.of(List.of(4))))throw new AssertionError();"
   },
   {
-    "id": "lc-47",
-    "number": 47,
-    "title": "Permutations II",
-    "slug": "permutations-ii",
+    "id": "rc-200",
+    "number": 200,
+    "title": "Enumerate Orders with Ties",
+    "slug": "enumerate-orders-with-ties",
     "difficulty": "Medium",
     "tags": "Backtracking, Duplicate handling",
     "context": "Return distinct permutations of an integer array that may contain duplicate values. Every position is used exactly once.",
@@ -1298,33 +1266,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Permutations II: what state or invariant makes the solution work?",
+        "front": "Enumerate Orders with Ties: what state or invariant makes the solution work?",
         "back": "Sort and track used positions. Skip a duplicate value when its previous equal position is unused, enforcing a canonical order among indistinguishable copies at each depth."
       },
       {
         "type": "Edge case",
-        "front": "Permutations II: what implementation trap should you check before submitting?",
+        "front": "Enumerate Orders with Ties: what implementation trap should you check before submitting?",
         "back": "The duplicate guard checks !used[i-1]; equal values already on the current path must remain selectable."
       },
       {
         "type": "Complexity",
-        "front": "Permutations II: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Enumerate Orders with Ties: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n * n!) upper bound. Space: O(n) working space plus output. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Permutations II: trace this case without running code: [1,1,2] ",
+        "front": "Enumerate Orders with Ties: trace this case without running code: [1,1,2] ",
         "back": "[1,1,2] => three distinct orderings; [2,2] => one."
       }
     ],
-    "testCode": "Solution s = new Solution();\nvar a=s.permuteUnique(new int[]{1,1,2});if(a.size()!=3||new HashSet<>(a).size()!=3)throw new AssertionError();if(!s.permuteUnique(new int[]{2,2}).equals(List.of(List.of(2,2))))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/permutations-ii/"
+    "testCode": "Solution s = new Solution();\nvar a=s.permuteUnique(new int[]{1,1,2});if(a.size()!=3||new HashSet<>(a).size()!=3)throw new AssertionError();if(!s.permuteUnique(new int[]{2,2}).equals(List.of(List.of(2,2))))throw new AssertionError();"
   },
   {
-    "id": "lc-77",
-    "number": 77,
-    "title": "Combinations",
-    "slug": "combinations",
+    "id": "rc-201",
+    "number": 201,
+    "title": "Choose a Fixed-Size Group",
+    "slug": "choose-a-fixed-size-group",
     "difficulty": "Medium",
     "tags": "Backtracking, Combinations",
     "context": "Return all subsets of size k chosen from integers 1..n. Order within a combination and output order are not significant.",
@@ -1338,33 +1305,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Combinations: what state or invariant makes the solution work?",
+        "front": "Choose a Fixed-Size Group: what state or invariant makes the solution work?",
         "back": "Build strictly increasing choices. If need positions remain, the next value cannot exceed n-need+1; pruning this bound avoids branches with too few remaining values."
       },
       {
         "type": "Edge case",
-        "front": "Combinations: what implementation trap should you check before submitting?",
+        "front": "Choose a Fixed-Size Group: what implementation trap should you check before submitting?",
         "back": "Advance the start index after selection; choosing from 1 each time produces permutations and duplicates."
       },
       {
         "type": "Complexity",
-        "front": "Combinations: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Choose a Fixed-Size Group: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(k * C(n,k)). Space: O(k) working space plus output. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Combinations: trace this case without running code: n=4,k=2 ",
+        "front": "Choose a Fixed-Size Group: trace this case without running code: n=4,k=2 ",
         "back": "n=4,k=2 => six pairs; n=3,k=3 => [[1,2,3]]."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.combine(4,2).size()!=6)throw new AssertionError();if(!s.combine(3,3).equals(List.of(List.of(1,2,3))))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/combinations/"
+    "testCode": "Solution s = new Solution();\nif(s.combine(4,2).size()!=6)throw new AssertionError();if(!s.combine(3,3).equals(List.of(List.of(1,2,3))))throw new AssertionError();"
   },
   {
-    "id": "lc-78",
-    "number": 78,
-    "title": "Subsets",
-    "slug": "subsets",
+    "id": "rc-202",
+    "number": 202,
+    "title": "Enumerate a Power Set",
+    "slug": "enumerate-a-power-set",
     "difficulty": "Medium",
     "tags": "Backtracking, Power set",
     "context": "Return all subsets of an array of distinct integers, including the empty subset and the whole array.",
@@ -1378,33 +1344,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Subsets: what state or invariant makes the solution work?",
+        "front": "Enumerate a Power Set: what state or invariant makes the solution work?",
         "back": "Record the current path at every recursion node. Append only later indices so each subset is represented in input order exactly once."
       },
       {
         "type": "Edge case",
-        "front": "Subsets: what implementation trap should you check before submitting?",
+        "front": "Enumerate a Power Set: what implementation trap should you check before submitting?",
         "back": "Record the empty path before exploring; subsets are valid at every depth, not only at leaves."
       },
       {
         "type": "Complexity",
-        "front": "Subsets: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Enumerate a Power Set: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n * 2^n). Space: O(n) working space plus output. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Subsets: trace this case without running code: [2,5] ",
+        "front": "Enumerate a Power Set: trace this case without running code: [2,5] ",
         "back": "[2,5] => [],[2],[5],[2,5], four subsets."
       }
     ],
-    "testCode": "Solution s = new Solution();\nvar a=s.subsets(new int[]{2,5});if(a.size()!=4||!a.contains(List.of())||!a.contains(List.of(2,5)))throw new AssertionError();if(s.subsets(new int[]{7}).size()!=2)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/subsets/"
+    "testCode": "Solution s = new Solution();\nvar a=s.subsets(new int[]{2,5});if(a.size()!=4||!a.contains(List.of())||!a.contains(List.of(2,5)))throw new AssertionError();if(s.subsets(new int[]{7}).size()!=2)throw new AssertionError();"
   },
   {
-    "id": "lc-90",
-    "number": 90,
-    "title": "Subsets II",
-    "slug": "subsets-ii",
+    "id": "rc-203",
+    "number": 203,
+    "title": "Power Set with Repeated Inputs",
+    "slug": "power-set-with-repeated-inputs",
     "difficulty": "Medium",
     "tags": "Backtracking, Duplicate handling",
     "context": "Return unique subsets of an integer array that may contain duplicate values. The empty subset is included.",
@@ -1418,33 +1383,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Subsets II: what state or invariant makes the solution work?",
+        "front": "Power Set with Repeated Inputs: what state or invariant makes the solution work?",
         "back": "Sort the array. Record each path and skip equal values only when they would begin sibling branches at the same depth. Deeper equal values remain allowed."
       },
       {
         "type": "Edge case",
-        "front": "Subsets II: what implementation trap should you check before submitting?",
+        "front": "Power Set with Repeated Inputs: what implementation trap should you check before submitting?",
         "back": "Deduplicate sibling choices, not all occurrences of a number globally."
       },
       {
         "type": "Complexity",
-        "front": "Subsets II: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Power Set with Repeated Inputs: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n * 2^n) upper bound. Space: O(n) working space plus output. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Subsets II: trace this case without running code: [2,2] ",
+        "front": "Power Set with Repeated Inputs: trace this case without running code: [2,2] ",
         "back": "[2,2] => [],[2],[2,2]; duplicate singleton results are omitted."
       }
     ],
-    "testCode": "Solution s = new Solution();\nvar a=s.subsetsWithDup(new int[]{2,2});if(a.size()!=3||!a.contains(List.of(2,2)))throw new AssertionError();if(s.subsetsWithDup(new int[]{1,2,2}).size()!=6)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/subsets-ii/"
+    "testCode": "Solution s = new Solution();\nvar a=s.subsetsWithDup(new int[]{2,2});if(a.size()!=3||!a.contains(List.of(2,2)))throw new AssertionError();if(s.subsetsWithDup(new int[]{1,2,2}).size()!=6)throw new AssertionError();"
   },
   {
-    "id": "lc-79",
-    "number": 79,
-    "title": "Word Search",
-    "slug": "word-search",
+    "id": "rc-204",
+    "number": 204,
+    "title": "Trace a Word on a Grid",
+    "slug": "trace-a-word-on-a-grid",
     "difficulty": "Medium",
     "tags": "Backtracking, Grid",
     "context": "Given a letter grid and a nonempty word, return whether a four-direction path spells the word without reusing any cell. The grid must be restored after the search.",
@@ -1458,33 +1422,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Word Search: what state or invariant makes the solution work?",
+        "front": "Trace a Word on a Grid: what state or invariant makes the solution work?",
         "back": "Try each matching start. During DFS temporarily mark the current cell, search the next letter in four directions, and restore the cell on every return. The marked path enforces no reuse."
       },
       {
         "type": "Edge case",
-        "front": "Word Search: what implementation trap should you check before submitting?",
+        "front": "Trace a Word on a Grid: what implementation trap should you check before submitting?",
         "back": "Restore the cell even when a successful recursive branch is found, so later callers see the original board."
       },
       {
         "type": "Complexity",
-        "front": "Word Search: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Trace a Word on a Grid: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(rows * cols * 4^L) upper bound. Space: O(L) recursion. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Word Search: trace this case without running code: board=[AB], word=AB ",
+        "front": "Trace a Word on a Grid: trace this case without running code: board=[AB], word=AB ",
         "back": "board=[AB], word=AB => true; word=ABA => false because A cannot be reused."
       }
     ],
-    "testCode": "Solution s = new Solution();\nchar[][] a={{'A','B'}};if(!s.exist(a,\"AB\")||a[0][0]!='A')throw new AssertionError();if(s.exist(a,\"ABA\"))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/word-search/"
+    "testCode": "Solution s = new Solution();\nchar[][] a={{'A','B'}};if(!s.exist(a,\"AB\")||a[0][0]!='A')throw new AssertionError();if(s.exist(a,\"ABA\"))throw new AssertionError();"
   },
   {
-    "id": "lc-131",
-    "number": 131,
-    "title": "Palindrome Partitioning",
-    "slug": "palindrome-partitioning",
+    "id": "rc-205",
+    "number": 205,
+    "title": "Split into Mirror Strings",
+    "slug": "split-into-mirror-strings",
     "difficulty": "Medium",
     "tags": "Backtracking, Dynamic programming",
     "context": "Split a nonempty string into contiguous pieces so every piece reads the same forward and backward. Return all valid partitions.",
@@ -1498,33 +1461,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Palindrome Partitioning: what state or invariant makes the solution work?",
+        "front": "Split into Mirror Strings: what state or invariant makes the solution work?",
         "back": "Precompute palindrome intervals using equal endpoints and the inner interval. Backtrack over every palindromic prefix of the remaining suffix; copied paths partition the entire string."
       },
       {
         "type": "Edge case",
-        "front": "Palindrome Partitioning: what implementation trap should you check before submitting?",
+        "front": "Split into Mirror Strings: what implementation trap should you check before submitting?",
         "back": "A partition must cover every character exactly once; a collection of palindromic subsequences is a different problem."
       },
       {
         "type": "Complexity",
-        "front": "Palindrome Partitioning: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Split into Mirror Strings: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n² + n * 2^n). Space: O(n²) working space plus output. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Palindrome Partitioning: trace this case without running code: \"aba\" ",
+        "front": "Split into Mirror Strings: trace this case without running code: \"aba\" ",
         "back": "\"aba\" => [a,b,a] and [aba]."
       }
     ],
-    "testCode": "Solution s = new Solution();\nvar a=s.partition(\"aba\");if(a.size()!=2||!a.contains(List.of(\"aba\")))throw new AssertionError();if(!s.partition(\"ab\").equals(List.of(List.of(\"a\",\"b\"))))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/palindrome-partitioning/"
+    "testCode": "Solution s = new Solution();\nvar a=s.partition(\"aba\");if(a.size()!=2||!a.contains(List.of(\"aba\")))throw new AssertionError();if(!s.partition(\"ab\").equals(List.of(List.of(\"a\",\"b\"))))throw new AssertionError();"
   },
   {
-    "id": "lc-51",
-    "number": 51,
-    "title": "N-Queens",
-    "slug": "nqueens",
+    "id": "rc-206",
+    "number": 206,
+    "title": "Place Nonattacking Queens",
+    "slug": "place-nonattacking-queens",
     "difficulty": "Hard",
     "tags": "Backtracking, Constraint search",
     "context": "Place n queens on an n by n board so none share a row, column, or diagonal. Return every board using Q for queens and dots for empty cells.",
@@ -1538,33 +1500,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "N-Queens: what state or invariant makes the solution work?",
+        "front": "Place Nonattacking Queens: what state or invariant makes the solution work?",
         "back": "Place one queen per row. Track occupied columns and the diagonals r+c and r-c+n-1. Each placement preserves nonattacking constraints; undo all marks on backtracking."
       },
       {
         "type": "Edge case",
-        "front": "N-Queens: what implementation trap should you check before submitting?",
+        "front": "Place Nonattacking Queens: what implementation trap should you check before submitting?",
         "back": "Offset r-c before using it as an array index; both diagonal arrays need 2n-1 positions."
       },
       {
         "type": "Complexity",
-        "front": "N-Queens: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Place Nonattacking Queens: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n * n! + S * n²), S=number of solutions. Space: O(n²) working board plus output. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "N-Queens: trace this case without running code: n=1 ",
+        "front": "Place Nonattacking Queens: trace this case without running code: n=1 ",
         "back": "n=1 => [[Q]]; n=2 => no boards."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(!s.solveNQueens(1).equals(List.of(List.of(\"Q\"))))throw new AssertionError();if(!s.solveNQueens(2).isEmpty()||s.solveNQueens(4).size()!=2)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/nqueens/"
+    "testCode": "Solution s = new Solution();\nif(!s.solveNQueens(1).equals(List.of(List.of(\"Q\"))))throw new AssertionError();if(!s.solveNQueens(2).isEmpty()||s.solveNQueens(4).size()!=2)throw new AssertionError();"
   },
   {
-    "id": "lc-52",
-    "number": 52,
-    "title": "N-Queens II",
-    "slug": "nqueens-ii",
+    "id": "rc-207",
+    "number": 207,
+    "title": "Count Nonattacking Queen Layouts",
+    "slug": "count-nonattacking-queen-layouts",
     "difficulty": "Hard",
     "tags": "Backtracking, Bitmask",
     "context": "Count nonattacking arrangements of n queens on an n by n board; unlike N-Queens, board strings are not required. The problem bounds n at 9.",
@@ -1578,33 +1539,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "N-Queens II: what state or invariant makes the solution work?",
+        "front": "Count Nonattacking Queen Layouts: what state or invariant makes the solution work?",
         "back": "Track occupied columns and diagonal attacks for the current row in bit masks. Available bits are the board mask minus attacks. Isolate one low bit, recurse with shifted diagonal masks, and sum complete placements."
       },
       {
         "type": "Edge case",
-        "front": "N-Queens II: what implementation trap should you check before submitting?",
+        "front": "Count Nonattacking Queen Layouts: what implementation trap should you check before submitting?",
         "back": "Mask available columns to n bits, and use an unsigned right shift for the right-going attack mask."
       },
       {
         "type": "Complexity",
-        "front": "N-Queens II: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Count Nonattacking Queen Layouts: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n!) upper bound. Space: O(n) recursion. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "N-Queens II: trace this case without running code: n=1 ",
+        "front": "Count Nonattacking Queen Layouts: trace this case without running code: n=1 ",
         "back": "n=1 => 1 arrangement; n=4 => 2."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.totalNQueens(1)!=1)throw new AssertionError();if(s.totalNQueens(4)!=2||s.totalNQueens(2)!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/nqueens-ii/"
+    "testCode": "Solution s = new Solution();\nif(s.totalNQueens(1)!=1)throw new AssertionError();if(s.totalNQueens(4)!=2||s.totalNQueens(2)!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-216",
-    "number": 216,
-    "title": "Combination Sum III",
-    "slug": "combination-sum-iii",
+    "id": "rc-208",
+    "number": 208,
+    "title": "Fixed-Size Digit Totals",
+    "slug": "fixed-size-digit-totals",
     "difficulty": "Medium",
     "tags": "Backtracking, Combinations",
     "context": "Choose exactly k distinct digits from 1..9 whose sum equals n. Return all combinations, using each digit at most once.",
@@ -1618,33 +1578,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Combination Sum III: what state or invariant makes the solution work?",
+        "front": "Fixed-Size Digit Totals: what state or invariant makes the solution work?",
         "back": "Build increasing digits while tracking remaining count and sum. Emit only when both reach zero. Positivity allows stopping when the candidate exceeds the remaining sum."
       },
       {
         "type": "Edge case",
-        "front": "Combination Sum III: what implementation trap should you check before submitting?",
+        "front": "Fixed-Size Digit Totals: what implementation trap should you check before submitting?",
         "back": "Reaching the sum with too few digits is not sufficient; enforce exactly k choices."
       },
       {
         "type": "Complexity",
-        "front": "Combination Sum III: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Fixed-Size Digit Totals: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(k * C(9,k)) output-scale bound. Space: O(k) working space plus output. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Combination Sum III: trace this case without running code: k=3,n=6 ",
+        "front": "Fixed-Size Digit Totals: trace this case without running code: k=3,n=6 ",
         "back": "k=3,n=6 => [[1,2,3]]; k=2,n=2 => []."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(!s.combinationSum3(3,6).equals(List.of(List.of(1,2,3))))throw new AssertionError();if(!s.combinationSum3(2,2).isEmpty())throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/combination-sum-iii/"
+    "testCode": "Solution s = new Solution();\nif(!s.combinationSum3(3,6).equals(List.of(List.of(1,2,3))))throw new AssertionError();if(!s.combinationSum3(2,2).isEmpty())throw new AssertionError();"
   },
   {
-    "id": "lc-70",
-    "number": 70,
-    "title": "Climbing Stairs",
-    "slug": "climbing-stairs",
+    "id": "rc-209",
+    "number": 209,
+    "title": "Count One- and Two-Step Routes",
+    "slug": "count-one-and-two-step-routes",
     "difficulty": "Easy",
     "tags": "Dynamic programming, Fibonacci",
     "context": "A staircase has n positive steps. Each move climbs one or two steps. Return the number of different ordered move sequences reaching the top.",
@@ -1658,113 +1617,110 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Climbing Stairs: what state or invariant makes the solution work?",
+        "front": "Count One- and Two-Step Routes: what state or invariant makes the solution work?",
         "back": "The last move comes from step n-1 or n-2, disjoint cases, so ways[n]=ways[n-1]+ways[n-2]. Keep only those two predecessor counts."
       },
       {
         "type": "Edge case",
-        "front": "Climbing Stairs: what implementation trap should you check before submitting?",
+        "front": "Count One- and Two-Step Routes: what implementation trap should you check before submitting?",
         "back": "Count ordered sequences, not unordered combinations of one-step and two-step moves."
       },
       {
         "type": "Complexity",
-        "front": "Climbing Stairs: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Count One- and Two-Step Routes: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Climbing Stairs: trace this case without running code: n=4 ",
+        "front": "Count One- and Two-Step Routes: trace this case without running code: n=4 ",
         "back": "n=4 => 5: 1111,112,121,211,22."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.climbStairs(4)!=5)throw new AssertionError();if(s.climbStairs(1)!=1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/climbing-stairs/"
+    "testCode": "Solution s = new Solution();\nif(s.climbStairs(4)!=5)throw new AssertionError();if(s.climbStairs(1)!=1)throw new AssertionError();"
   },
   {
-    "id": "lc-198",
-    "number": 198,
-    "title": "House Robber",
-    "slug": "house-robber",
+    "id": "rc-210",
+    "number": 210,
+    "title": "Maximum Nonadjacent Total",
+    "slug": "maximum-nonadjacent-total",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Take or skip",
-    "context": "Given nonnegative money in houses along a line, return the largest amount obtainable without choosing adjacent houses.",
-    "examples": "[4,1,5] => 9 by choosing the first and last houses; [0] => 0.",
-    "solution": "At each house choose between skipping it (best through previous house) and taking it (value plus best through two houses back). The two stored states summarize all legal prefixes.",
+    "context": "Each time slot offers a nonnegative payout. Select slots to maximize total payout. Consecutive slots cannot both be selected.",
+    "examples": "[4,1,5] => 9 by choosing the first and last slots; [0] => 0.",
+    "solution": "At each slot choose between skipping it (best through previous slot) and taking it (value plus best through two slots back). The two stored states summarize all legal prefixes.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
-    "pitfall": "Update both states from old values; overwriting the two-back state too early can combine adjacent houses.",
-    "followUp": "How would you reconstruct the chosen house indices?",
+    "pitfall": "Update both states from old values; overwriting the two-back state too early can combine adjacent slots.",
+    "followUp": "How would you reconstruct the chosen slot indices?",
     "code": "import java.util.*;\n\nclass Solution {\n\n    public int rob(int[] nums) {\n        int prev2 = 0,\n            prev1 = 0;\n        for (int x : nums) {\n            int cur = Math.max(prev1, prev2 + x);\n            prev2 = prev1;\n            prev1 = cur;\n        }\n        return prev1;\n    }\n}\n",
     "cards": [
       {
         "type": "Key insight",
-        "front": "House Robber: what state or invariant makes the solution work?",
-        "back": "At each house choose between skipping it (best through previous house) and taking it (value plus best through two houses back). The two stored states summarize all legal prefixes."
+        "front": "Maximum Nonadjacent Total: what state or invariant makes the solution work?",
+        "back": "At each slot choose between skipping it (best through previous slot) and taking it (value plus best through two slots back). The two stored states summarize all legal prefixes."
       },
       {
         "type": "Edge case",
-        "front": "House Robber: what implementation trap should you check before submitting?",
-        "back": "Update both states from old values; overwriting the two-back state too early can combine adjacent houses."
+        "front": "Maximum Nonadjacent Total: what implementation trap should you check before submitting?",
+        "back": "Update both states from old values; overwriting the two-back state too early can combine adjacent slots."
       },
       {
         "type": "Complexity",
-        "front": "House Robber: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Maximum Nonadjacent Total: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "House Robber: trace this case without running code: [4,1,5] ",
-        "back": "[4,1,5] => 9 by choosing the first and last houses; [0] => 0."
+        "front": "Maximum Nonadjacent Total: trace this case without running code: [4,1,5] ",
+        "back": "[4,1,5] => 9 by choosing the first and last slots; [0] => 0."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.rob(new int[]{4,1,5})!=9)throw new AssertionError();if(s.rob(new int[]{0})!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/house-robber/"
+    "testCode": "Solution s = new Solution();\nif(s.rob(new int[]{4,1,5})!=9)throw new AssertionError();if(s.rob(new int[]{0})!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-213",
-    "number": 213,
-    "title": "House Robber II",
-    "slug": "house-robber-ii",
+    "id": "rc-211",
+    "number": 211,
+    "title": "Maximum Nonadjacent Circular Total",
+    "slug": "maximum-nonadjacent-circular-total",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Circular constraint",
-    "context": "Houses form a circle, so the first and last are adjacent. Return the greatest sum from nonadjacent houses with nonnegative values.",
+    "context": "Each time slot offers a nonnegative payout. Select slots to maximize total payout. Consecutive slots cannot both be selected. The schedule repeats in a circle. If there are at least two slots, the final slot also conflicts with the first.",
     "examples": "[4,1,5] => 5 because 4 and 5 are adjacent around the circle; [6] => 6.",
-    "solution": "Every valid selection excludes either the first house or the last. Solve the two linear ranges and take their maximum; handle the single-house overlap separately.",
+    "solution": "Every valid selection excludes either the first slot or the last. Solve the two linear ranges and take their maximum; handle the single-slot overlap separately.",
     "timeComplexity": "O(n)",
     "spaceComplexity": "O(1)",
     "pitfall": "A one-element input must return that value; both exclusion ranges would otherwise be empty.",
-    "followUp": "How would the state change if houses within distance two also conflicted?",
+    "followUp": "How would the state change if slots within distance two also conflicted?",
     "code": "import java.util.*;\n\nclass Solution {\n\n    public int rob(int[] a) {\n        if (a.length == 1) return a[0];\n        return Math.max(line(a, 0, a.length - 2), line(a, 1, a.length - 1));\n    }\n\n    private int line(int[] a, int lo, int hi) {\n        int p = 0,\n            q = 0;\n        for (int i = lo; i <= hi; i++) {\n            int cur = Math.max(q, p + a[i]);\n            p = q;\n            q = cur;\n        }\n        return q;\n    }\n}\n",
     "cards": [
       {
         "type": "Key insight",
-        "front": "House Robber II: what state or invariant makes the solution work?",
-        "back": "Every valid selection excludes either the first house or the last. Solve the two linear ranges and take their maximum; handle the single-house overlap separately."
+        "front": "Maximum Nonadjacent Circular Total: what state or invariant makes the solution work?",
+        "back": "Every valid selection excludes either the first slot or the last. Solve the two linear ranges and take their maximum; handle the single-slot overlap separately."
       },
       {
         "type": "Edge case",
-        "front": "House Robber II: what implementation trap should you check before submitting?",
+        "front": "Maximum Nonadjacent Circular Total: what implementation trap should you check before submitting?",
         "back": "A one-element input must return that value; both exclusion ranges would otherwise be empty."
       },
       {
         "type": "Complexity",
-        "front": "House Robber II: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Maximum Nonadjacent Circular Total: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "House Robber II: trace this case without running code: [4,1,5] ",
+        "front": "Maximum Nonadjacent Circular Total: trace this case without running code: [4,1,5] ",
         "back": "[4,1,5] => 5 because 4 and 5 are adjacent around the circle; [6] => 6."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.rob(new int[]{4,1,5})!=5)throw new AssertionError();if(s.rob(new int[]{6})!=6)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/house-robber-ii/"
+    "testCode": "Solution s = new Solution();\nif(s.rob(new int[]{4,1,5})!=5)throw new AssertionError();if(s.rob(new int[]{6})!=6)throw new AssertionError();"
   },
   {
-    "id": "lc-322",
-    "number": 322,
-    "title": "Coin Change",
-    "slug": "coin-change",
+    "id": "rc-212",
+    "number": 212,
+    "title": "Fewest Coins for a Total",
+    "slug": "fewest-coins-for-a-total",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Unbounded knapsack",
     "context": "Positive coin denominations have unlimited supply. Return the minimum number making an exact nonnegative amount, or -1 when impossible.",
@@ -1778,33 +1734,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Coin Change: what state or invariant makes the solution work?",
+        "front": "Fewest Coins for a Total: what state or invariant makes the solution work?",
         "back": "Let dp[x] be the minimum coins for amount x, with dp[0]=0. For every coin c<=x, extend an optimal solution to x-c. Increasing amounts ensure all predecessors are ready."
       },
       {
         "type": "Edge case",
-        "front": "Coin Change: what implementation trap should you check before submitting?",
+        "front": "Fewest Coins for a Total: what implementation trap should you check before submitting?",
         "back": "A greedy choice of the largest coin is not generally optimal; use an unreachable sentinel that cannot overflow on +1."
       },
       {
         "type": "Complexity",
-        "front": "Coin Change: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Fewest Coins for a Total: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(amount * number of coins). Space: O(amount). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Coin Change: trace this case without running code: coins=[3,4], amount=6 ",
+        "front": "Fewest Coins for a Total: trace this case without running code: coins=[3,4], amount=6 ",
         "back": "coins=[3,4], amount=6 => 2; amount=5 => -1."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.coinChange(new int[]{3,4},6)!=2)throw new AssertionError();if(s.coinChange(new int[]{3,4},5)!=-1||s.coinChange(new int[]{3},0)!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/coin-change/"
+    "testCode": "Solution s = new Solution();\nif(s.coinChange(new int[]{3,4},6)!=2)throw new AssertionError();if(s.coinChange(new int[]{3,4},5)!=-1||s.coinChange(new int[]{3},0)!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-518",
-    "number": 518,
-    "title": "Coin Change II",
-    "slug": "coin-change-ii",
+    "id": "rc-213",
+    "number": 213,
+    "title": "Count Coin Combinations",
+    "slug": "count-coin-combinations",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Unbounded knapsack",
     "context": "Distinct positive coin denominations can be reused. Count unordered combinations summing to amount; amount zero has one empty combination. The final count fits a signed 32-bit integer.",
@@ -1818,33 +1773,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Coin Change II: what state or invariant makes the solution work?",
+        "front": "Count Coin Combinations: what state or invariant makes the solution work?",
         "back": "Initialize ways[0]=1. Process each denomination outside and amounts increasingly inside; ways[x] adds combinations ending with that denomination while preserving a canonical denomination order."
       },
       {
         "type": "Edge case",
-        "front": "Coin Change II: what implementation trap should you check before submitting?",
+        "front": "Count Coin Combinations: what implementation trap should you check before submitting?",
         "back": "Putting amounts outside and coins inside counts ordered sequences rather than combinations."
       },
       {
         "type": "Complexity",
-        "front": "Coin Change II: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Count Coin Combinations: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(amount * number of coins). Space: O(amount). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Coin Change II: trace this case without running code: coins=[1,3], amount=4 ",
+        "front": "Count Coin Combinations: trace this case without running code: coins=[1,3], amount=4 ",
         "back": "coins=[1,3], amount=4 => 2: four ones, or one plus three."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.change(4,new int[]{1,3})!=2)throw new AssertionError();if(s.change(0,new int[]{2})!=1||s.change(3,new int[]{2})!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/coin-change-ii/"
+    "testCode": "Solution s = new Solution();\nif(s.change(4,new int[]{1,3})!=2)throw new AssertionError();if(s.change(0,new int[]{2})!=1||s.change(3,new int[]{2})!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-300",
-    "number": 300,
-    "title": "Longest Increasing Subsequence",
-    "slug": "longest-increasing-subsequence",
+    "id": "rc-214",
+    "number": 214,
+    "title": "Longest Strictly Rising Sequence",
+    "slug": "longest-strictly-rising-sequence",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Subsequences",
     "context": "Return the length of a strictly increasing subsequence of an integer array. Chosen elements preserve input order but need not be contiguous.",
@@ -1858,33 +1812,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Longest Increasing Subsequence: what state or invariant makes the solution work?",
+        "front": "Longest Strictly Rising Sequence: what state or invariant makes the solution work?",
         "back": "Let dp[i] be the longest valid subsequence ending exactly at i. Start at one and extend every earlier j with nums[j]<nums[i]. Taking the maximum covers all possible final indices."
       },
       {
         "type": "Edge case",
-        "front": "Longest Increasing Subsequence: what implementation trap should you check before submitting?",
+        "front": "Longest Strictly Rising Sequence: what implementation trap should you check before submitting?",
         "back": "Use a strict comparison; <= solves a nondecreasing variant instead."
       },
       {
         "type": "Complexity",
-        "front": "Longest Increasing Subsequence: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Longest Strictly Rising Sequence: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n²). Space: O(n). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Longest Increasing Subsequence: trace this case without running code: [3,1,2,2,4] ",
+        "front": "Longest Strictly Rising Sequence: trace this case without running code: [3,1,2,2,4] ",
         "back": "[3,1,2,2,4] => 3 using [1,2,4]; equal values cannot extend it."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.lengthOfLIS(new int[]{3,1,2,2,4})!=3)throw new AssertionError();if(s.lengthOfLIS(new int[]{5,5,5})!=1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/longest-increasing-subsequence/"
+    "testCode": "Solution s = new Solution();\nif(s.lengthOfLIS(new int[]{3,1,2,2,4})!=3)throw new AssertionError();if(s.lengthOfLIS(new int[]{5,5,5})!=1)throw new AssertionError();"
   },
   {
-    "id": "lc-1143",
-    "number": 1143,
-    "title": "Longest Common Subsequence",
-    "slug": "longest-common-subsequence",
+    "id": "rc-215",
+    "number": 215,
+    "title": "Longest Shared Subsequence",
+    "slug": "longest-shared-subsequence",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Two strings",
     "context": "Given two strings, return the length of their longest common subsequence. Characters may be skipped, but relative order must be preserved.",
@@ -1898,33 +1851,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Longest Common Subsequence: what state or invariant makes the solution work?",
+        "front": "Longest Shared Subsequence: what state or invariant makes the solution work?",
         "back": "dp[i][j] compares prefixes. Equal final characters extend dp[i-1][j-1]; otherwise discard one final character and take max(dp[i-1][j],dp[i][j-1])."
       },
       {
         "type": "Edge case",
-        "front": "Longest Common Subsequence: what implementation trap should you check before submitting?",
+        "front": "Longest Shared Subsequence: what implementation trap should you check before submitting?",
         "back": "A subsequence need not be contiguous; resetting to zero on a mismatch solves common substring instead."
       },
       {
         "type": "Complexity",
-        "front": "Longest Common Subsequence: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Longest Shared Subsequence: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(mn). Space: O(mn). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Longest Common Subsequence: trace this case without running code: \"axby\" and \"aby\" ",
+        "front": "Longest Shared Subsequence: trace this case without running code: \"axby\" and \"aby\" ",
         "back": "\"axby\" and \"aby\" => 3 from \"aby\"; \"ab\" and \"cd\" => 0."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.longestCommonSubsequence(\"axby\",\"aby\")!=3)throw new AssertionError();if(s.longestCommonSubsequence(\"ab\",\"cd\")!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/longest-common-subsequence/"
+    "testCode": "Solution s = new Solution();\nif(s.longestCommonSubsequence(\"axby\",\"aby\")!=3)throw new AssertionError();if(s.longestCommonSubsequence(\"ab\",\"cd\")!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-72",
-    "number": 72,
-    "title": "Edit Distance",
-    "slug": "edit-distance",
+    "id": "rc-216",
+    "number": 216,
+    "title": "Minimum Text Edits",
+    "slug": "minimum-text-edits",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Two strings",
     "context": "Return the minimum number of single-character insertions, deletions, and replacements needed to transform one string into another. Each operation costs one; empty strings are allowed.",
@@ -1938,33 +1890,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Edit Distance: what state or invariant makes the solution work?",
+        "front": "Minimum Text Edits: what state or invariant makes the solution work?",
         "back": "dp[i][j] is the cost between prefixes. Matching characters reuse the diagonal; otherwise add one to the minimum of delete, insert, or replace predecessor. Empty-prefix borders equal prefix length."
       },
       {
         "type": "Edge case",
-        "front": "Edit Distance: what implementation trap should you check before submitting?",
+        "front": "Minimum Text Edits: what implementation trap should you check before submitting?",
         "back": "Initialize both empty-prefix borders; zero-filled borders would allow free insertions or deletions."
       },
       {
         "type": "Complexity",
-        "front": "Edit Distance: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Minimum Text Edits: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(mn). Space: O(mn). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Edit Distance: trace this case without running code: \"cat\" to \"cut\" ",
+        "front": "Minimum Text Edits: trace this case without running code: \"cat\" to \"cut\" ",
         "back": "\"cat\" to \"cut\" => 1 replacement; \"\" to \"abc\" => 3 insertions."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.minDistance(\"cat\",\"cut\")!=1)throw new AssertionError();if(s.minDistance(\"\",\"abc\")!=3)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/edit-distance/"
+    "testCode": "Solution s = new Solution();\nif(s.minDistance(\"cat\",\"cut\")!=1)throw new AssertionError();if(s.minDistance(\"\",\"abc\")!=3)throw new AssertionError();"
   },
   {
-    "id": "lc-139",
-    "number": 139,
-    "title": "Word Break",
-    "slug": "word-break",
+    "id": "rc-217",
+    "number": 217,
+    "title": "Segment Text with a Dictionary",
+    "slug": "segment-text-with-a-dictionary",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Prefix feasibility",
     "context": "Given a string and a dictionary of nonempty words, return whether the string can be segmented into dictionary words. Words may be reused.",
@@ -1978,33 +1929,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Word Break: what state or invariant makes the solution work?",
+        "front": "Segment Text with a Dictionary: what state or invariant makes the solution work?",
         "back": "dp[i] means the first i characters can be segmented. For each endpoint, test a dictionary suffix after a feasible prefix. dp[0]=true seeds the first word."
       },
       {
         "type": "Edge case",
-        "front": "Word Break: what implementation trap should you check before submitting?",
+        "front": "Segment Text with a Dictionary: what implementation trap should you check before submitting?",
         "back": "Do not greedily pick the first or longest matching word; a different split may be required."
       },
       {
         "type": "Complexity",
-        "front": "Word Break: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Segment Text with a Dictionary: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n² * L) upper bound with substring hashing, L=max word length. Space: O(n + dictionary characters). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Word Break: trace this case without running code: \"redblue\" with [red,blue] ",
+        "front": "Segment Text with a Dictionary: trace this case without running code: \"redblue\" with [red,blue] ",
         "back": "\"redblue\" with [red,blue] => true; \"redblu\" => false."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(!s.wordBreak(\"redblue\",List.of(\"red\",\"blue\")))throw new AssertionError();if(s.wordBreak(\"redblu\",List.of(\"red\",\"blue\")))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/word-break/"
+    "testCode": "Solution s = new Solution();\nif(!s.wordBreak(\"redblue\",List.of(\"red\",\"blue\")))throw new AssertionError();if(s.wordBreak(\"redblu\",List.of(\"red\",\"blue\")))throw new AssertionError();"
   },
   {
-    "id": "lc-416",
-    "number": 416,
-    "title": "Partition Equal Subset Sum",
-    "slug": "partition-equal-subset-sum",
+    "id": "rc-218",
+    "number": 218,
+    "title": "Split into Equal Totals",
+    "slug": "split-into-equal-totals",
     "difficulty": "Medium",
     "tags": "Dynamic programming, 0/1 knapsack",
     "context": "Given positive integers, return whether they can be divided into two subsets with equal sums. Every input element belongs to exactly one subset.",
@@ -2018,33 +1968,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Partition Equal Subset Sum: what state or invariant makes the solution work?",
+        "front": "Split into Equal Totals: what state or invariant makes the solution work?",
         "back": "An odd total is impossible. Otherwise ask whether a subset reaches total/2. For each item, update reachable sums downward so that item contributes at most once."
       },
       {
         "type": "Edge case",
-        "front": "Partition Equal Subset Sum: what implementation trap should you check before submitting?",
+        "front": "Split into Equal Totals: what implementation trap should you check before submitting?",
         "back": "Ascending sums would reuse the same item several times, changing 0/1 knapsack into unbounded knapsack."
       },
       {
         "type": "Complexity",
-        "front": "Partition Equal Subset Sum: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Split into Equal Totals: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n * total). Space: O(total). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Partition Equal Subset Sum: trace this case without running code: [2,3,5] ",
+        "front": "Split into Equal Totals: trace this case without running code: [2,3,5] ",
         "back": "[2,3,5] => true via [2,3] and [5]; [1,2,4] => false."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(!s.canPartition(new int[]{2,3,5}))throw new AssertionError();if(s.canPartition(new int[]{1,2,4})||s.canPartition(new int[]{1,2,5}))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/partition-equal-subset-sum/"
+    "testCode": "Solution s = new Solution();\nif(!s.canPartition(new int[]{2,3,5}))throw new AssertionError();if(s.canPartition(new int[]{1,2,4})||s.canPartition(new int[]{1,2,5}))throw new AssertionError();"
   },
   {
-    "id": "lc-494",
-    "number": 494,
-    "title": "Target Sum",
-    "slug": "target-sum",
+    "id": "rc-219",
+    "number": 219,
+    "title": "Assign Signs to Reach a Target",
+    "slug": "assign-signs-to-reach-a-target",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Subset counting",
     "context": "Assign either plus or minus to every nonnegative integer, including zeros. Count assignments whose signed sum equals target. Equal values at different positions are distinct choices.",
@@ -2058,33 +2007,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Target Sum: what state or invariant makes the solution work?",
+        "front": "Assign Signs to Reach a Target: what state or invariant makes the solution work?",
         "back": "If positive-signed elements sum to P and all numbers sum to S, then 2P=S+target. Reject impossible range/parity and count 0/1 subsets summing to P. Descending updates use each position once; zeros correctly double counts."
       },
       {
         "type": "Edge case",
-        "front": "Target Sum: what implementation trap should you check before submitting?",
+        "front": "Assign Signs to Reach a Target: what implementation trap should you check before submitting?",
         "back": "Zero contributes two sign choices; do not remove zeros or skip the j=0 update."
       },
       {
         "type": "Complexity",
-        "front": "Target Sum: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Assign Signs to Reach a Target: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n * (S + target)) within feasible range. Space: O(S + target). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Target Sum: trace this case without running code: [0,1], target=1 ",
+        "front": "Assign Signs to Reach a Target: trace this case without running code: [0,1], target=1 ",
         "back": "[0,1], target=1 => 2 because either sign on zero works; [1,2], target=0 => 0."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.findTargetSumWays(new int[]{0,1},1)!=2)throw new AssertionError();if(s.findTargetSumWays(new int[]{1,2},0)!=0||s.findTargetSumWays(new int[]{1},-1)!=1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/target-sum/"
+    "testCode": "Solution s = new Solution();\nif(s.findTargetSumWays(new int[]{0,1},1)!=2)throw new AssertionError();if(s.findTargetSumWays(new int[]{1,2},0)!=0||s.findTargetSumWays(new int[]{1},-1)!=1)throw new AssertionError();"
   },
   {
-    "id": "lc-62",
-    "number": 62,
-    "title": "Unique Paths",
-    "slug": "unique-paths",
+    "id": "rc-220",
+    "number": 220,
+    "title": "Count Right-and-Down Routes",
+    "slug": "count-right-and-down-routes",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Grid paths",
     "context": "Count paths from the top-left to bottom-right of an m by n grid, moving only down or right. Dimensions are positive; the answer fits a signed 32-bit integer.",
@@ -2098,33 +2046,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Unique Paths: what state or invariant makes the solution work?",
+        "front": "Count Right-and-Down Routes: what state or invariant makes the solution work?",
         "back": "Paths into a cell arrive from above or left. One row of counts starts at ones; updating left-to-right adds the new left count to the old above count."
       },
       {
         "type": "Edge case",
-        "front": "Unique Paths: what implementation trap should you check before submitting?",
+        "front": "Count Right-and-Down Routes: what implementation trap should you check before submitting?",
         "back": "Every cell in the first row or column has one path, not zero."
       },
       {
         "type": "Complexity",
-        "front": "Unique Paths: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Count Right-and-Down Routes: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(mn). Space: O(n). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Unique Paths: trace this case without running code: m=2,n=3 ",
+        "front": "Count Right-and-Down Routes: trace this case without running code: m=2,n=3 ",
         "back": "m=2,n=3 => 3 paths: RRD,RDR,DRR."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.uniquePaths(2,3)!=3)throw new AssertionError();if(s.uniquePaths(1,7)!=1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/unique-paths/"
+    "testCode": "Solution s = new Solution();\nif(s.uniquePaths(2,3)!=3)throw new AssertionError();if(s.uniquePaths(1,7)!=1)throw new AssertionError();"
   },
   {
-    "id": "lc-63",
-    "number": 63,
-    "title": "Unique Paths II",
-    "slug": "unique-paths-ii",
+    "id": "rc-221",
+    "number": 221,
+    "title": "Count Routes Around Obstacles",
+    "slug": "count-routes-around-obstacles",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Grid paths",
     "context": "Count top-left to bottom-right paths moving right/down in a rectangular grid where 1 blocks a cell and 0 allows passage. A blocked start or end yields zero.",
@@ -2138,33 +2085,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Unique Paths II: what state or invariant makes the solution work?",
+        "front": "Count Routes Around Obstacles: what state or invariant makes the solution work?",
         "back": "Keep one row of path counts. A blocked cell resets its count to zero; otherwise add the left count to the old count from above. Seed only the start with one."
       },
       {
         "type": "Edge case",
-        "front": "Unique Paths II: what implementation trap should you check before submitting?",
+        "front": "Count Routes Around Obstacles: what implementation trap should you check before submitting?",
         "back": "Reset blocked cells even if their dp slot contains a count from a previous row."
       },
       {
         "type": "Complexity",
-        "front": "Unique Paths II: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Count Routes Around Obstacles: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(rows * cols). Space: O(cols). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Unique Paths II: trace this case without running code: [[0,1],[0,0]] ",
+        "front": "Count Routes Around Obstacles: trace this case without running code: [[0,1],[0,0]] ",
         "back": "[[0,1],[0,0]] => 1; [[1]] => 0."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.uniquePathsWithObstacles(new int[][]{{0,1},{0,0}})!=1)throw new AssertionError();if(s.uniquePathsWithObstacles(new int[][]{{1}})!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/unique-paths-ii/"
+    "testCode": "Solution s = new Solution();\nif(s.uniquePathsWithObstacles(new int[][]{{0,1},{0,0}})!=1)throw new AssertionError();if(s.uniquePathsWithObstacles(new int[][]{{1}})!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-64",
-    "number": 64,
-    "title": "Minimum Path Sum",
-    "slug": "minimum-path-sum",
+    "id": "rc-222",
+    "number": 222,
+    "title": "Cheapest Right-and-Down Route",
+    "slug": "cheapest-right-and-down-route",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Grid paths",
     "context": "Return the minimum sum along a top-left to bottom-right path through a nonnegative rectangular grid, moving only right or down. Include both endpoint values.",
@@ -2178,33 +2124,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Minimum Path Sum: what state or invariant makes the solution work?",
+        "front": "Cheapest Right-and-Down Route: what state or invariant makes the solution work?",
         "back": "Each cell’s best sum is its value plus the minimum reachable predecessor from above or left. Rolling storage retains above values until overwritten and left values after update."
       },
       {
         "type": "Edge case",
-        "front": "Minimum Path Sum: what implementation trap should you check before submitting?",
+        "front": "Cheapest Right-and-Down Route: what implementation trap should you check before submitting?",
         "back": "Do not treat an absent predecessor as zero, which would invent a path entering from outside the board."
       },
       {
         "type": "Complexity",
-        "front": "Minimum Path Sum: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Cheapest Right-and-Down Route: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(rows * cols). Space: O(cols). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Minimum Path Sum: trace this case without running code: [[1,4],[2,3]] ",
+        "front": "Cheapest Right-and-Down Route: trace this case without running code: [[1,4],[2,3]] ",
         "back": "[[1,4],[2,3]] => 6 using 1,2,3."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.minPathSum(new int[][]{{1,4},{2,3}})!=6)throw new AssertionError();if(s.minPathSum(new int[][]{{7}})!=7)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/minimum-path-sum/"
+    "testCode": "Solution s = new Solution();\nif(s.minPathSum(new int[][]{{1,4},{2,3}})!=6)throw new AssertionError();if(s.minPathSum(new int[][]{{7}})!=7)throw new AssertionError();"
   },
   {
-    "id": "lc-120",
-    "number": 120,
-    "title": "Triangle",
-    "slug": "triangle",
+    "id": "rc-223",
+    "number": 223,
+    "title": "Cheapest Descent Through Rows",
+    "slug": "cheapest-descent-through-rows",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Bottom-up",
     "context": "A triangle has row r containing r+1 integers. Move from a cell to either directly below index or index+1 in the next row. Return the minimum top-to-bottom sum; values may be negative.",
@@ -2218,33 +2163,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Triangle: what state or invariant makes the solution work?",
+        "front": "Cheapest Descent Through Rows: what state or invariant makes the solution work?",
         "back": "Process rows bottom-up. dp[c] becomes value[r][c]+min(dp[c],dp[c+1]), where both predecessor values still describe the row below. The top state is the optimum."
       },
       {
         "type": "Edge case",
-        "front": "Triangle: what implementation trap should you check before submitting?",
+        "front": "Cheapest Descent Through Rows: what implementation trap should you check before submitting?",
         "back": "Update columns left-to-right so dp[c+1] still belongs to the row below."
       },
       {
         "type": "Complexity",
-        "front": "Triangle: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Cheapest Descent Through Rows: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(number of triangle cells). Space: O(number of rows). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Triangle: trace this case without running code: [[2],[3,4],[6,1,5]] ",
+        "front": "Cheapest Descent Through Rows: trace this case without running code: [[2],[3,4],[6,1,5]] ",
         "back": "[[2],[3,4],[6,1,5]] => 6 via 2,3,1."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.minimumTotal(List.of(List.of(2),List.of(3,4),List.of(6,1,5)))!=6)throw new AssertionError();if(s.minimumTotal(List.of(List.of(-3)))!=-3)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/triangle/"
+    "testCode": "Solution s = new Solution();\nif(s.minimumTotal(List.of(List.of(2),List.of(3,4),List.of(6,1,5)))!=6)throw new AssertionError();if(s.minimumTotal(List.of(List.of(-3)))!=-3)throw new AssertionError();"
   },
   {
-    "id": "lc-221",
-    "number": 221,
-    "title": "Maximal Square",
-    "slug": "maximal-square",
+    "id": "rc-224",
+    "number": 224,
+    "title": "Largest Filled Grid Square",
+    "slug": "largest-filled-grid-square",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Grid",
     "context": "A rectangular character matrix contains 0 and 1. Return the area of its largest all-ones square, not its side length.",
@@ -2258,33 +2202,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Maximal Square: what state or invariant makes the solution work?",
+        "front": "Largest Filled Grid Square: what state or invariant makes the solution work?",
         "back": "For a 1 cell, the largest square ending there has side one plus the minimum of upper, left, and upper-left square sides. A zero ends no square. Track the largest side and square it."
       },
       {
         "type": "Edge case",
-        "front": "Maximal Square: what implementation trap should you check before submitting?",
+        "front": "Largest Filled Grid Square: what implementation trap should you check before submitting?",
         "back": "All three neighboring states constrain the side; using their maximum permits holes inside the square."
       },
       {
         "type": "Complexity",
-        "front": "Maximal Square: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Largest Filled Grid Square: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(rows * cols). Space: O(rows * cols). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Maximal Square: trace this case without running code: [[1,1],[1,1]] ",
+        "front": "Largest Filled Grid Square: trace this case without running code: [[1,1],[1,1]] ",
         "back": "[[1,1],[1,1]] => area 4; [[1,0],[1,1]] => area 1."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.maximalSquare(new char[][]{{'1','1'},{'1','1'}})!=4)throw new AssertionError();if(s.maximalSquare(new char[][]{{'1','0'},{'1','1'}})!=1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/maximal-square/"
+    "testCode": "Solution s = new Solution();\nif(s.maximalSquare(new char[][]{{'1','1'},{'1','1'}})!=4)throw new AssertionError();if(s.maximalSquare(new char[][]{{'1','0'},{'1','1'}})!=1)throw new AssertionError();"
   },
   {
-    "id": "lc-152",
-    "number": 152,
-    "title": "Maximum Product Subarray",
-    "slug": "maximum-product-subarray",
+    "id": "rc-225",
+    "number": 225,
+    "title": "Highest Product Slice",
+    "slug": "highest-product-slice",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Extremal states",
     "context": "Return the largest product of a nonempty contiguous subarray of integers. Negative values and zero are allowed; relevant products fit the problem’s 32-bit bounds.",
@@ -2298,33 +2241,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Maximum Product Subarray: what state or invariant makes the solution work?",
+        "front": "Highest Product Slice: what state or invariant makes the solution work?",
         "back": "Track both maximum and minimum products ending here. Multiplying by a negative swaps their roles. The next extrema are chosen from x, x*oldMax, and x*oldMin; a zero naturally restarts the states."
       },
       {
         "type": "Edge case",
-        "front": "Maximum Product Subarray: what implementation trap should you check before submitting?",
+        "front": "Highest Product Slice: what implementation trap should you check before submitting?",
         "back": "Tracking only the maximum loses a large positive product formed by two negatives."
       },
       {
         "type": "Complexity",
-        "front": "Maximum Product Subarray: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Highest Product Slice: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Maximum Product Subarray: trace this case without running code: [-2,3,-4] ",
+        "front": "Highest Product Slice: trace this case without running code: [-2,3,-4] ",
         "back": "[-2,3,-4] => 24; [-2,0,-1] => 0."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.maxProduct(new int[]{-2,3,-4})!=24)throw new AssertionError();if(s.maxProduct(new int[]{-2,0,-1})!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/maximum-product-subarray/"
+    "testCode": "Solution s = new Solution();\nif(s.maxProduct(new int[]{-2,3,-4})!=24)throw new AssertionError();if(s.maxProduct(new int[]{-2,0,-1})!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-91",
-    "number": 91,
-    "title": "Decode Ways",
-    "slug": "decode-ways",
+    "id": "rc-226",
+    "number": 226,
+    "title": "Count Numeric Message Decodings",
+    "slug": "count-numeric-message-decodings",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Prefix counting",
     "context": "A digit string encodes letters using numbers 1..26. Count ways to split it into valid codes. Zero alone and codes with leading zero are invalid; the answer fits an integer.",
@@ -2338,33 +2280,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Decode Ways: what state or invariant makes the solution work?",
+        "front": "Count Numeric Message Decodings: what state or invariant makes the solution work?",
         "back": "dp[i] counts decodings of the first i digits. Add dp[i-1] for a nonzero single digit and dp[i-2] for a two-digit value 10..26. These choices differ in final code length."
       },
       {
         "type": "Edge case",
-        "front": "Decode Ways: what implementation trap should you check before submitting?",
+        "front": "Count Numeric Message Decodings: what implementation trap should you check before submitting?",
         "back": "Allow 10 and 20 as pairs but never decode 0 or 06 by themselves."
       },
       {
         "type": "Complexity",
-        "front": "Decode Ways: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Count Numeric Message Decodings: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n). Space: O(n). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Decode Ways: trace this case without running code: \"121\" ",
+        "front": "Count Numeric Message Decodings: trace this case without running code: \"121\" ",
         "back": "\"121\" => 3: 1|2|1,12|1,1|21; \"01\" => 0."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.numDecodings(\"121\")!=3)throw new AssertionError();if(s.numDecodings(\"01\")!=0||s.numDecodings(\"10\")!=1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/decode-ways/"
+    "testCode": "Solution s = new Solution();\nif(s.numDecodings(\"121\")!=3)throw new AssertionError();if(s.numDecodings(\"01\")!=0||s.numDecodings(\"10\")!=1)throw new AssertionError();"
   },
   {
-    "id": "lc-5",
-    "number": 5,
-    "title": "Longest Palindromic Substring",
-    "slug": "longest-palindromic-substring",
+    "id": "rc-227",
+    "number": 227,
+    "title": "Longest Mirror Substring",
+    "slug": "longest-mirror-substring",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Palindrome intervals",
     "context": "Given a nonempty string, return any longest contiguous substring that reads the same in both directions. If several tie, any is acceptable.",
@@ -2378,33 +2319,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Longest Palindromic Substring: what state or invariant makes the solution work?",
+        "front": "Longest Mirror Substring: what state or invariant makes the solution work?",
         "back": "An interval is palindromic when its endpoints match and its interior is palindromic, with length one or two as base cases. Fill start indices backward so inner intervals are ready, tracking the longest."
       },
       {
         "type": "Edge case",
-        "front": "Longest Palindromic Substring: what implementation trap should you check before submitting?",
+        "front": "Longest Mirror Substring: what implementation trap should you check before submitting?",
         "back": "This asks for a substring, so skipping characters is not allowed."
       },
       {
         "type": "Complexity",
-        "front": "Longest Palindromic Substring: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Longest Mirror Substring: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n²). Space: O(n²). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Longest Palindromic Substring: trace this case without running code: \"cabbad\" ",
+        "front": "Longest Mirror Substring: trace this case without running code: \"cabbad\" ",
         "back": "\"cabbad\" => \"abba\"; \"a\" => \"a\"."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(!s.longestPalindrome(\"cabbad\").equals(\"abba\"))throw new AssertionError();if(!s.longestPalindrome(\"a\").equals(\"a\"))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/longest-palindromic-substring/"
+    "testCode": "Solution s = new Solution();\nif(!s.longestPalindrome(\"cabbad\").equals(\"abba\"))throw new AssertionError();if(!s.longestPalindrome(\"a\").equals(\"a\"))throw new AssertionError();"
   },
   {
-    "id": "lc-647",
-    "number": 647,
-    "title": "Palindromic Substrings",
-    "slug": "palindromic-substrings",
+    "id": "rc-228",
+    "number": 228,
+    "title": "Count Mirror Substrings",
+    "slug": "count-mirror-substrings",
     "difficulty": "Medium",
     "tags": "Palindrome, Center expansion",
     "context": "Count palindromic contiguous substrings of a string. Different start/end positions count separately even when their text is equal.",
@@ -2418,33 +2358,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Palindromic Substrings: what state or invariant makes the solution work?",
+        "front": "Count Mirror Substrings: what state or invariant makes the solution work?",
         "back": "Each palindrome has one center: either a character or a gap. Expand around all 2n-1 centers and count every successful equal-endpoint expansion exactly once."
       },
       {
         "type": "Edge case",
-        "front": "Palindromic Substrings: what implementation trap should you check before submitting?",
+        "front": "Count Mirror Substrings: what implementation trap should you check before submitting?",
         "back": "Include even-length centers between characters; checking only characters misses strings such as aa."
       },
       {
         "type": "Complexity",
-        "front": "Palindromic Substrings: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Count Mirror Substrings: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n²). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Palindromic Substrings: trace this case without running code: \"aaa\" ",
+        "front": "Count Mirror Substrings: trace this case without running code: \"aaa\" ",
         "back": "\"aaa\" => 6: three length-one, two length-two, one length-three."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.countSubstrings(\"aaa\")!=6)throw new AssertionError();if(s.countSubstrings(\"abc\")!=3)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/palindromic-substrings/"
+    "testCode": "Solution s = new Solution();\nif(s.countSubstrings(\"aaa\")!=6)throw new AssertionError();if(s.countSubstrings(\"abc\")!=3)throw new AssertionError();"
   },
   {
-    "id": "lc-97",
-    "number": 97,
-    "title": "Interleaving String",
-    "slug": "interleaving-string",
+    "id": "rc-229",
+    "number": 229,
+    "title": "Weave Two Strings in Order",
+    "slug": "weave-two-strings-in-order",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Two strings",
     "context": "Return whether a target can be formed by merging two strings while preserving the order of characters within each source. Empty sources are allowed; every character must be used.",
@@ -2458,33 +2397,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Interleaving String: what state or invariant makes the solution work?",
+        "front": "Weave Two Strings in Order: what state or invariant makes the solution work?",
         "back": "dp[i][j] means prefixes of lengths i and j can form target prefix i+j. The last character comes from a[i-1] or b[j-1], provided the matching predecessor state is reachable."
       },
       {
         "type": "Edge case",
-        "front": "Interleaving String: what implementation trap should you check before submitting?",
+        "front": "Weave Two Strings in Order: what implementation trap should you check before submitting?",
         "back": "Matching character counts is insufficient: each source’s order must be preserved, and total lengths must match."
       },
       {
         "type": "Complexity",
-        "front": "Interleaving String: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Weave Two Strings in Order: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(mn). Space: O(mn). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Interleaving String: trace this case without running code: a=\"ab\", b=\"cd\", target=\"acbd\" ",
+        "front": "Weave Two Strings in Order: trace this case without running code: a=\"ab\", b=\"cd\", target=\"acbd\" ",
         "back": "a=\"ab\", b=\"cd\", target=\"acbd\" => true; target=\"adbc\" => false."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(!s.isInterleave(\"ab\",\"cd\",\"acbd\"))throw new AssertionError();if(s.isInterleave(\"ab\",\"cd\",\"adbc\")||!s.isInterleave(\"\",\"\",\"\"))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/interleaving-string/"
+    "testCode": "Solution s = new Solution();\nif(!s.isInterleave(\"ab\",\"cd\",\"acbd\"))throw new AssertionError();if(s.isInterleave(\"ab\",\"cd\",\"adbc\")||!s.isInterleave(\"\",\"\",\"\"))throw new AssertionError();"
   },
   {
-    "id": "lc-115",
-    "number": 115,
-    "title": "Distinct Subsequences",
-    "slug": "distinct-subsequences",
+    "id": "rc-230",
+    "number": 230,
+    "title": "Count Subsequence Matches",
+    "slug": "count-subsequence-matches",
     "difficulty": "Hard",
     "tags": "Dynamic programming, Subsequence counting",
     "context": "Count how many index selections from source s form target t in order. Repeated letters at different positions create distinct subsequences. The requested answer fits a signed 32-bit integer.",
@@ -2498,73 +2436,71 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Distinct Subsequences: what state or invariant makes the solution work?",
+        "front": "Count Subsequence Matches: what state or invariant makes the solution work?",
         "back": "dp[j] counts ways to form the first j target letters from the processed source prefix. For each source character, update matching target positions backward so the same source position is never reused."
       },
       {
         "type": "Edge case",
-        "front": "Distinct Subsequences: what implementation trap should you check before submitting?",
+        "front": "Count Subsequence Matches: what implementation trap should you check before submitting?",
         "back": "An empty target has one construction. Iterate target indices downward; upward iteration reuses the current source character."
       },
       {
         "type": "Complexity",
-        "front": "Distinct Subsequences: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Count Subsequence Matches: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(|s| * |t|). Space: O(|t|). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Distinct Subsequences: trace this case without running code: s=\"aaa\", t=\"aa\" ",
+        "front": "Count Subsequence Matches: trace this case without running code: s=\"aaa\", t=\"aa\" ",
         "back": "s=\"aaa\", t=\"aa\" => 3 index pairs; s=\"ab\", t=\"abc\" => 0."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.numDistinct(\"aaa\",\"aa\")!=3)throw new AssertionError();if(s.numDistinct(\"ab\",\"abc\")!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/distinct-subsequences/"
+    "testCode": "Solution s = new Solution();\nif(s.numDistinct(\"aaa\",\"aa\")!=3)throw new AssertionError();if(s.numDistinct(\"ab\",\"abc\")!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-312",
-    "number": 312,
-    "title": "Burst Balloons",
-    "slug": "burst-balloons",
+    "id": "rc-231",
+    "number": 231,
+    "title": "Best Reward for Removing Neighbors",
+    "slug": "best-reward-for-removing-neighbors",
     "difficulty": "Hard",
     "tags": "Dynamic programming, Interval DP",
-    "context": "Burst every balloon in an integer array. Bursting one earns its value times the values of its currently adjacent balloons, using virtual boundary value 1. Return the maximum total.",
-    "examples": "[2,3] => 9: burst 2 for 6, then 3 for 3; [5] => 5.",
-    "solution": "Pad with ones and choose the last balloon k burst in each open interval (l,r). Its neighbors are then fixed at l and r, so the two subinterval optima are independent. Maximize left+right+a[l]*a[k]*a[r].",
+    "context": "Remove every token in an integer array. Removing one earns its value times the values of its currently adjacent tokens, using virtual boundary value 1. Return the maximum total.",
+    "examples": "[2,3] => 9: Remove 2 for 6, then 3 for 3; [5] => 5.",
+    "solution": "Pad with ones and choose the last token k removed in each open interval (l,r). Its neighbors are then fixed at l and r, so the two subinterval optima are independent. Maximize left+right+a[l]*a[k]*a[r].",
     "timeComplexity": "O(n³)",
     "spaceComplexity": "O(n²)",
-    "pitfall": "Choosing the first balloon leaves changing boundaries; choosing the last fixes them and enables independent subproblems.",
-    "followUp": "How would you reconstruct a maximizing burst order from the chosen split points?",
+    "pitfall": "Choosing the first token leaves changing boundaries; choosing the last fixes them and enables independent subproblems.",
+    "followUp": "How would you reconstruct a maximizing removal order from the chosen split points?",
     "code": "import java.util.*;\n\nclass Solution {\n\n    public int maxCoins(int[] nums) {\n        int n = nums.length;\n        int[] a = new int[n + 2];\n        a[0] = a[n + 1] = 1;\n        System.arraycopy(nums, 0, a, 1, n);\n        int[][] dp = new int[n + 2][n + 2];\n        for (int len = 2; len < n + 2; len++) for (\n            int l = 0;\n            l + len < n + 2;\n            l++\n        ) {\n            int r = l + len;\n            for (int k = l + 1; k < r; k++) dp[l][r] = Math.max(\n                dp[l][r],\n                dp[l][k] + dp[k][r] + a[l] * a[k] * a[r]\n            );\n        }\n        return dp[0][n + 1];\n    }\n}\n",
     "cards": [
       {
         "type": "Key insight",
-        "front": "Burst Balloons: what state or invariant makes the solution work?",
-        "back": "Pad with ones and choose the last balloon k burst in each open interval (l,r). Its neighbors are then fixed at l and r, so the two subinterval optima are independent. Maximize left+right+a[l]*a[k]*a[r]."
+        "front": "Best Reward for Removing Neighbors: what state or invariant makes the solution work?",
+        "back": "Pad with ones and choose the last token k removed in each open interval (l,r). Its neighbors are then fixed at l and r, so the two subinterval optima are independent. Maximize left+right+a[l]*a[k]*a[r]."
       },
       {
         "type": "Edge case",
-        "front": "Burst Balloons: what implementation trap should you check before submitting?",
-        "back": "Choosing the first balloon leaves changing boundaries; choosing the last fixes them and enables independent subproblems."
+        "front": "Best Reward for Removing Neighbors: what implementation trap should you check before submitting?",
+        "back": "Choosing the first token leaves changing boundaries; choosing the last fixes them and enables independent subproblems."
       },
       {
         "type": "Complexity",
-        "front": "Burst Balloons: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Best Reward for Removing Neighbors: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n³). Space: O(n²). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Burst Balloons: trace this case without running code: [2,3] ",
-        "back": "[2,3] => 9: burst 2 for 6, then 3 for 3; [5] => 5."
+        "front": "Best Reward for Removing Neighbors: trace this case without running code: [2,3] ",
+        "back": "[2,3] => 9: Remove 2 for 6, then 3 for 3; [5] => 5."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.maxCoins(new int[]{2,3})!=9)throw new AssertionError();if(s.maxCoins(new int[]{5})!=5)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/burst-balloons/"
+    "testCode": "Solution s = new Solution();\nif(s.maxCoins(new int[]{2,3})!=9)throw new AssertionError();if(s.maxCoins(new int[]{5})!=5)throw new AssertionError();"
   },
   {
-    "id": "lc-309",
-    "number": 309,
-    "title": "Best Time to Buy and Sell Stock with Cooldown",
-    "slug": "best-time-to-buy-and-sell-stock-with-cooldown",
+    "id": "rc-232",
+    "number": 232,
+    "title": "Trading with a Rest Day",
+    "slug": "trading-with-a-rest-day",
     "difficulty": "Medium",
     "tags": "Dynamic programming, State machine",
     "context": "Given daily prices, maximize profit with any number of transactions while holding at most one share. After selling, the next day is a cooldown when buying is forbidden.",
@@ -2578,33 +2514,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Best Time to Buy and Sell Stock with Cooldown: what state or invariant makes the solution work?",
+        "front": "Trading with a Rest Day: what state or invariant makes the solution work?",
         "back": "Maintain hold, sold-today, and rest states. A purchase comes only from yesterday’s rest; today’s rest may come from yesterday’s sale. Compute all transitions from old states to enforce a full cooldown."
       },
       {
         "type": "Edge case",
-        "front": "Best Time to Buy and Sell Stock with Cooldown: what implementation trap should you check before submitting?",
+        "front": "Trading with a Rest Day: what implementation trap should you check before submitting?",
         "back": "Buying from yesterday’s sold state violates the one-day cooldown."
       },
       {
         "type": "Complexity",
-        "front": "Best Time to Buy and Sell Stock with Cooldown: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Trading with a Rest Day: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Best Time to Buy and Sell Stock with Cooldown: trace this case without running code: [1,2,3,0,2] ",
+        "front": "Trading with a Rest Day: trace this case without running code: [1,2,3,0,2] ",
         "back": "[1,2,3,0,2] => 3; [5] => 0."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.maxProfit(new int[]{1,2,3,0,2})!=3)throw new AssertionError();if(s.maxProfit(new int[]{5})!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/"
+    "testCode": "Solution s = new Solution();\nif(s.maxProfit(new int[]{1,2,3,0,2})!=3)throw new AssertionError();if(s.maxProfit(new int[]{5})!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-714",
-    "number": 714,
-    "title": "Best Time to Buy and Sell Stock with Transaction Fee",
-    "slug": "best-time-to-buy-and-sell-stock-with-transaction-fee",
+    "id": "rc-233",
+    "number": 233,
+    "title": "Trading with a Fixed Fee",
+    "slug": "trading-with-a-fixed-fee",
     "difficulty": "Medium",
     "tags": "Dynamic programming, State machine",
     "context": "Maximize profit over daily prices while holding at most one share. Every completed buy/sell transaction incurs a fixed nonnegative fee; any number of transactions is allowed.",
@@ -2618,33 +2553,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Best Time to Buy and Sell Stock with Transaction Fee: what state or invariant makes the solution work?",
+        "front": "Trading with a Fixed Fee: what state or invariant makes the solution work?",
         "back": "Track cash without a share and hold with a share. Sell from old hold and charge the fee once; buy from old cash. Taking maxima preserves the best result for each holding state."
       },
       {
         "type": "Edge case",
-        "front": "Best Time to Buy and Sell Stock with Transaction Fee: what implementation trap should you check before submitting?",
+        "front": "Trading with a Fixed Fee: what implementation trap should you check before submitting?",
         "back": "Charge the fee once per complete transaction, not on both buy and sell."
       },
       {
         "type": "Complexity",
-        "front": "Best Time to Buy and Sell Stock with Transaction Fee: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Trading with a Fixed Fee: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Best Time to Buy and Sell Stock with Transaction Fee: trace this case without running code: [1,4,2,7], fee=2 ",
+        "front": "Trading with a Fixed Fee: trace this case without running code: [1,4,2,7], fee=2 ",
         "back": "[1,4,2,7], fee=2 => 4; staying invested from 1 to 7 avoids an extra fee."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.maxProfit(new int[]{1,4,2,7},2)!=4)throw new AssertionError();if(s.maxProfit(new int[]{7,3,1},2)!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/"
+    "testCode": "Solution s = new Solution();\nif(s.maxProfit(new int[]{1,4,2,7},2)!=4)throw new AssertionError();if(s.maxProfit(new int[]{7,3,1},2)!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-123",
-    "number": 123,
-    "title": "Best Time to Buy and Sell Stock III",
-    "slug": "best-time-to-buy-and-sell-stock-iii",
+    "id": "rc-234",
+    "number": 234,
+    "title": "Profit with Two Trades",
+    "slug": "profit-with-two-trades",
     "difficulty": "Hard",
     "tags": "Dynamic programming, Transaction states",
     "context": "Given daily prices, return maximum profit using at most two complete transactions and never holding more than one share.",
@@ -2658,33 +2592,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Best Time to Buy and Sell Stock III: what state or invariant makes the solution work?",
+        "front": "Profit with Two Trades: what state or invariant makes the solution work?",
         "back": "Track best balances after first buy, first sell, second buy, and second sell. Each state either persists or performs its corresponding action from the previous state. Reverse update order reads previous-day states."
       },
       {
         "type": "Edge case",
-        "front": "Best Time to Buy and Sell Stock III: what implementation trap should you check before submitting?",
+        "front": "Profit with Two Trades: what implementation trap should you check before submitting?",
         "back": "Second purchase must be funded from the best completed first sale, not from the original zero balance alone."
       },
       {
         "type": "Complexity",
-        "front": "Best Time to Buy and Sell Stock III: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Profit with Two Trades: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Best Time to Buy and Sell Stock III: trace this case without running code: [1,4,2,7] ",
+        "front": "Profit with Two Trades: trace this case without running code: [1,4,2,7] ",
         "back": "[1,4,2,7] => 8 by profits 3 and 5; falling prices => 0."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.maxProfit(new int[]{1,4,2,7})!=8)throw new AssertionError();if(s.maxProfit(new int[]{8,4,1})!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/"
+    "testCode": "Solution s = new Solution();\nif(s.maxProfit(new int[]{1,4,2,7})!=8)throw new AssertionError();if(s.maxProfit(new int[]{8,4,1})!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-188",
-    "number": 188,
-    "title": "Best Time to Buy and Sell Stock IV",
-    "slug": "best-time-to-buy-and-sell-stock-iv",
+    "id": "rc-235",
+    "number": 235,
+    "title": "Profit with a Trade Limit",
+    "slug": "profit-with-a-trade-limit",
     "difficulty": "Hard",
     "tags": "Dynamic programming, Transaction states",
     "context": "Given prices and a nonnegative transaction limit k, maximize profit with at most k buy/sell pairs, holding at most one share at a time.",
@@ -2698,33 +2631,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Best Time to Buy and Sell Stock IV: what state or invariant makes the solution work?",
+        "front": "Profit with a Trade Limit: what state or invariant makes the solution work?",
         "back": "For transaction number t, maintain buy[t] and sell[t]. A buy uses sell[t-1]-price; a sale uses buy[t]+price. Update t downward. When k>=n/2 the limit cannot bind, so collect every positive adjacent rise."
       },
       {
         "type": "Edge case",
-        "front": "Best Time to Buy and Sell Stock IV: what implementation trap should you check before submitting?",
+        "front": "Profit with a Trade Limit: what implementation trap should you check before submitting?",
         "back": "Handle k=0 and empty prices; initialize buy states to negative infinity rather than zero."
       },
       {
         "type": "Complexity",
-        "front": "Best Time to Buy and Sell Stock IV: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Profit with a Trade Limit: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n * min(k,n)), with O(n) unlimited branch. Space: O(k), O(1) in unlimited branch. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Best Time to Buy and Sell Stock IV: trace this case without running code: [1,4,2,7], k=1 ",
+        "front": "Profit with a Trade Limit: trace this case without running code: [1,4,2,7], k=1 ",
         "back": "[1,4,2,7], k=1 => 6; k=2 => 8."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.maxProfit(1,new int[]{1,4,2,7})!=6)throw new AssertionError();if(s.maxProfit(2,new int[]{1,4,2,7})!=8||s.maxProfit(0,new int[]{1,4})!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/"
+    "testCode": "Solution s = new Solution();\nif(s.maxProfit(1,new int[]{1,4,2,7})!=6)throw new AssertionError();if(s.maxProfit(2,new int[]{1,4,2,7})!=8||s.maxProfit(0,new int[]{1,4})!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-746",
-    "number": 746,
-    "title": "Min Cost Climbing Stairs",
-    "slug": "min-cost-climbing-stairs",
+    "id": "rc-236",
+    "number": 236,
+    "title": "Cheapest Step Sequence",
+    "slug": "cheapest-step-sequence",
     "difficulty": "Easy",
     "tags": "Dynamic programming, Rolling state",
     "context": "Each staircase step has a nonnegative cost paid when leaving it. Start at step 0 or 1 and move one or two steps. Return the minimum cost to reach just beyond the final step.",
@@ -2738,33 +2670,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Min Cost Climbing Stairs: what state or invariant makes the solution work?",
+        "front": "Cheapest Step Sequence: what state or invariant makes the solution work?",
         "back": "dp[i] is the cheapest cost to stand at position i before paying it. For i>=2, choose between dp[i-1]+cost[i-1] and dp[i-2]+cost[i-2]. Both allowed starting positions cost zero initially."
       },
       {
         "type": "Edge case",
-        "front": "Min Cost Climbing Stairs: what implementation trap should you check before submitting?",
+        "front": "Cheapest Step Sequence: what implementation trap should you check before submitting?",
         "back": "The target is index n, beyond the array; do not force payment for the final physical step."
       },
       {
         "type": "Complexity",
-        "front": "Min Cost Climbing Stairs: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Cheapest Step Sequence: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Min Cost Climbing Stairs: trace this case without running code: [4,2,7] ",
+        "front": "Cheapest Step Sequence: trace this case without running code: [4,2,7] ",
         "back": "[4,2,7] => 2 by starting at step 1 and jumping to the top."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.minCostClimbingStairs(new int[]{4,2,7})!=2)throw new AssertionError();if(s.minCostClimbingStairs(new int[]{0,0})!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/min-cost-climbing-stairs/"
+    "testCode": "Solution s = new Solution();\nif(s.minCostClimbingStairs(new int[]{4,2,7})!=2)throw new AssertionError();if(s.minCostClimbingStairs(new int[]{0,0})!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-1137",
-    "number": 1137,
-    "title": "N-th Tribonacci Number",
-    "slug": "nth-tribonacci-number",
+    "id": "rc-237",
+    "number": 237,
+    "title": "Three-Term Recurrence",
+    "slug": "three-term-recurrence",
     "difficulty": "Easy",
     "tags": "Dynamic programming, Rolling state",
     "context": "Return T(n) where T(0)=0, T(1)=1, T(2)=1 and each later term sums the previous three. The allowed n keeps the result in a signed integer.",
@@ -2778,33 +2709,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "N-th Tribonacci Number: what state or invariant makes the solution work?",
+        "front": "Three-Term Recurrence: what state or invariant makes the solution work?",
         "back": "Carry exactly the previous three terms and shift them after calculating the next. The recurrence needs no earlier history."
       },
       {
         "type": "Edge case",
-        "front": "N-th Tribonacci Number: what implementation trap should you check before submitting?",
+        "front": "Three-Term Recurrence: what implementation trap should you check before submitting?",
         "back": "Handle n=0 separately from the two initial ones, and compute the next term before shifting."
       },
       {
         "type": "Complexity",
-        "front": "N-th Tribonacci Number: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Three-Term Recurrence: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "N-th Tribonacci Number: trace this case without running code: n=4 ",
+        "front": "Three-Term Recurrence: trace this case without running code: n=4 ",
         "back": "n=4 => 4 from 1+1+2; n=0 => 0."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.tribonacci(4)!=4)throw new AssertionError();if(s.tribonacci(0)!=0||s.tribonacci(2)!=1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/nth-tribonacci-number/"
+    "testCode": "Solution s = new Solution();\nif(s.tribonacci(4)!=4)throw new AssertionError();if(s.tribonacci(0)!=0||s.tribonacci(2)!=1)throw new AssertionError();"
   },
   {
-    "id": "lc-790",
-    "number": 790,
-    "title": "Domino and Tromino Tiling",
-    "slug": "domino-and-tromino-tiling",
+    "id": "rc-238",
+    "number": 238,
+    "title": "Tile a Two-Row Board",
+    "slug": "tile-a-two-row-board",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Profile states",
     "context": "Count ways to tile a 2 by n board using dominoes and L-shaped trominoes, allowing rotation. Return the count modulo 1,000,000,007.",
@@ -2818,33 +2748,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Domino and Tromino Tiling: what state or invariant makes the solution work?",
+        "front": "Tile a Two-Row Board: what state or invariant makes the solution work?",
         "back": "Full-board and one-cell-gap states reduce to f[n]=2*f[n-1]+f[n-3]. Base counts are f[0]=1, f[1]=1, f[2]=2. The gap states account for paired tromino boundaries that a Fibonacci recurrence misses."
       },
       {
         "type": "Edge case",
-        "front": "Domino and Tromino Tiling: what implementation trap should you check before submitting?",
+        "front": "Tile a Two-Row Board: what implementation trap should you check before submitting?",
         "back": "Use long for 2*f[n-1]+f[n-3] before taking the modulus; an int can overflow."
       },
       {
         "type": "Complexity",
-        "front": "Domino and Tromino Tiling: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Tile a Two-Row Board: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n). Space: O(n). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Domino and Tromino Tiling: trace this case without running code: n=2 ",
+        "front": "Tile a Two-Row Board: trace this case without running code: n=2 ",
         "back": "n=2 => 2 tilings; n=3 => 5."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.numTilings(2)!=2)throw new AssertionError();if(s.numTilings(3)!=5||s.numTilings(4)!=11)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/domino-and-tromino-tiling/"
+    "testCode": "Solution s = new Solution();\nif(s.numTilings(2)!=2)throw new AssertionError();if(s.numTilings(3)!=5||s.numTilings(4)!=11)throw new AssertionError();"
   },
   {
-    "id": "lc-1043",
-    "number": 1043,
-    "title": "Partition Array for Maximum Sum",
-    "slug": "partition-array-for-maximum-sum",
+    "id": "rc-239",
+    "number": 239,
+    "title": "Maximize Block Replacement Totals",
+    "slug": "maximize-block-replacement-totals",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Partition boundaries",
     "context": "Split a nonnegative array into contiguous blocks of length at most k. Replace every value in each block with that block’s maximum. Return the largest resulting total.",
@@ -2858,33 +2787,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Partition Array for Maximum Sum: what state or invariant makes the solution work?",
+        "front": "Maximize Block Replacement Totals: what state or invariant makes the solution work?",
         "back": "dp[i] is the best total for the first i items. Try every final block length up to k, maintaining its maximum while extending backward; candidate score is dp[i-length]+length*blockMax."
       },
       {
         "type": "Edge case",
-        "front": "Partition Array for Maximum Sum: what implementation trap should you check before submitting?",
+        "front": "Maximize Block Replacement Totals: what implementation trap should you check before submitting?",
         "back": "A locally attractive block can hurt later choices; maximize over every valid final boundary."
       },
       {
         "type": "Complexity",
-        "front": "Partition Array for Maximum Sum: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Maximize Block Replacement Totals: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(nk). Space: O(n). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Partition Array for Maximum Sum: trace this case without running code: [1,5,2], k=2 ",
+        "front": "Maximize Block Replacement Totals: trace this case without running code: [1,5,2], k=2 ",
         "back": "[1,5,2], k=2 => 12: split [1,5],[2] and replace the first block with [5,5], yielding 5+5+2."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.maxSumAfterPartitioning(new int[]{1,5,2},2)!=12)throw new AssertionError();if(s.maxSumAfterPartitioning(new int[]{1,5,2},1)!=8)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/partition-array-for-maximum-sum/"
+    "testCode": "Solution s = new Solution();\nif(s.maxSumAfterPartitioning(new int[]{1,5,2},2)!=12)throw new AssertionError();if(s.maxSumAfterPartitioning(new int[]{1,5,2},1)!=8)throw new AssertionError();"
   },
   {
-    "id": "lc-474",
-    "number": 474,
-    "title": "Ones and Zeroes",
-    "slug": "ones-and-zeroes",
+    "id": "rc-240",
+    "number": 240,
+    "title": "Binary Strings Under Two Budgets",
+    "slug": "binary-strings-under-two-budgets",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Two-budget knapsack",
     "context": "Given binary strings and budgets m zeros and n ones, return the largest number of strings selectable without exceeding either budget. Each string position can be selected once.",
@@ -2898,33 +2826,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Ones and Zeroes: what state or invariant makes the solution work?",
+        "front": "Binary Strings Under Two Budgets: what state or invariant makes the solution work?",
         "back": "dp[z][o] stores the maximum chosen count within budgets z and o. For each string count its zeros/ones, then update both budgets downward to enforce single use."
       },
       {
         "type": "Edge case",
-        "front": "Ones and Zeroes: what implementation trap should you check before submitting?",
+        "front": "Binary Strings Under Two Budgets: what implementation trap should you check before submitting?",
         "back": "Both budget loops must descend; ascending either dimension can reuse the same string."
       },
       {
         "type": "Complexity",
-        "front": "Ones and Zeroes: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Binary Strings Under Two Budgets: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(total input characters + number of strings * m * n). Space: O(mn). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Ones and Zeroes: trace this case without running code: [\"0\",\"1\",\"01\"], m=1,n=1 ",
+        "front": "Binary Strings Under Two Budgets: trace this case without running code: [\"0\",\"1\",\"01\"], m=1,n=1 ",
         "back": "[\"0\",\"1\",\"01\"], m=1,n=1 => 2 by selecting the first two strings."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.findMaxForm(new String[]{\"0\",\"1\",\"01\"},1,1)!=2)throw new AssertionError();if(s.findMaxForm(new String[]{\"00\"},1,2)!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/ones-and-zeroes/"
+    "testCode": "Solution s = new Solution();\nif(s.findMaxForm(new String[]{\"0\",\"1\",\"01\"},1,1)!=2)throw new AssertionError();if(s.findMaxForm(new String[]{\"00\"},1,2)!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-279",
-    "number": 279,
-    "title": "Perfect Squares",
-    "slug": "perfect-squares",
+    "id": "rc-241",
+    "number": 241,
+    "title": "Fewest Square Terms",
+    "slug": "fewest-square-terms",
     "difficulty": "Medium",
     "tags": "Dynamic programming, Unbounded choices",
     "context": "Given positive n, return the fewest positive perfect-square numbers whose sum equals n. Squares can be reused.",
@@ -2938,33 +2865,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Perfect Squares: what state or invariant makes the solution work?",
+        "front": "Fewest Square Terms: what state or invariant makes the solution work?",
         "back": "Let dp[x] be the minimum count for x. Try each square j*j<=x as the final summand and extend dp[x-j*j]. Start dp[0]=0; all smaller sums are already solved."
       },
       {
         "type": "Edge case",
-        "front": "Perfect Squares: what implementation trap should you check before submitting?",
+        "front": "Fewest Square Terms: what implementation trap should you check before submitting?",
         "back": "Greedily taking the largest square can fail, such as 12: 9+1+1+1 loses to 4+4+4."
       },
       {
         "type": "Complexity",
-        "front": "Perfect Squares: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Fewest Square Terms: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n * sqrt(n)). Space: O(n). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Perfect Squares: trace this case without running code: n=13 ",
+        "front": "Fewest Square Terms: trace this case without running code: n=13 ",
         "back": "n=13 => 2 via 9+4; n=12 => 3 via 4+4+4."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.numSquares(13)!=2)throw new AssertionError();if(s.numSquares(12)!=3)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/perfect-squares/"
+    "testCode": "Solution s = new Solution();\nif(s.numSquares(13)!=2)throw new AssertionError();if(s.numSquares(12)!=3)throw new AssertionError();"
   },
   {
-    "id": "lc-136",
-    "number": 136,
-    "title": "Single Number",
-    "slug": "single-number",
+    "id": "rc-242",
+    "number": 242,
+    "title": "Unpaired Value Among Pairs",
+    "slug": "unpaired-value-among-pairs",
     "difficulty": "Easy",
     "tags": "Bit manipulation, XOR",
     "context": "A nonempty integer array contains one value once and every other value exactly twice. Return the unpaired value using constant extra space.",
@@ -2978,33 +2904,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Single Number: what state or invariant makes the solution work?",
+        "front": "Unpaired Value Among Pairs: what state or invariant makes the solution work?",
         "back": "XOR all values. Equal pairs cancel because x XOR x=0, and zero is the identity. Associativity and commutativity leave exactly the unpaired bit pattern."
       },
       {
         "type": "Edge case",
-        "front": "Single Number: what implementation trap should you check before submitting?",
+        "front": "Unpaired Value Among Pairs: what implementation trap should you check before submitting?",
         "back": "The cancellation proof depends on the exact multiplicity guarantee; it does not solve arbitrary frequency anomalies."
       },
       {
         "type": "Complexity",
-        "front": "Single Number: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Unpaired Value Among Pairs: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Single Number: trace this case without running code: [7,2,7] ",
+        "front": "Unpaired Value Among Pairs: trace this case without running code: [7,2,7] ",
         "back": "[7,2,7] => 2; [-4] => -4."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.singleNumber(new int[]{7,2,7})!=2)throw new AssertionError();if(s.singleNumber(new int[]{-4})!=-4)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/single-number/"
+    "testCode": "Solution s = new Solution();\nif(s.singleNumber(new int[]{7,2,7})!=2)throw new AssertionError();if(s.singleNumber(new int[]{-4})!=-4)throw new AssertionError();"
   },
   {
-    "id": "lc-137",
-    "number": 137,
-    "title": "Single Number II",
-    "slug": "single-number-ii",
+    "id": "rc-243",
+    "number": 243,
+    "title": "Unpaired Value Among Triples",
+    "slug": "unpaired-value-among-triples",
     "difficulty": "Medium",
     "tags": "Bit manipulation, Modular counting",
     "context": "Every value in a nonempty integer array appears three times except one appearing once. Return the unique value, including negative integers, with constant auxiliary space.",
@@ -3018,33 +2943,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Single Number II: what state or invariant makes the solution work?",
+        "front": "Unpaired Value Among Triples: what state or invariant makes the solution work?",
         "back": "For each of the 32 bit positions, sum that bit across all integers modulo three. Reassemble the positions whose residue is one. Java’s sign bit is reconstructed like every other bit."
       },
       {
         "type": "Edge case",
-        "front": "Single Number II: what implementation trap should you check before submitting?",
+        "front": "Unpaired Value Among Triples: what implementation trap should you check before submitting?",
         "back": "Inspect all 32 bits, including bit 31; ignoring the sign bit breaks negative answers."
       },
       {
         "type": "Complexity",
-        "front": "Single Number II: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Unpaired Value Among Triples: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(32n), hence O(n). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Single Number II: trace this case without running code: [5,5,5,-2] ",
+        "front": "Unpaired Value Among Triples: trace this case without running code: [5,5,5,-2] ",
         "back": "[5,5,5,-2] => -2; [0,4,4,4] => 0."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.singleNumber(new int[]{5,5,5,-2})!=-2)throw new AssertionError();if(s.singleNumber(new int[]{0,4,4,4})!=0)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/single-number-ii/"
+    "testCode": "Solution s = new Solution();\nif(s.singleNumber(new int[]{5,5,5,-2})!=-2)throw new AssertionError();if(s.singleNumber(new int[]{0,4,4,4})!=0)throw new AssertionError();"
   },
   {
-    "id": "lc-260",
-    "number": 260,
-    "title": "Single Number III",
-    "slug": "single-number-iii",
+    "id": "rc-244",
+    "number": 244,
+    "title": "Two Unpaired Values",
+    "slug": "two-unpaired-values",
     "difficulty": "Medium",
     "tags": "Bit manipulation, XOR partition",
     "context": "Exactly two distinct values appear once in an array, and every other value appears twice. Return the two unique values in any order using constant auxiliary space.",
@@ -3058,33 +2982,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Single Number III: what state or invariant makes the solution work?",
+        "front": "Two Unpaired Values: what state or invariant makes the solution work?",
         "back": "XOR gives a XOR b, which is nonzero. Isolate one set bit and partition all values by it. The unique values land in different groups while each duplicate pair stays together and cancels."
       },
       {
         "type": "Edge case",
-        "front": "Single Number III: what implementation trap should you check before submitting?",
+        "front": "Two Unpaired Values: what implementation trap should you check before submitting?",
         "back": "Use a differentiating bit of the combined XOR; partitioning by an arbitrary bit may put both unique values together."
       },
       {
         "type": "Complexity",
-        "front": "Single Number III: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Two Unpaired Values: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Single Number III: trace this case without running code: [1,2,1,3] ",
+        "front": "Two Unpaired Values: trace this case without running code: [1,2,1,3] ",
         "back": "[1,2,1,3] => [2,3] in either order."
       }
     ],
-    "testCode": "Solution s = new Solution();\nint[] a=s.singleNumber(new int[]{1,2,1,3});Arrays.sort(a);if(!Arrays.equals(a,new int[]{2,3}))throw new AssertionError();int[] b=s.singleNumber(new int[]{0,Integer.MIN_VALUE});Arrays.sort(b);if(!Arrays.equals(b,new int[]{Integer.MIN_VALUE,0}))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/single-number-iii/"
+    "testCode": "Solution s = new Solution();\nint[] a=s.singleNumber(new int[]{1,2,1,3});Arrays.sort(a);if(!Arrays.equals(a,new int[]{2,3}))throw new AssertionError();int[] b=s.singleNumber(new int[]{0,Integer.MIN_VALUE});Arrays.sort(b);if(!Arrays.equals(b,new int[]{Integer.MIN_VALUE,0}))throw new AssertionError();"
   },
   {
-    "id": "lc-191",
-    "number": 191,
-    "title": "Number of 1 Bits",
-    "slug": "number-of-1-bits",
+    "id": "rc-245",
+    "number": 245,
+    "title": "Count Set Bits",
+    "slug": "count-set-bits",
     "difficulty": "Easy",
     "tags": "Bit manipulation, Brian Kernighan",
     "context": "Given a positive signed 32-bit integer, return its number of set bits. The supplied routine additionally supports any Java int bit pattern, including a set sign bit.",
@@ -3098,33 +3021,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Number of 1 Bits: what state or invariant makes the solution work?",
+        "front": "Count Set Bits: what state or invariant makes the solution work?",
         "back": "Repeatedly apply n &= n-1, which clears the lowest set bit. Each iteration removes exactly one bit, so the iteration count is the population count."
       },
       {
         "type": "Edge case",
-        "front": "Number of 1 Bits: what implementation trap should you check before submitting?",
+        "front": "Count Set Bits: what implementation trap should you check before submitting?",
         "back": "Use n!=0 rather than n>0 if the API can supply an unsigned bit pattern represented as a negative Java int."
       },
       {
         "type": "Complexity",
-        "front": "Number of 1 Bits: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Count Set Bits: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(number of set bits), at most 32. Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Number of 1 Bits: trace this case without running code: n=10 (binary 1010) ",
+        "front": "Count Set Bits: trace this case without running code: n=10 (binary 1010) ",
         "back": "n=10 (binary 1010) => 2; n=1 => 1."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.hammingWeight(10)!=2)throw new AssertionError();if(s.hammingWeight(1)!=1||s.hammingWeight(-1)!=32)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/number-of-1-bits/"
+    "testCode": "Solution s = new Solution();\nif(s.hammingWeight(10)!=2)throw new AssertionError();if(s.hammingWeight(1)!=1||s.hammingWeight(-1)!=32)throw new AssertionError();"
   },
   {
-    "id": "lc-190",
-    "number": 190,
-    "title": "Reverse Bits",
-    "slug": "reverse-bits",
+    "id": "rc-246",
+    "number": 246,
+    "title": "Reverse a Binary Word",
+    "slug": "reverse-a-binary-word",
     "difficulty": "Easy",
     "tags": "Bit manipulation, Fixed-width representation",
     "context": "Reverse all 32 bits of an integer. The current public problem restricts inputs to nonnegative even integers; the supplied routine also handles any 32-bit pattern, using Java int for the result.",
@@ -3138,33 +3060,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Reverse Bits: what state or invariant makes the solution work?",
+        "front": "Reverse a Binary Word: what state or invariant makes the solution work?",
         "back": "Repeat exactly 32 times: shift the result left, append the source low bit, and unsigned-shift the source right. After i steps the result contains the reverse of the first i consumed bits."
       },
       {
         "type": "Edge case",
-        "front": "Reverse Bits: what implementation trap should you check before submitting?",
+        "front": "Reverse a Binary Word: what implementation trap should you check before submitting?",
         "back": "Do not stop when n becomes zero; remaining leading zeros must become trailing zeros in the fixed-width reversal."
       },
       {
         "type": "Complexity",
-        "front": "Reverse Bits: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Reverse a Binary Word: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(32), hence O(1). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Reverse Bits: trace this case without running code: input 2 ",
+        "front": "Reverse a Binary Word: trace this case without running code: input 2 ",
         "back": "input 2 => 1073741824: bit position 1 moves to position 30; input 0 => 0."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.reverseBits(2)!=1073741824)throw new AssertionError();if(s.reverseBits(0)!=0||s.reverseBits(1)!=Integer.MIN_VALUE||s.reverseBits(Integer.MIN_VALUE)!=1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/reverse-bits/"
+    "testCode": "Solution s = new Solution();\nif(s.reverseBits(2)!=1073741824)throw new AssertionError();if(s.reverseBits(0)!=0||s.reverseBits(1)!=Integer.MIN_VALUE||s.reverseBits(Integer.MIN_VALUE)!=1)throw new AssertionError();"
   },
   {
-    "id": "lc-338",
-    "number": 338,
-    "title": "Counting Bits",
-    "slug": "counting-bits",
+    "id": "rc-247",
+    "number": 247,
+    "title": "Population Counts Through a Limit",
+    "slug": "population-counts-through-a-limit",
     "difficulty": "Easy",
     "tags": "Bit manipulation, Dynamic programming",
     "context": "For every integer from zero through n inclusive, return its number of one bits as an array of length n+1.",
@@ -3178,33 +3099,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Counting Bits: what state or invariant makes the solution work?",
+        "front": "Population Counts Through a Limit: what state or invariant makes the solution work?",
         "back": "Removing the lowest set bit leaves a smaller already-solved integer. Thus bits[i]=bits[i&(i-1)]+1, with bits[0]=0."
       },
       {
         "type": "Edge case",
-        "front": "Counting Bits: what implementation trap should you check before submitting?",
+        "front": "Population Counts Through a Limit: what implementation trap should you check before submitting?",
         "back": "Include index zero and allocate n+1 entries; n itself is part of the required range."
       },
       {
         "type": "Complexity",
-        "front": "Counting Bits: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Population Counts Through a Limit: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(n). Space: O(1) auxiliary beyond O(n) output. Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Counting Bits: trace this case without running code: n=4 ",
+        "front": "Population Counts Through a Limit: trace this case without running code: n=4 ",
         "back": "n=4 => [0,1,1,2,1]."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(!Arrays.equals(s.countBits(4),new int[]{0,1,1,2,1}))throw new AssertionError();if(!Arrays.equals(s.countBits(0),new int[]{0}))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/counting-bits/"
+    "testCode": "Solution s = new Solution();\nif(!Arrays.equals(s.countBits(4),new int[]{0,1,1,2,1}))throw new AssertionError();if(!Arrays.equals(s.countBits(0),new int[]{0}))throw new AssertionError();"
   },
   {
-    "id": "lc-201",
-    "number": 201,
-    "title": "Bitwise AND of Numbers Range",
-    "slug": "bitwise-and-of-numbers-range",
+    "id": "rc-248",
+    "number": 248,
+    "title": "Shared Bits Across a Range",
+    "slug": "shared-bits-across-a-range",
     "difficulty": "Medium",
     "tags": "Bit manipulation, Common prefix",
     "context": "Given nonnegative integers left<=right within signed 32-bit range, return the bitwise AND of every integer in the inclusive interval.",
@@ -3218,33 +3138,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Bitwise AND of Numbers Range: what state or invariant makes the solution work?",
+        "front": "Shared Bits Across a Range: what state or invariant makes the solution work?",
         "back": "Right-shift both endpoints until they are equal, counting shifts. All differing suffix positions encounter a zero somewhere in the interval; shift the common prefix back to obtain the AND."
       },
       {
         "type": "Edge case",
-        "front": "Bitwise AND of Numbers Range: what implementation trap should you check before submitting?",
+        "front": "Shared Bits Across a Range: what implementation trap should you check before submitting?",
         "back": "Do not iterate through every integer in a potentially billion-element range."
       },
       {
         "type": "Complexity",
-        "front": "Bitwise AND of Numbers Range: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Shared Bits Across a Range: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(31). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Bitwise AND of Numbers Range: trace this case without running code: left=12,right=15 ",
+        "front": "Shared Bits Across a Range: trace this case without running code: left=12,right=15 ",
         "back": "left=12,right=15 => 12: 1100,1101,1110,1111 retain prefix 11."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(s.rangeBitwiseAnd(12,15)!=12)throw new AssertionError();if(s.rangeBitwiseAnd(0,Integer.MAX_VALUE)!=0||s.rangeBitwiseAnd(7,7)!=7)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/bitwise-and-of-numbers-range/"
+    "testCode": "Solution s = new Solution();\nif(s.rangeBitwiseAnd(12,15)!=12)throw new AssertionError();if(s.rangeBitwiseAnd(0,Integer.MAX_VALUE)!=0||s.rangeBitwiseAnd(7,7)!=7)throw new AssertionError();"
   },
   {
-    "id": "lc-50",
-    "number": 50,
-    "title": "Pow(x, n)",
-    "slug": "powx-n",
+    "id": "rc-249",
+    "number": 249,
+    "title": "Integer Exponentiation",
+    "slug": "integer-exponentiation",
     "difficulty": "Medium",
     "tags": "Math, Binary exponentiation",
     "context": "Compute a double base raised to an integer exponent, including negative exponents. Inputs avoid undefined zero-to-negative powers. The exponent may be Integer.MIN_VALUE.",
@@ -3258,33 +3177,32 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Pow(x, n): what state or invariant makes the solution work?",
+        "front": "Integer Exponentiation: what state or invariant makes the solution work?",
         "back": "Promote the exponent to long before negating. For a negative exponent invert the base. Scan exponent bits: multiply the result on a set bit, square the base, then halve the exponent."
       },
       {
         "type": "Edge case",
-        "front": "Pow(x, n): what implementation trap should you check before submitting?",
+        "front": "Integer Exponentiation: what implementation trap should you check before submitting?",
         "back": "Negating Integer.MIN_VALUE as an int overflows; convert to long first."
       },
       {
         "type": "Complexity",
-        "front": "Pow(x, n): give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Integer Exponentiation: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(log(|n| + 1)). Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Pow(x, n): trace this case without running code: x=2,n=-3 ",
+        "front": "Integer Exponentiation: trace this case without running code: x=2,n=-3 ",
         "back": "x=2,n=-3 => 0.125; x=3,n=0 => 1."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(Math.abs(s.myPow(2,-3)-0.125)>1e-12)throw new AssertionError();if(s.myPow(3,0)!=1||s.myPow(1,Integer.MIN_VALUE)!=1)throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/powx-n/"
+    "testCode": "Solution s = new Solution();\nif(Math.abs(s.myPow(2,-3)-0.125)>1e-12)throw new AssertionError();if(s.myPow(3,0)!=1||s.myPow(1,Integer.MIN_VALUE)!=1)throw new AssertionError();"
   },
   {
-    "id": "lc-202",
-    "number": 202,
-    "title": "Happy Number",
-    "slug": "happy-number",
+    "id": "rc-250",
+    "number": 250,
+    "title": "Repeated Digit-Square Totals",
+    "slug": "repeated-digit-square-totals",
     "difficulty": "Easy",
     "tags": "Math, Cycle detection",
     "context": "Starting from a positive integer, repeatedly replace it by the sum of squares of its decimal digits. Return whether the process reaches one rather than cycling forever.",
@@ -3298,26 +3216,25 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Happy Number: what state or invariant makes the solution work?",
+        "front": "Repeated Digit-Square Totals: what state or invariant makes the solution work?",
         "back": "The digit-square transform maps into a bounded set, so every sequence reaches one or a cycle. Floyd’s slow/fast pointers detect the cycle in constant space; a meeting at one means happiness."
       },
       {
         "type": "Edge case",
-        "front": "Happy Number: what implementation trap should you check before submitting?",
+        "front": "Repeated Digit-Square Totals: what implementation trap should you check before submitting?",
         "back": "A non-one value can repeat forever; the loop needs cycle detection rather than only a check for one."
       },
       {
         "type": "Complexity",
-        "front": "Happy Number: give the time and auxiliary-space bounds, and explain the dominant work.",
+        "front": "Repeated Digit-Square Totals: give the time and auxiliary-space bounds, and explain the dominant work.",
         "back": "Time: O(log n + C), C=bounded digit-square state traversal for fixed-width integers. Space: O(1). Count the states/transitions in the supplied solution; include recursion and output where stated."
       },
       {
         "type": "Algorithm steps",
-        "front": "Happy Number: trace this case without running code: n=7 ",
+        "front": "Repeated Digit-Square Totals: trace this case without running code: n=7 ",
         "back": "n=7 => 49 -> 97 -> 130 -> 10 -> 1, so true; n=2 cycles, so false."
       }
     ],
-    "testCode": "Solution s = new Solution();\nif(!s.isHappy(7))throw new AssertionError();if(s.isHappy(2))throw new AssertionError();",
-    "sourceUrl": "https://leetcode.com/problems/happy-number/"
+    "testCode": "Solution s = new Solution();\nif(!s.isHappy(7))throw new AssertionError();if(s.isHappy(2))throw new AssertionError();"
   }
 ];

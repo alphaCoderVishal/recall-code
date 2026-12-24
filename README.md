@@ -34,9 +34,9 @@ For a complete walkthrough of the codebase, architecture diagrams, data model, S
 - **Interviews → Start interview** opens CodeMirror with Java, Python or C++ support. Write a standalone program reading stdin and printing stdout. For Java use a non-public `class Main` with a main method. Each problem has two editable examples. Up to five cases can run per click. Expected output is compared as text, ignoring trailing whitespace and CRLF differences. A blank expectation displays output without a verdict. Adjust samples for alternative valid orderings. These checks cover only the visible inputs.
 - **Run on Wandbox** sends code, compiler choice and stdin to [Wandbox](https://wandbox.org/) over HTTPS with saving disabled. Keep private data out of the editor and test cases. Only the explicit run action sends code. The browser compares results locally. Connectivity, compiler availability, public service quotas and runtime limits can affect runs. The app does not execute arbitrary code on its own server.
 - **Start mock interview** adds three written answers and follow-ups. A browser-local TF-IDF index and rules check for mentions of reasoning, time and space, and boundary tests. These checks can miss good explanations or give credit for keywords. **Ask device AI** optionally uses the browser’s [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) to generate feedback and a follow-up from the problem and conversation. If a model must be downloaded, the app asks first. Browsers without the API keep the local checks. The draft, mock conversation and test cases remain in tab storage until the round is saved or discarded.
-- **Explore 250 → Import LeetCode solves** accepts pasted public problem numbers, slugs, titles or links and files up to 1 MB. CSV and TSV can include a `title`, `slug` or `number` column plus `status`. JSON accepts an array of identifiers or records such as `[{"titleSlug":"two-sum","status":"Accepted"}]`. Only supply solved entries in lists without status. Check the preview before importing. Only matching catalog IDs and practice entries are saved. This is a one-time import with no scraping or credentials. The plan prioritizes imported questions for retesting. Imports do not count as timed solves.
-- **Interviews → Problem source → Imported LeetCode solves** limits blind coding rounds and mock interviews to imported problems. Choose Mixed to include every difficulty. Importing directly from Interviews selects this source for the next round.
-- **Design** offers three system design and three low-level design exercises with staged constraints, sample responses and self-checks. Save drafts before leaving. Saved answers and rubric checks enter the usual backup and account sync document separately from coding scores. The optional `designs` and `leetcode` fields are backward compatible with v1 backups.
+- **Explore 250 → Import solved problems** accepts RecallCode IDs such as RC-001, previous problem numbers, slugs, titles or links and files up to 1 MB. CSV and TSV can include a `title`, `slug` or `number` column plus `status`. JSON accepts an array of identifiers or records such as `[{"titleSlug":"two-sum","status":"Accepted"}]`. Only supply solved entries in lists without status. Check the preview before importing. Only matching catalog IDs and practice entries are saved. This is a one-time import with no scraping or credentials. The plan prioritizes imported questions for retesting. Imports do not count as timed solves.
+- **Interviews → Problem source → Previous problem revision** limits blind coding rounds and mock interviews to imported problems. Choose Mixed to include every difficulty. Importing directly from Interviews selects this source for the next round.
+- **Design** offers three system design and three low-level design exercises with staged constraints, sample responses and self-checks. Save drafts before leaving. Saved answers and rubric checks enter the usual backup and account sync document separately from coding scores. The optional `designs` and `imported` fields are backward compatible with v1 backups.
 
 ## Run
 
@@ -61,7 +61,7 @@ Open http://127.0.0.1:4173. The build works without cloud credentials in guest m
 - Daily new-card budget (default 10) and independent SM-2-inspired schedules. This is not FSRS or Anki-compatible scheduling.
 - Optional Supabase GitHub login and account-scoped cloud progress. Guest practice stays separate; importing it into an account requires explicit replacement confirmation.
 - Offline edits, optimistic revision checks, explicit conflict choices, and a local recovery copy before conflict resolution.
-- Responsive desktop/mobile interface. External execution is optional. There is no LeetCode submission service.
+- Responsive desktop/mobile interface. External execution is optional. There is no submission service for third-party practice sites.
 
 ## Hosting
 
@@ -71,9 +71,9 @@ Google (including Gmail accounts) and GitHub login buttons are available. Each p
 
 ## Research and quality
 
-See [research methodology](docs/research.md) and the three topic-specific research logs. This is a curated curriculum inspired by public study plans, not a verified frequency ranking or an exact copy of a named list. Descriptions and explanations are original; problem links lead to LeetCode. Representative pages were inspected live, and the logs distinguish these from additional reference links.
+Read the [catalog audit](docs/catalog-audit.md) and [research history](docs/research.md). The current curriculum uses RC-001 through RC-250. Older references are accepted for migration and optional imports.
 
-All 250 Java solutions have executable example/edge-case programs. Passing local cases is not proof of acceptance against LeetCode's hidden tests. Some stateful solutions document required class-name changes for that platform.
+All 250 Java solutions have executable examples and edge cases. These checks do not establish correctness on every input.
 
 ## Verification
 
@@ -93,7 +93,7 @@ Browser storage is scoped to origin and account. Signed-in documents are protect
 
 Clearing local storage removes cached progress and login state. Supabase stores signed-in progress; guest data stays in the browser. Google Fonts may be requested for typography. No analytics or hosted AI service is included.
 
-RecallCode is independent and is not affiliated with LeetCode or Anki.
+RecallCode is independent of external coding platforms. See the [terms](terms.html) and [privacy policy](privacy.html).
 
 ## Progress, sounds, and daily push reminders
 

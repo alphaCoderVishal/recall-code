@@ -5,6 +5,35 @@
   font-weight: 100 900;
   font-display: swap;
 }
+.policy {
+  max-width: 780px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.policy .brand {
+  width: fit-content;
+  margin-bottom: 40px;
+}
+.policy h2 {
+  margin: 32px 0 8px;
+}
+.policy a:not(.brand), .legal-links a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.policy .legal-links {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+body footer {
+  flex-wrap: wrap;
+}
 :root,
 .prep {
   --bg: #f7f9fa;

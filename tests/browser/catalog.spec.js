@@ -14,7 +14,7 @@ test("catalog filters, study guide, enrollment and budget persist", async ({
   const row = page
     .locator(".question-row")
     .filter({
-      has: page.locator(".question-title", { hasText: /704\. Binary Search/ }),
+      has: page.locator(".question-title", { hasText: /RC-050 Binary Search/ }),
     });
   await row.getByRole("button", { name: "Study guide" }).click();
   await page.getByText("Reveal full Java solution", { exact: true }).click();

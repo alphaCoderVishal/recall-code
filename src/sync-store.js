@@ -43,7 +43,7 @@ export class SyncStore {
       this.envelope = raw
         ? JSON.parse(raw)
         : { revision: 0, dirty: false, data: initial };
-      this.validate(this.envelope.data);
+      this.envelope.data = this.validate(this.envelope.data);
       if (
         !Number.isInteger(this.envelope.revision) ||
         this.envelope.revision < 0 ||

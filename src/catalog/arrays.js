@@ -1,13 +1,12 @@
-// Original curated study guides; source provenance is in docs/research-arrays.md
+// RecallCode curriculum. See docs/catalog-audit.md for scope and provenance.
 export default [
   {
-    "id": "lc-1",
+    "id": "rc-001",
     "number": 1,
-    "title": "Two Sum",
-    "slug": "two-sum",
+    "title": "Target Pair",
+    "slug": "target-pair",
     "difficulty": "Easy",
     "tags": "Array, Hash map",
-    "url": "https://leetcode.com/problems/two-sum/",
     "context": "Input: at least two integers and a target. Return two distinct indices whose values sum to the target. Exactly one pair exists; duplicates and negative values are allowed.",
     "examples": "[4,9,6], target 10 → [0,2]. At 6, the complement 4 is already stored.",
     "solution": "Scan left to right with a map from value to an earlier index. Before inserting x, look for target-x. The map contains only earlier elements, so any match uses two distinct indices.",
@@ -20,29 +19,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Two Sum: what invariant or exchange argument makes the solution correct?",
+        "front": "Target Pair: what invariant or exchange argument makes the solution correct?",
         "back": "Scan left to right with a map from value to an earlier index. Before inserting x, look for target-x. The map contains only earlier elements, so any match uses two distinct indices."
       },
       {
         "type": "Edge case",
-        "front": "Two Sum: what implementation trap should you check before submitting?",
+        "front": "Target Pair: what implementation trap should you check before submitting?",
         "back": "Look up before inserting: target 8 with a single 4 must not match its own index. Two different 4s are valid."
       },
       {
         "type": "Complexity",
-        "front": "Two Sum: state the time and extra-space costs of this implementation.",
+        "front": "Target Pair: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n) expected. Extra space: O(n)."
       }
     ]
   },
   {
-    "id": "lc-217",
-    "number": 217,
-    "title": "Contains Duplicate",
-    "slug": "contains-duplicate",
+    "id": "rc-002",
+    "number": 2,
+    "title": "Repeated Values",
+    "slug": "repeated-values",
     "difficulty": "Easy",
     "tags": "Array, Hash set",
-    "url": "https://leetcode.com/problems/contains-duplicate/",
     "context": "Input: an integer array. Return true when any value appears at least twice, otherwise false. Equal values at different indices count as duplicates.",
     "examples": "[8,3,8] → true; [8,3,1] → false.",
     "solution": "Insert values into a set. A failed insertion proves the current value was already encountered. If all insertions succeed, every input value is distinct.",
@@ -55,29 +53,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Contains Duplicate: what invariant or exchange argument makes the solution correct?",
+        "front": "Repeated Values: what invariant or exchange argument makes the solution correct?",
         "back": "Insert values into a set. A failed insertion proves the current value was already encountered. If all insertions succeed, every input value is distinct."
       },
       {
         "type": "Edge case",
-        "front": "Contains Duplicate: what implementation trap should you check before submitting?",
+        "front": "Repeated Values: what implementation trap should you check before submitting?",
         "back": "A set detects duplicates; comparing only neighboring elements works only after sorting."
       },
       {
         "type": "Complexity",
-        "front": "Contains Duplicate: state the time and extra-space costs of this implementation.",
+        "front": "Repeated Values: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n) expected. Extra space: O(n)."
       }
     ]
   },
   {
-    "id": "lc-242",
-    "number": 242,
-    "title": "Valid Anagram",
-    "slug": "valid-anagram",
+    "id": "rc-003",
+    "number": 3,
+    "title": "Matching Letter Counts",
+    "slug": "matching-letter-counts",
     "difficulty": "Easy",
     "tags": "String, Frequency counting",
-    "url": "https://leetcode.com/problems/valid-anagram/",
     "context": "Input: two strings containing lowercase English letters. Return whether they have identical character multiplicities; order is irrelevant.",
     "examples": "\"dusty\" and \"study\" → true; \"abb\" and \"ab\" → false.",
     "solution": "Require equal lengths, then count letters in the first string and subtract letters in the second. All counts are zero exactly when the multisets match.",
@@ -90,29 +87,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Valid Anagram: what invariant or exchange argument makes the solution correct?",
+        "front": "Matching Letter Counts: what invariant or exchange argument makes the solution correct?",
         "back": "Require equal lengths, then count letters in the first string and subtract letters in the second. All counts are zero exactly when the multisets match."
       },
       {
         "type": "Edge case",
-        "front": "Valid Anagram: what implementation trap should you check before submitting?",
+        "front": "Matching Letter Counts: what implementation trap should you check before submitting?",
         "back": "Character presence is insufficient: aab and abb contain the same distinct letters but different counts."
       },
       {
         "type": "Complexity",
-        "front": "Valid Anagram: state the time and extra-space costs of this implementation.",
+        "front": "Matching Letter Counts: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n+m). Extra space: O(1), 26 counters."
       }
     ]
   },
   {
-    "id": "lc-49",
-    "number": 49,
-    "title": "Group Anagrams",
-    "slug": "group-anagrams",
+    "id": "rc-004",
+    "number": 4,
+    "title": "Group by Letter Signature",
+    "slug": "group-by-letter-signature",
     "difficulty": "Medium",
     "tags": "String, Hash map",
-    "url": "https://leetcode.com/problems/group-anagrams/",
     "context": "Input: a list of lowercase English strings, including possible empty strings. Return groups whose members are rearrangements of the same letters. Group order is arbitrary.",
     "examples": "[\"arc\",\"car\",\"rat\"] → [[\"arc\",\"car\"],[\"rat\"]].",
     "solution": "Build a 26-count signature for each word and use it as a hash-map key. Equal signatures mean equal character multiplicities, so each map bucket is precisely one anagram class.",
@@ -125,29 +121,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Group Anagrams: what invariant or exchange argument makes the solution correct?",
+        "front": "Group by Letter Signature: what invariant or exchange argument makes the solution correct?",
         "back": "Build a 26-count signature for each word and use it as a hash-map key. Equal signatures mean equal character multiplicities, so each map bucket is precisely one anagram class."
       },
       {
         "type": "Edge case",
-        "front": "Group Anagrams: what implementation trap should you check before submitting?",
+        "front": "Group by Letter Signature: what implementation trap should you check before submitting?",
         "back": "Separate counts in the key: raw digit concatenation can confuse counts such as 1,11 and 11,1."
       },
       {
         "type": "Complexity",
-        "front": "Group Anagrams: state the time and extra-space costs of this implementation.",
+        "front": "Group by Letter Signature: state the time and extra-space costs of this implementation.",
         "back": "Time: O(total characters + 26n). Extra space: O(total characters + n), including grouped references and keys."
       }
     ]
   },
   {
-    "id": "lc-238",
-    "number": 238,
-    "title": "Product of Array Except Self",
-    "slug": "product-of-array-except-self",
+    "id": "rc-005",
+    "number": 5,
+    "title": "Products with One Omission",
+    "slug": "products-with-one-omission",
     "difficulty": "Medium",
     "tags": "Array, Prefix products",
-    "url": "https://leetcode.com/problems/product-of-array-except-self/",
     "context": "Input: at least two integers. Return an array whose entry i multiplies every input except index i, without division and in linear time. Prefix, suffix, and required output products fit a Java int.",
     "examples": "[2,5,3] → [15,6,10]. With [0,5,3], only the zero position has product 15.",
     "solution": "Write the product strictly left of i into the output. Sweep backward with the product strictly right of i and multiply it into that output. Each answer combines two disjoint regions that exclude i.",
@@ -160,29 +155,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Product of Array Except Self: what invariant or exchange argument makes the solution correct?",
+        "front": "Products with One Omission: what invariant or exchange argument makes the solution correct?",
         "back": "Write the product strictly left of i into the output. Sweep backward with the product strictly right of i and multiply it into that output. Each answer combines two disjoint regions that exclude i."
       },
       {
         "type": "Edge case",
-        "front": "Product of Array Except Self: what implementation trap should you check before submitting?",
+        "front": "Products with One Omission: what implementation trap should you check before submitting?",
         "back": "The empty product is 1. Zeros work naturally; division fails on zero and is forbidden."
       },
       {
         "type": "Complexity",
-        "front": "Product of Array Except Self: state the time and extra-space costs of this implementation.",
+        "front": "Products with One Omission: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1) excluding output."
       }
     ]
   },
   {
-    "id": "lc-128",
-    "number": 128,
-    "title": "Longest Consecutive Sequence",
-    "slug": "longest-consecutive-sequence",
+    "id": "rc-006",
+    "number": 6,
+    "title": "Longest Integer Run",
+    "slug": "longest-integer-run",
     "difficulty": "Medium",
     "tags": "Array, Hash set",
-    "url": "https://leetcode.com/problems/longest-consecutive-sequence/",
     "context": "Input: an unsorted integer array, possibly empty, with values between -10^9 and 10^9. Return the longest run of consecutive distinct values; positions need not be adjacent. Aim for linear expected time.",
     "examples": "[7,3,5,4,3] → 3, from values 3,4,5.",
     "solution": "Deduplicate into a set. Start a forward walk only at x with no predecessor x-1. Every consecutive run is traversed exactly once, so nested-looking walks still visit O(n) values.",
@@ -195,29 +189,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Longest Consecutive Sequence: what invariant or exchange argument makes the solution correct?",
+        "front": "Longest Integer Run: what invariant or exchange argument makes the solution correct?",
         "back": "Deduplicate into a set. Start a forward walk only at x with no predecessor x-1. Every consecutive run is traversed exactly once, so nested-looking walks still visit O(n) values."
       },
       {
         "type": "Edge case",
-        "front": "Longest Consecutive Sequence: what implementation trap should you check before submitting?",
+        "front": "Longest Integer Run: what implementation trap should you check before submitting?",
         "back": "Iterate the deduplicated set, not the original array: repeated run starts can otherwise repeat long walks."
       },
       {
         "type": "Complexity",
-        "front": "Longest Consecutive Sequence: state the time and extra-space costs of this implementation.",
+        "front": "Longest Integer Run: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n) expected. Extra space: O(n)."
       }
     ]
   },
   {
-    "id": "lc-36",
-    "number": 36,
-    "title": "Valid Sudoku",
-    "slug": "valid-sudoku",
+    "id": "rc-007",
+    "number": 7,
+    "title": "Check a Partial Sudoku Board",
+    "slug": "check-a-partial-sudoku-board",
     "difficulty": "Medium",
     "tags": "Matrix, Hash set",
-    "url": "https://leetcode.com/problems/valid-sudoku/",
     "context": "Input: a 9×9 board containing digits 1–9 or dots for empty cells. Return whether all filled cells obey row, column, and 3×3-box uniqueness. You do not need to determine whether the puzzle is solvable.",
     "examples": "Two 6s in one row are invalid even if they lie in different boxes. An all-empty board is valid.",
     "solution": "For each filled cell track its digit separately in its row, column, and box. The box index is (row/3)*3+column/3. Reject any repeated mark; otherwise all three local constraints hold.",
@@ -230,30 +223,29 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Valid Sudoku: what invariant or exchange argument makes the solution correct?",
+        "front": "Check a Partial Sudoku Board: what invariant or exchange argument makes the solution correct?",
         "back": "For each filled cell track its digit separately in its row, column, and box. The box index is (row/3)*3+column/3. Reject any repeated mark; otherwise all three local constraints hold."
       },
       {
         "type": "Edge case",
-        "front": "Valid Sudoku: what implementation trap should you check before submitting?",
+        "front": "Check a Partial Sudoku Board: what implementation trap should you check before submitting?",
         "back": "A valid partial board need not have a solution. Do not treat dots as repeated digits."
       },
       {
         "type": "Complexity",
-        "front": "Valid Sudoku: state the time and extra-space costs of this implementation.",
+        "front": "Check a Partial Sudoku Board: state the time and extra-space costs of this implementation.",
         "back": "Time: O(81), constant board size. Extra space: O(81)."
       }
     ]
   },
   {
-    "id": "lc-303",
-    "number": 303,
-    "title": "Range Sum Query - Immutable",
-    "slug": "range-sum-query-immutable",
+    "id": "rc-008",
+    "number": 8,
+    "title": "Static Slice Totals",
+    "slug": "static-slice-totals",
     "difficulty": "Easy",
     "tags": "Array, Prefix sum",
-    "url": "https://leetcode.com/problems/range-sum-query-immutable/",
-    "context": "Input: an immutable integer array followed by valid inclusive index-range queries. Return the sum of each range. Preprocess once; each query should be constant time. The standalone class here is Solution; rename it and its constructor to NumArray on LeetCode.",
+    "context": "Input: an immutable integer array followed by valid inclusive index-range queries. Return the sum of each range. Preprocess once; each query should be constant time.",
     "examples": "[5,-2,7], query [1,2] → 5. Prefix totals are [0,5,3,10].",
     "solution": "Store prefix[i] as the sum of the first i elements. Subtract prefix[left] from prefix[right+1]; the unwanted earlier region cancels.",
     "timeComplexity": "O(n) construction; O(1) per query",
@@ -265,30 +257,29 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Range Sum Query - Immutable: what invariant or exchange argument makes the solution correct?",
+        "front": "Static Slice Totals: what invariant or exchange argument makes the solution correct?",
         "back": "Store prefix[i] as the sum of the first i elements. Subtract prefix[left] from prefix[right+1]; the unwanted earlier region cancels."
       },
       {
         "type": "Edge case",
-        "front": "Range Sum Query - Immutable: what implementation trap should you check before submitting?",
+        "front": "Static Slice Totals: what implementation trap should you check before submitting?",
         "back": "The right endpoint is inclusive, so use right+1. A leading zero removes the left=0 special case."
       },
       {
         "type": "Complexity",
-        "front": "Range Sum Query - Immutable: state the time and extra-space costs of this implementation.",
+        "front": "Static Slice Totals: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n) construction; O(1) per query. Extra space: O(n)."
       }
     ]
   },
   {
-    "id": "lc-304",
-    "number": 304,
-    "title": "Range Sum Query 2D - Immutable",
-    "slug": "range-sum-query-2d-immutable",
+    "id": "rc-009",
+    "number": 9,
+    "title": "Rectangle Totals on a Grid",
+    "slug": "rectangle-totals-on-a-grid",
     "difficulty": "Medium",
     "tags": "Matrix, Prefix sum",
-    "url": "https://leetcode.com/problems/range-sum-query-2d-immutable/",
-    "context": "Input: an immutable rectangular matrix and valid inclusive rectangle queries. Return each rectangle sum. The standalone class is Solution; rename it and its constructor to NumMatrix for LeetCode.",
+    "context": "Input: an immutable rectangular matrix and valid inclusive rectangle queries. Return each rectangle sum.",
     "examples": "[[2,4],[3,1]], rectangle (0,1) through (1,1) → 5; whole matrix → 10.",
     "solution": "Build a padded two-dimensional prefix table. Each entry includes above and left, subtracting their shared corner. A rectangle query similarly takes its large prefix, removes top and left strips, then restores the doubly removed corner.",
     "timeComplexity": "O(rows×cols) construction; O(1) per query",
@@ -300,29 +291,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Range Sum Query 2D - Immutable: what invariant or exchange argument makes the solution correct?",
+        "front": "Rectangle Totals on a Grid: what invariant or exchange argument makes the solution correct?",
         "back": "Build a padded two-dimensional prefix table. Each entry includes above and left, subtracting their shared corner. A rectangle query similarly takes its large prefix, removes top and left strips, then restores the doubly removed corner."
       },
       {
         "type": "Edge case",
-        "front": "Range Sum Query 2D - Immutable: what implementation trap should you check before submitting?",
+        "front": "Rectangle Totals on a Grid: what implementation trap should you check before submitting?",
         "back": "Use a zero border and add back the top-left overlap; subtracting it twice undercounts."
       },
       {
         "type": "Complexity",
-        "front": "Range Sum Query 2D - Immutable: state the time and extra-space costs of this implementation.",
+        "front": "Rectangle Totals on a Grid: state the time and extra-space costs of this implementation.",
         "back": "Time: O(rows×cols) construction; O(1) per query. Extra space: O(rows×cols)."
       }
     ]
   },
   {
-    "id": "lc-560",
-    "number": 560,
-    "title": "Subarray Sum Equals K",
-    "slug": "subarray-sum-equals-k",
+    "id": "rc-010",
+    "number": 10,
+    "title": "Count Slices with a Given Sum",
+    "slug": "count-slices-with-a-given-sum",
     "difficulty": "Medium",
     "tags": "Array, Prefix sum, Hash map",
-    "url": "https://leetcode.com/problems/subarray-sum-equals-k/",
     "context": "Input: integers that may be positive, zero, or negative, and a target k. Return the number of nonempty contiguous subarrays summing to k. Array length is at most 20,000 and each magnitude at most 1,000.",
     "examples": "[2,-1,2], k=3 → 1; [0,0], k=0 → 3.",
     "solution": "At prefix sum p, every earlier prefix p-k starts a valid subarray. Maintain frequencies of earlier prefixes, seeded with zero once. Query the frequency before adding the current prefix.",
@@ -335,29 +325,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Subarray Sum Equals K: what invariant or exchange argument makes the solution correct?",
+        "front": "Count Slices with a Given Sum: what invariant or exchange argument makes the solution correct?",
         "back": "At prefix sum p, every earlier prefix p-k starts a valid subarray. Maintain frequencies of earlier prefixes, seeded with zero once. Query the frequency before adding the current prefix."
       },
       {
         "type": "Edge case",
-        "front": "Subarray Sum Equals K: what implementation trap should you check before submitting?",
+        "front": "Count Slices with a Given Sum: what implementation trap should you check before submitting?",
         "back": "Negative values invalidate the usual shrink-on-too-large window. Store frequencies, not just whether a prefix exists."
       },
       {
         "type": "Complexity",
-        "front": "Subarray Sum Equals K: state the time and extra-space costs of this implementation.",
+        "front": "Count Slices with a Given Sum: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n) expected. Extra space: O(n)."
       }
     ]
   },
   {
-    "id": "lc-525",
-    "number": 525,
-    "title": "Contiguous Array",
-    "slug": "contiguous-array",
+    "id": "rc-011",
+    "number": 11,
+    "title": "Longest Balanced Binary Slice",
+    "slug": "longest-balanced-binary-slice",
     "difficulty": "Medium",
     "tags": "Array, Prefix sum, Hash map",
-    "url": "https://leetcode.com/problems/contiguous-array/",
     "context": "Input: a binary array. Return the greatest length of a contiguous segment containing equal numbers of zeros and ones. Return zero if no nonempty segment qualifies.",
     "examples": "[0,0,1,1,0] → 4.",
     "solution": "Treat zero as -1 and one as +1. Equal counts become a zero-sum interval, so repeated prefix balances delimit valid segments. Store only the earliest index for each balance to maximize distance.",
@@ -370,29 +359,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Contiguous Array: what invariant or exchange argument makes the solution correct?",
+        "front": "Longest Balanced Binary Slice: what invariant or exchange argument makes the solution correct?",
         "back": "Treat zero as -1 and one as +1. Equal counts become a zero-sum interval, so repeated prefix balances delimit valid segments. Store only the earliest index for each balance to maximize distance."
       },
       {
         "type": "Edge case",
-        "front": "Contiguous Array: what implementation trap should you check before submitting?",
+        "front": "Longest Balanced Binary Slice: what implementation trap should you check before submitting?",
         "back": "Seed balance zero at index -1. Replacing an earliest occurrence with a later one loses longer candidates."
       },
       {
         "type": "Complexity",
-        "front": "Contiguous Array: state the time and extra-space costs of this implementation.",
+        "front": "Longest Balanced Binary Slice: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n) expected. Extra space: O(n)."
       }
     ]
   },
   {
-    "id": "lc-724",
-    "number": 724,
-    "title": "Find Pivot Index",
-    "slug": "find-pivot-index",
+    "id": "rc-012",
+    "number": 12,
+    "title": "Balance Point",
+    "slug": "balance-point",
     "difficulty": "Easy",
     "tags": "Array, Prefix sum",
-    "url": "https://leetcode.com/problems/find-pivot-index/",
     "context": "Input: integers, including negatives. Return the leftmost index whose sum strictly to the left equals its sum strictly to the right; return -1 if none exists. An empty side sums to zero.",
     "examples": "[2,1,-1] → 0 because the right side sums to zero.",
     "solution": "Compute the total and sweep with the sum strictly before i. The right sum is total-left-nums[i]. Return the first equality, then update left only after checking.",
@@ -405,29 +393,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Find Pivot Index: what invariant or exchange argument makes the solution correct?",
+        "front": "Balance Point: what invariant or exchange argument makes the solution correct?",
         "back": "Compute the total and sweep with the sum strictly before i. The right sum is total-left-nums[i]. Return the first equality, then update left only after checking."
       },
       {
         "type": "Edge case",
-        "front": "Find Pivot Index: what implementation trap should you check before submitting?",
+        "front": "Balance Point: what implementation trap should you check before submitting?",
         "back": "Exclude the pivot value from both sides. Checking after adding it to the left changes the condition."
       },
       {
         "type": "Complexity",
-        "front": "Find Pivot Index: state the time and extra-space costs of this implementation.",
+        "front": "Balance Point: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-205",
-    "number": 205,
-    "title": "Isomorphic Strings",
-    "slug": "isomorphic-strings",
+    "id": "rc-013",
+    "number": 13,
+    "title": "Consistent Character Mapping",
+    "slug": "consistent-character-mapping",
     "difficulty": "Easy",
     "tags": "String, Hash map",
-    "url": "https://leetcode.com/problems/isomorphic-strings/",
     "context": "Input: two equal-length strings of ASCII characters. Return whether one can be transformed into the other using a consistent one-to-one character mapping. A character may map to itself.",
     "examples": "\"paper\" and \"title\" → true; \"ab\" and \"cc\" → false.",
     "solution": "Track the last position of each character in both strings. Paired characters must have identical previous occurrence positions. This enforces both consistent reuse and one-to-one mapping.",
@@ -440,29 +427,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Isomorphic Strings: what invariant or exchange argument makes the solution correct?",
+        "front": "Consistent Character Mapping: what invariant or exchange argument makes the solution correct?",
         "back": "Track the last position of each character in both strings. Paired characters must have identical previous occurrence positions. This enforces both consistent reuse and one-to-one mapping."
       },
       {
         "type": "Edge case",
-        "front": "Isomorphic Strings: what implementation trap should you check before submitting?",
+        "front": "Consistent Character Mapping: what implementation trap should you check before submitting?",
         "back": "A forward map alone permits two source characters to map to the same target. Enforce the reverse direction too."
       },
       {
         "type": "Complexity",
-        "front": "Isomorphic Strings: state the time and extra-space costs of this implementation.",
+        "front": "Consistent Character Mapping: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1), fixed ASCII alphabet."
       }
     ]
   },
   {
-    "id": "lc-290",
-    "number": 290,
-    "title": "Word Pattern",
-    "slug": "word-pattern",
+    "id": "rc-014",
+    "number": 14,
+    "title": "Word-to-Symbol Bijection",
+    "slug": "word-to-symbol-bijection",
     "difficulty": "Easy",
     "tags": "String, Hash map",
-    "url": "https://leetcode.com/problems/word-pattern/",
     "context": "Input: a lowercase-letter pattern and nonempty words separated by single spaces. Return whether pattern positions and words form a bijection. The numbers of positions and words must match.",
     "examples": "pattern \"abba\", words \"red blue blue red\" → true.",
     "solution": "Maintain both letter-to-word and word-to-letter maps while scanning paired positions. Each established association must agree in both directions, which is exactly a bijection.",
@@ -475,29 +461,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Word Pattern: what invariant or exchange argument makes the solution correct?",
+        "front": "Word-to-Symbol Bijection: what invariant or exchange argument makes the solution correct?",
         "back": "Maintain both letter-to-word and word-to-letter maps while scanning paired positions. Each established association must agree in both directions, which is exactly a bijection."
       },
       {
         "type": "Edge case",
-        "front": "Word Pattern: what implementation trap should you check before submitting?",
+        "front": "Word-to-Symbol Bijection: what implementation trap should you check before submitting?",
         "back": "Matching repeated letters is not enough: pattern ab cannot match dog dog."
       },
       {
         "type": "Complexity",
-        "front": "Word Pattern: state the time and extra-space costs of this implementation.",
+        "front": "Word-to-Symbol Bijection: state the time and extra-space costs of this implementation.",
         "back": "Time: O(total input characters). Extra space: O(distinct words + pattern letters)."
       }
     ]
   },
   {
-    "id": "lc-383",
-    "number": 383,
-    "title": "Ransom Note",
-    "slug": "ransom-note",
+    "id": "rc-015",
+    "number": 15,
+    "title": "Build a Message from Letters",
+    "slug": "build-a-message-from-letters",
     "difficulty": "Easy",
     "tags": "String, Frequency counting",
-    "url": "https://leetcode.com/problems/ransom-note/",
     "context": "Input: a requested string and a magazine string, both lowercase English. Return whether the magazine supplies every requested character, consuming each occurrence at most once.",
     "examples": "note \"eel\", magazine \"level\" → true; note \"eee\" → false with the same magazine.",
     "solution": "Count the available magazine letters. Decrement once for each required letter and fail when any count becomes negative. Nonnegative counters mean all demands have been met.",
@@ -510,29 +495,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Ransom Note: what invariant or exchange argument makes the solution correct?",
+        "front": "Build a Message from Letters: what invariant or exchange argument makes the solution correct?",
         "back": "Count the available magazine letters. Decrement once for each required letter and fail when any count becomes negative. Nonnegative counters mean all demands have been met."
       },
       {
         "type": "Edge case",
-        "front": "Ransom Note: what implementation trap should you check before submitting?",
+        "front": "Build a Message from Letters: what implementation trap should you check before submitting?",
         "back": "One available occurrence cannot satisfy multiple copies of a required letter."
       },
       {
         "type": "Complexity",
-        "front": "Ransom Note: state the time and extra-space costs of this implementation.",
+        "front": "Build a Message from Letters: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n+m). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-387",
-    "number": 387,
-    "title": "First Unique Character in a String",
-    "slug": "first-unique-character-in-a-string",
+    "id": "rc-016",
+    "number": 16,
+    "title": "First Unpaired Letter",
+    "slug": "first-unpaired-letter",
     "difficulty": "Easy",
     "tags": "String, Frequency counting",
-    "url": "https://leetcode.com/problems/first-unique-character-in-a-string/",
     "context": "Input: a lowercase English string. Return the index of its earliest character appearing exactly once, or -1 if all characters repeat.",
     "examples": "\"swiss\" → 1, the position of w; \"aabb\" → -1.",
     "solution": "Count all characters, then scan the original order for count one. The second pass preserves the required earliest position instead of relying on map iteration order.",
@@ -545,29 +529,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "First Unique Character in a String: what invariant or exchange argument makes the solution correct?",
+        "front": "First Unpaired Letter: what invariant or exchange argument makes the solution correct?",
         "back": "Count all characters, then scan the original order for count one. The second pass preserves the required earliest position instead of relying on map iteration order."
       },
       {
         "type": "Edge case",
-        "front": "First Unique Character in a String: what implementation trap should you check before submitting?",
+        "front": "First Unpaired Letter: what implementation trap should you check before submitting?",
         "back": "A character that is unique early in the scan may repeat later; finish counting before selecting."
       },
       {
         "type": "Complexity",
-        "front": "First Unique Character in a String: state the time and extra-space costs of this implementation.",
+        "front": "First Unpaired Letter: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-169",
-    "number": 169,
-    "title": "Majority Element",
-    "slug": "majority-element",
+    "id": "rc-017",
+    "number": 17,
+    "title": "Strict Majority Vote",
+    "slug": "strict-majority-vote",
     "difficulty": "Easy",
     "tags": "Array, Voting",
-    "url": "https://leetcode.com/problems/majority-element/",
     "context": "Input: a nonempty integer array with a guaranteed element appearing more than half the time. Return that value.",
     "examples": "[7,2,7,7,3] → 7.",
     "solution": "Maintain a candidate and a balance. Equal values reinforce it; different values cancel a vote. Removing unlike pairs cannot eliminate a strict majority, so the final candidate is the answer.",
@@ -580,29 +563,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Majority Element: what invariant or exchange argument makes the solution correct?",
+        "front": "Strict Majority Vote: what invariant or exchange argument makes the solution correct?",
         "back": "Maintain a candidate and a balance. Equal values reinforce it; different values cancel a vote. Removing unlike pairs cannot eliminate a strict majority, so the final candidate is the answer."
       },
       {
         "type": "Edge case",
-        "front": "Majority Element: what implementation trap should you check before submitting?",
+        "front": "Strict Majority Vote: what implementation trap should you check before submitting?",
         "back": "The guarantee matters. Without it, count the candidate in a second pass before claiming a majority."
       },
       {
         "type": "Complexity",
-        "front": "Majority Element: state the time and extra-space costs of this implementation.",
+        "front": "Strict Majority Vote: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-229",
-    "number": 229,
-    "title": "Majority Element II",
-    "slug": "majority-element-ii",
+    "id": "rc-018",
+    "number": 18,
+    "title": "Votes Above One Third",
+    "slug": "votes-above-one-third",
     "difficulty": "Medium",
     "tags": "Array, Voting",
-    "url": "https://leetcode.com/problems/majority-element-ii/",
     "context": "Input: an integer array. Return every value occurring strictly more than floor(n/3) times. There can be at most two such values; their existence is not guaranteed.",
     "examples": "[4,4,2,2,4,2,9] → [4,2] in either order.",
     "solution": "Track two candidate balances. Match existing candidates first, occupy an empty slot next, otherwise cancel one vote from both. Removing triples of distinct values preserves potential n/3 winners. Verify both survivors in a second pass.",
@@ -615,29 +597,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Majority Element II: what invariant or exchange argument makes the solution correct?",
+        "front": "Votes Above One Third: what invariant or exchange argument makes the solution correct?",
         "back": "Track two candidate balances. Match existing candidates first, occupy an empty slot next, otherwise cancel one vote from both. Removing triples of distinct values preserves potential n/3 winners. Verify both survivors in a second pass."
       },
       {
         "type": "Edge case",
-        "front": "Majority Element II: what implementation trap should you check before submitting?",
+        "front": "Votes Above One Third: what implementation trap should you check before submitting?",
         "back": "Candidate selection only produces possibilities. Verification is required, and duplicate candidates must not be counted twice."
       },
       {
         "type": "Complexity",
-        "front": "Majority Element II: state the time and extra-space costs of this implementation.",
+        "front": "Votes Above One Third: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1) excluding output."
       }
     ]
   },
   {
-    "id": "lc-27",
-    "number": 27,
-    "title": "Remove Element",
-    "slug": "remove-element",
+    "id": "rc-019",
+    "number": 19,
+    "title": "Filter a Value in Place",
+    "slug": "filter-a-value-in-place",
     "difficulty": "Easy",
     "tags": "Array, Two pointers",
-    "url": "https://leetcode.com/problems/remove-element/",
     "context": "Input: an integer array and a value to remove. Modify the array in place so its first k entries contain all other values, and return k. Entries after k are irrelevant; order need not be preserved.",
     "examples": "[5,2,5,3], remove 5 → k=2 with prefix [2,3].",
     "solution": "Use a write index for the next retained value. Scan each value once and copy only nonmatches. The prefix before write always contains exactly the retained elements seen so far.",
@@ -650,29 +631,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Remove Element: what invariant or exchange argument makes the solution correct?",
+        "front": "Filter a Value in Place: what invariant or exchange argument makes the solution correct?",
         "back": "Use a write index for the next retained value. Scan each value once and copy only nonmatches. The prefix before write always contains exactly the retained elements seen so far."
       },
       {
         "type": "Edge case",
-        "front": "Remove Element: what implementation trap should you check before submitting?",
+        "front": "Filter a Value in Place: what implementation trap should you check before submitting?",
         "back": "The judge checks only the first k entries. Do not mistake the backing array length for the logical output length."
       },
       {
         "type": "Complexity",
-        "front": "Remove Element: state the time and extra-space costs of this implementation.",
+        "front": "Filter a Value in Place: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-26",
-    "number": 26,
-    "title": "Remove Duplicates from Sorted Array",
-    "slug": "remove-duplicates-from-sorted-array",
+    "id": "rc-020",
+    "number": 20,
+    "title": "Collapse Sorted Runs",
+    "slug": "collapse-sorted-runs",
     "difficulty": "Easy",
     "tags": "Array, Two pointers",
-    "url": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/",
     "context": "Input: a nondecreasing integer array. Compact it in place so each distinct value appears once in the first k positions, preserving order, and return k.",
     "examples": "[1,1,4,4,6] → k=3, prefix [1,4,6].",
     "solution": "Keep a write pointer and append a scanned value only when it differs from the last written value. Sorted order makes all duplicates contiguous, so one comparison identifies each new group.",
@@ -685,29 +665,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Remove Duplicates from Sorted Array: what invariant or exchange argument makes the solution correct?",
+        "front": "Collapse Sorted Runs: what invariant or exchange argument makes the solution correct?",
         "back": "Keep a write pointer and append a scanned value only when it differs from the last written value. Sorted order makes all duplicates contiguous, so one comparison identifies each new group."
       },
       {
         "type": "Edge case",
-        "front": "Remove Duplicates from Sorted Array: what implementation trap should you check before submitting?",
+        "front": "Collapse Sorted Runs: what implementation trap should you check before submitting?",
         "back": "Compare against the retained prefix, and handle an empty prefix before reading write-1."
       },
       {
         "type": "Complexity",
-        "front": "Remove Duplicates from Sorted Array: state the time and extra-space costs of this implementation.",
+        "front": "Collapse Sorted Runs: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-80",
-    "number": 80,
-    "title": "Remove Duplicates from Sorted Array II",
-    "slug": "remove-duplicates-from-sorted-array-ii",
+    "id": "rc-021",
+    "number": 21,
+    "title": "Limit Each Run to Two",
+    "slug": "limit-each-run-to-two",
     "difficulty": "Medium",
     "tags": "Array, Two pointers",
-    "url": "https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/",
     "context": "Input: a nondecreasing array. Retain at most two copies of each distinct value in place, preserving order. Return the length of the retained prefix.",
     "examples": "[1,1,1,2,2,2] → k=4, prefix [1,1,2,2].",
     "solution": "Accept the first two values. Thereafter accept x only if it differs from output[write-2]. In sorted order, equality there means two copies of x are already retained.",
@@ -720,29 +699,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Remove Duplicates from Sorted Array II: what invariant or exchange argument makes the solution correct?",
+        "front": "Limit Each Run to Two: what invariant or exchange argument makes the solution correct?",
         "back": "Accept the first two values. Thereafter accept x only if it differs from output[write-2]. In sorted order, equality there means two copies of x are already retained."
       },
       {
         "type": "Edge case",
-        "front": "Remove Duplicates from Sorted Array II: what implementation trap should you check before submitting?",
+        "front": "Limit Each Run to Two: what implementation trap should you check before submitting?",
         "back": "The comparison uses write-2, not the original read index minus two, because discarded values change positions."
       },
       {
         "type": "Complexity",
-        "front": "Remove Duplicates from Sorted Array II: state the time and extra-space costs of this implementation.",
+        "front": "Limit Each Run to Two: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-283",
-    "number": 283,
-    "title": "Move Zeroes",
-    "slug": "move-zeroes",
+    "id": "rc-022",
+    "number": 22,
+    "title": "Shift Zeros to the Tail",
+    "slug": "shift-zeros-to-the-tail",
     "difficulty": "Easy",
     "tags": "Array, Two pointers",
-    "url": "https://leetcode.com/problems/move-zeroes/",
     "context": "Input: an integer array. Move every zero to the end in place while preserving the relative order of nonzero values.",
     "examples": "[0,4,0,2] → [4,2,0,0].",
     "solution": "Compact nonzero values into the prefix using a write index, then fill the remaining suffix with zeros. Stable scanning preserves the relative order of retained values.",
@@ -755,29 +733,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Move Zeroes: what invariant or exchange argument makes the solution correct?",
+        "front": "Shift Zeros to the Tail: what invariant or exchange argument makes the solution correct?",
         "back": "Compact nonzero values into the prefix using a write index, then fill the remaining suffix with zeros. Stable scanning preserves the relative order of retained values."
       },
       {
         "type": "Edge case",
-        "front": "Move Zeroes: what implementation trap should you check before submitting?",
+        "front": "Shift Zeros to the Tail: what implementation trap should you check before submitting?",
         "back": "Swapping every zero with the final element can change nonzero order, violating the requirement."
       },
       {
         "type": "Complexity",
-        "front": "Move Zeroes: state the time and extra-space costs of this implementation.",
+        "front": "Shift Zeros to the Tail: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-88",
-    "number": 88,
-    "title": "Merge Sorted Array",
-    "slug": "merge-sorted-array",
+    "id": "rc-023",
+    "number": 23,
+    "title": "Combine Sorted Buffers",
+    "slug": "combine-sorted-buffers",
     "difficulty": "Easy",
     "tags": "Array, Two pointers",
-    "url": "https://leetcode.com/problems/merge-sorted-array/",
     "context": "Input: sorted nums1 with m valid values and capacity m+n, plus sorted nums2 with n values. Merge into nums1 in nondecreasing order. Either valid portion may be empty.",
     "examples": "nums1=[2,6,0,0], m=2; nums2=[1,5] → [1,2,5,6].",
     "solution": "Fill nums1 from the back, choosing the larger remaining tail each time. Writing at the highest free index cannot overwrite an unread value in nums1.",
@@ -790,29 +767,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Merge Sorted Array: what invariant or exchange argument makes the solution correct?",
+        "front": "Combine Sorted Buffers: what invariant or exchange argument makes the solution correct?",
         "back": "Fill nums1 from the back, choosing the larger remaining tail each time. Writing at the highest free index cannot overwrite an unread value in nums1."
       },
       {
         "type": "Edge case",
-        "front": "Merge Sorted Array: what implementation trap should you check before submitting?",
+        "front": "Combine Sorted Buffers: what implementation trap should you check before submitting?",
         "back": "Forward writes overwrite valid nums1 values. Zero capacity placeholders are not part of the initial sorted data."
       },
       {
         "type": "Complexity",
-        "front": "Merge Sorted Array: state the time and extra-space costs of this implementation.",
+        "front": "Combine Sorted Buffers: state the time and extra-space costs of this implementation.",
         "back": "Time: O(m+n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-189",
-    "number": 189,
-    "title": "Rotate Array",
-    "slug": "rotate-array",
+    "id": "rc-024",
+    "number": 24,
+    "title": "Circular Array Shift",
+    "slug": "circular-array-shift",
     "difficulty": "Medium",
     "tags": "Array, Reversal",
-    "url": "https://leetcode.com/problems/rotate-array/",
     "context": "Input: a nonempty integer array and a nonnegative k. Rotate the array right by k positions in place; k may exceed its length.",
     "examples": "[1,2,3,4,5], k=2 → [4,5,1,2,3].",
     "solution": "Reduce k modulo n. Reverse the entire array, then reverse its first k values and remaining values separately. The first reversal exchanges the two blocks; the next two restore each block order.",
@@ -825,29 +801,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Rotate Array: what invariant or exchange argument makes the solution correct?",
+        "front": "Circular Array Shift: what invariant or exchange argument makes the solution correct?",
         "back": "Reduce k modulo n. Reverse the entire array, then reverse its first k values and remaining values separately. The first reversal exchanges the two blocks; the next two restore each block order."
       },
       {
         "type": "Edge case",
-        "front": "Rotate Array: what implementation trap should you check before submitting?",
+        "front": "Circular Array Shift: what implementation trap should you check before submitting?",
         "back": "Normalize k before indexing. With k=0, reversing the entire array twice restores the original."
       },
       {
         "type": "Complexity",
-        "front": "Rotate Array: state the time and extra-space costs of this implementation.",
+        "front": "Circular Array Shift: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-75",
-    "number": 75,
-    "title": "Sort Colors",
-    "slug": "sort-colors",
+    "id": "rc-025",
+    "number": 25,
+    "title": "Three-Way Color Partition",
+    "slug": "three-way-color-partition",
     "difficulty": "Medium",
     "tags": "Array, Three-way partition",
-    "url": "https://leetcode.com/problems/sort-colors/",
     "context": "Input: an array containing only 0, 1, and 2. Rearrange it in place into nondecreasing order without a library sort.",
     "examples": "[2,0,1,2,0] → [0,0,1,2,2].",
     "solution": "Maintain regions: before low are zeros, low through mid-1 are ones, after high are twos, and mid through high is unknown. Move 0 left, 2 right, and advance over 1 until the unknown region is empty.",
@@ -860,29 +835,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Sort Colors: what invariant or exchange argument makes the solution correct?",
+        "front": "Three-Way Color Partition: what invariant or exchange argument makes the solution correct?",
         "back": "Maintain regions: before low are zeros, low through mid-1 are ones, after high are twos, and mid through high is unknown. Move 0 left, 2 right, and advance over 1 until the unknown region is empty."
       },
       {
         "type": "Edge case",
-        "front": "Sort Colors: what implementation trap should you check before submitting?",
+        "front": "Three-Way Color Partition: what implementation trap should you check before submitting?",
         "back": "After swapping a 2 with high, do not advance mid: the incoming value has not been classified."
       },
       {
         "type": "Complexity",
-        "front": "Sort Colors: state the time and extra-space costs of this implementation.",
+        "front": "Three-Way Color Partition: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-31",
-    "number": 31,
-    "title": "Next Permutation",
-    "slug": "next-permutation",
+    "id": "rc-026",
+    "number": 26,
+    "title": "Next Lexicographic Ordering",
+    "slug": "next-lexicographic-ordering",
     "difficulty": "Medium",
     "tags": "Array, Two pointers",
-    "url": "https://leetcode.com/problems/next-permutation/",
     "context": "Input: a nonempty integer array, possibly with duplicates. Replace it in place with the next lexicographically greater permutation. If none exists, produce the smallest permutation.",
     "examples": "[1,4,3,2] → [2,1,3,4]; [3,2,1] → [1,2,3].",
     "solution": "Find the rightmost ascent: its suffix is nonincreasing and cannot improve without changing the pivot. Swap the pivot with the smallest larger suffix value, found from the right, then reverse the suffix into its smallest order.",
@@ -895,29 +869,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Next Permutation: what invariant or exchange argument makes the solution correct?",
+        "front": "Next Lexicographic Ordering: what invariant or exchange argument makes the solution correct?",
         "back": "Find the rightmost ascent: its suffix is nonincreasing and cannot improve without changing the pivot. Swap the pivot with the smallest larger suffix value, found from the right, then reverse the suffix into its smallest order."
       },
       {
         "type": "Edge case",
-        "front": "Next Permutation: what implementation trap should you check before submitting?",
+        "front": "Next Lexicographic Ordering: what implementation trap should you check before submitting?",
         "back": "Use strict greater-than for the successor. If there is no pivot, reverse the entire array."
       },
       {
         "type": "Complexity",
-        "front": "Next Permutation: state the time and extra-space costs of this implementation.",
+        "front": "Next Lexicographic Ordering: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-125",
-    "number": 125,
-    "title": "Valid Palindrome",
-    "slug": "valid-palindrome",
+    "id": "rc-027",
+    "number": 27,
+    "title": "Mirror Check with Normalization",
+    "slug": "mirror-check-with-normalization",
     "difficulty": "Easy",
     "tags": "String, Two pointers",
-    "url": "https://leetcode.com/problems/valid-palindrome/",
     "context": "Input: a string of printable ASCII characters. Ignore nonalphanumeric characters and letter case; return whether the remaining sequence is a palindrome. An empty cleaned sequence qualifies.",
     "examples": "\"No lemon, no melon!\" → true; \"race a car\" → false.",
     "solution": "Move pointers inward, skipping punctuation independently. Compare normalized endpoint characters; any mismatch disproves the palindrome. All previously consumed pairs match.",
@@ -930,29 +903,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Valid Palindrome: what invariant or exchange argument makes the solution correct?",
+        "front": "Mirror Check with Normalization: what invariant or exchange argument makes the solution correct?",
         "back": "Move pointers inward, skipping punctuation independently. Compare normalized endpoint characters; any mismatch disproves the palindrome. All previously consumed pairs match."
       },
       {
         "type": "Edge case",
-        "front": "Valid Palindrome: what implementation trap should you check before submitting?",
+        "front": "Mirror Check with Normalization: what implementation trap should you check before submitting?",
         "back": "Skip punctuation before comparing, and recheck pointer bounds when only punctuation remains."
       },
       {
         "type": "Complexity",
-        "front": "Valid Palindrome: state the time and extra-space costs of this implementation.",
+        "front": "Mirror Check with Normalization: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-680",
-    "number": 680,
-    "title": "Valid Palindrome II",
-    "slug": "valid-palindrome-ii",
+    "id": "rc-028",
+    "number": 28,
+    "title": "Mirror Check with One Deletion",
+    "slug": "mirror-check-with-one-deletion",
     "difficulty": "Easy",
     "tags": "String, Two pointers",
-    "url": "https://leetcode.com/problems/valid-palindrome-ii/",
     "context": "Input: lowercase English letters. Return whether deleting at most one character can make the string a palindrome. Deleting nothing is allowed.",
     "examples": "\"radkar\" → true by removing k; \"abc\" → false.",
     "solution": "Match inward until the first mismatch. Any successful single deletion must remove one of these two endpoints; test both remaining ranges as ordinary palindromes.",
@@ -965,29 +937,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Valid Palindrome II: what invariant or exchange argument makes the solution correct?",
+        "front": "Mirror Check with One Deletion: what invariant or exchange argument makes the solution correct?",
         "back": "Match inward until the first mismatch. Any successful single deletion must remove one of these two endpoints; test both remaining ranges as ordinary palindromes."
       },
       {
         "type": "Edge case",
-        "front": "Valid Palindrome II: what implementation trap should you check before submitting?",
+        "front": "Mirror Check with One Deletion: what implementation trap should you check before submitting?",
         "back": "Try both deletions at the first mismatch. Greedily choosing only one side can reject a valid answer."
       },
       {
         "type": "Complexity",
-        "front": "Valid Palindrome II: state the time and extra-space costs of this implementation.",
+        "front": "Mirror Check with One Deletion: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-167",
-    "number": 167,
-    "title": "Two Sum II - Input Array Is Sorted",
-    "slug": "two-sum-ii-input-array-is-sorted",
+    "id": "rc-029",
+    "number": 29,
+    "title": "Target Pair in Sorted Data",
+    "slug": "target-pair-in-sorted-data",
     "difficulty": "Medium",
     "tags": "Array, Two pointers",
-    "url": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
     "context": "Input: a nondecreasing integer array and target with exactly one valid pair. Return the two distinct positions using one-based indices and constant extra space.",
     "examples": "[1,4,6,8], target 10 → [2,3].",
     "solution": "Compare the sum of the smallest and largest remaining values. If too small, the left value cannot pair with any remaining value, so discard it. If too large, discard the right value analogously.",
@@ -1000,29 +971,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Two Sum II - Input Array Is Sorted: what invariant or exchange argument makes the solution correct?",
+        "front": "Target Pair in Sorted Data: what invariant or exchange argument makes the solution correct?",
         "back": "Compare the sum of the smallest and largest remaining values. If too small, the left value cannot pair with any remaining value, so discard it. If too large, discard the right value analogously."
       },
       {
         "type": "Edge case",
-        "front": "Two Sum II - Input Array Is Sorted: what implementation trap should you check before submitting?",
+        "front": "Target Pair in Sorted Data: what implementation trap should you check before submitting?",
         "back": "Return one-based indices. Equal values can be used when they occupy different positions."
       },
       {
         "type": "Complexity",
-        "front": "Two Sum II - Input Array Is Sorted: state the time and extra-space costs of this implementation.",
+        "front": "Target Pair in Sorted Data: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-15",
-    "number": 15,
-    "title": "3Sum",
-    "slug": "3sum",
+    "id": "rc-030",
+    "number": 30,
+    "title": "Zero-Sum Triples",
+    "slug": "zero-sum-triples",
     "difficulty": "Medium",
     "tags": "Array, Sorting, Two pointers",
-    "url": "https://leetcode.com/problems/3sum/",
     "context": "Input: an integer array with at least three values, each between -100000 and 100000. Return all distinct value triples summing to zero using three distinct indices. Output order is arbitrary.",
     "examples": "[-2,0,1,1,2] → [[-2,0,2],[-2,1,1]].",
     "solution": "Sort, fix each distinct first value, and solve a two-pointer pair sum in the suffix. Monotonic sums justify pointer moves. Skip equal fixed values and equal endpoint values after a match to emit each value triple once.",
@@ -1035,29 +1005,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "3Sum: what invariant or exchange argument makes the solution correct?",
+        "front": "Zero-Sum Triples: what invariant or exchange argument makes the solution correct?",
         "back": "Sort, fix each distinct first value, and solve a two-pointer pair sum in the suffix. Monotonic sums justify pointer moves. Skip equal fixed values and equal endpoint values after a match to emit each value triple once."
       },
       {
         "type": "Edge case",
-        "front": "3Sum: what implementation trap should you check before submitting?",
+        "front": "Zero-Sum Triples: what implementation trap should you check before submitting?",
         "back": "Deduplicate values, not indices. Two equal numbers at distinct indices may belong to a valid triple."
       },
       {
         "type": "Complexity",
-        "front": "3Sum: state the time and extra-space costs of this implementation.",
+        "front": "Zero-Sum Triples: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n²). Extra space: O(log n) sorting stack, excluding output."
       }
     ]
   },
   {
-    "id": "lc-16",
-    "number": 16,
-    "title": "3Sum Closest",
-    "slug": "3sum-closest",
+    "id": "rc-031",
+    "number": 31,
+    "title": "Nearest Triple Total",
+    "slug": "nearest-triple-total",
     "difficulty": "Medium",
     "tags": "Array, Sorting, Two pointers",
-    "url": "https://leetcode.com/problems/3sum-closest/",
     "context": "Input: at least three integers and a target; values and target are within the problem bounds so triple sums fit int. Return the sum of a distinct-index triple closest to the target. The answer is guaranteed unique.",
     "examples": "[1,3,6,9], target 12 → 13 from 1+3+9.",
     "solution": "Sort and fix the first index. Move two suffix pointers according to whether the sum is below or above target, recording the smallest absolute difference. Discarded endpoint pairs cannot improve in the direction needed.",
@@ -1070,29 +1039,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "3Sum Closest: what invariant or exchange argument makes the solution correct?",
+        "front": "Nearest Triple Total: what invariant or exchange argument makes the solution correct?",
         "back": "Sort and fix the first index. Move two suffix pointers according to whether the sum is below or above target, recording the smallest absolute difference. Discarded endpoint pairs cannot improve in the direction needed."
       },
       {
         "type": "Edge case",
-        "front": "3Sum Closest: what implementation trap should you check before submitting?",
+        "front": "Nearest Triple Total: what implementation trap should you check before submitting?",
         "back": "Return the sum, not the distance. Initialize best from an actual triple."
       },
       {
         "type": "Complexity",
-        "front": "3Sum Closest: state the time and extra-space costs of this implementation.",
+        "front": "Nearest Triple Total: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n²). Extra space: O(log n) sorting stack."
       }
     ]
   },
   {
-    "id": "lc-18",
-    "number": 18,
-    "title": "4Sum",
-    "slug": "4sum",
+    "id": "rc-032",
+    "number": 32,
+    "title": "Four-Value Target",
+    "slug": "four-value-target",
     "difficulty": "Medium",
     "tags": "Array, Sorting, Two pointers",
-    "url": "https://leetcode.com/problems/4sum/",
     "context": "Input: integers and a target, potentially near ±10^9. Return distinct quadruples of values using four distinct indices whose sum is target. Fewer than four inputs yield an empty result.",
     "examples": "[-2,-1,0,1,2], target 0 → [[-2,-1,1,2]].",
     "solution": "Sort, fix two distinct indices, then use inward pointers on the suffix. Skip repeated values at each fixed level and after each match. Use long for the sum so comparisons preserve their meaning.",
@@ -1105,29 +1073,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "4Sum: what invariant or exchange argument makes the solution correct?",
+        "front": "Four-Value Target: what invariant or exchange argument makes the solution correct?",
         "back": "Sort, fix two distinct indices, then use inward pointers on the suffix. Skip repeated values at each fixed level and after each match. Use long for the sum so comparisons preserve their meaning."
       },
       {
         "type": "Edge case",
-        "front": "4Sum: what implementation trap should you check before submitting?",
+        "front": "Four-Value Target: what implementation trap should you check before submitting?",
         "back": "Cast before adding: casting an already overflowed int sum does not recover the correct result."
       },
       {
         "type": "Complexity",
-        "front": "4Sum: state the time and extra-space costs of this implementation.",
+        "front": "Four-Value Target: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n³). Extra space: O(log n) sorting stack, excluding output."
       }
     ]
   },
   {
-    "id": "lc-11",
-    "number": 11,
-    "title": "Container With Most Water",
-    "slug": "container-with-most-water",
+    "id": "rc-033",
+    "number": 33,
+    "title": "Widest Reservoir by Capacity",
+    "slug": "widest-reservoir-by-capacity",
     "difficulty": "Medium",
     "tags": "Array, Two pointers",
-    "url": "https://leetcode.com/problems/container-with-most-water/",
     "context": "Input: at least two nonnegative heights at unit-spaced x coordinates. Choose two vertical lines and return the maximum container area; area is their separation times the shorter height.",
     "examples": "[3,1,4,2] → 6 using positions 0 and 3.",
     "solution": "Start at the outermost pair and record its area. Move the shorter line inward: retaining that line while reducing width cannot improve this pair. This safely removes every inferior pair containing that endpoint.",
@@ -1140,29 +1107,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Container With Most Water: what invariant or exchange argument makes the solution correct?",
+        "front": "Widest Reservoir by Capacity: what invariant or exchange argument makes the solution correct?",
         "back": "Start at the outermost pair and record its area. Move the shorter line inward: retaining that line while reducing width cannot improve this pair. This safely removes every inferior pair containing that endpoint."
       },
       {
         "type": "Edge case",
-        "front": "Container With Most Water: what implementation trap should you check before submitting?",
+        "front": "Widest Reservoir by Capacity: what implementation trap should you check before submitting?",
         "back": "The container is limited by the shorter wall, not the sum of heights. This is not the trapped-water problem."
       },
       {
         "type": "Complexity",
-        "front": "Container With Most Water: state the time and extra-space costs of this implementation.",
+        "front": "Widest Reservoir by Capacity: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-42",
-    "number": 42,
-    "title": "Trapping Rain Water",
-    "slug": "trapping-rain-water",
+    "id": "rc-034",
+    "number": 34,
+    "title": "Water Above a Skyline",
+    "slug": "water-above-a-skyline",
     "difficulty": "Hard",
     "tags": "Array, Two pointers",
-    "url": "https://leetcode.com/problems/trapping-rain-water/",
     "context": "Input: nonnegative bar heights with unit widths. Return the total water trapped between bars after rain. There are at most 20000 bars of height at most 100000.",
     "examples": "[3,0,2,0,4] → 7: depths 3,1,3 at the interior positions.",
     "solution": "Track left and right maxima while moving the side with the smaller current height. That side has a sufficient opposite boundary, so its water depth is determined by its running maximum. Each position is finalized once.",
@@ -1175,29 +1141,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Trapping Rain Water: what invariant or exchange argument makes the solution correct?",
+        "front": "Water Above a Skyline: what invariant or exchange argument makes the solution correct?",
         "back": "Track left and right maxima while moving the side with the smaller current height. That side has a sufficient opposite boundary, so its water depth is determined by its running maximum. Each position is finalized once."
       },
       {
         "type": "Edge case",
-        "front": "Trapping Rain Water: what implementation trap should you check before submitting?",
+        "front": "Water Above a Skyline: what implementation trap should you check before submitting?",
         "back": "Add boundaryMaximum-height only after updating the boundary maximum, preventing negative water."
       },
       {
         "type": "Complexity",
-        "front": "Trapping Rain Water: state the time and extra-space costs of this implementation.",
+        "front": "Water Above a Skyline: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-977",
-    "number": 977,
-    "title": "Squares of a Sorted Array",
-    "slug": "squares-of-a-sorted-array",
+    "id": "rc-035",
+    "number": 35,
+    "title": "Sorted Square Values",
+    "slug": "sorted-square-values",
     "difficulty": "Easy",
     "tags": "Array, Two pointers",
-    "url": "https://leetcode.com/problems/squares-of-a-sorted-array/",
     "context": "Input: nondecreasing integers with magnitudes at most 10000. Return their squares in nondecreasing order in linear time.",
     "examples": "[-5,-1,2,4] → [1,4,16,25].",
     "solution": "The largest remaining absolute value lies at an endpoint. Compare endpoint squares and fill the output from right to left, removing the larger endpoint each time.",
@@ -1210,29 +1175,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Squares of a Sorted Array: what invariant or exchange argument makes the solution correct?",
+        "front": "Sorted Square Values: what invariant or exchange argument makes the solution correct?",
         "back": "The largest remaining absolute value lies at an endpoint. Compare endpoint squares and fill the output from right to left, removing the larger endpoint each time."
       },
       {
         "type": "Edge case",
-        "front": "Squares of a Sorted Array: what implementation trap should you check before submitting?",
+        "front": "Sorted Square Values: what implementation trap should you check before submitting?",
         "back": "Squaring preserves order among nonnegatives but reverses order among negatives."
       },
       {
         "type": "Complexity",
-        "front": "Squares of a Sorted Array: state the time and extra-space costs of this implementation.",
+        "front": "Sorted Square Values: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(n) output; O(1) auxiliary."
       }
     ]
   },
   {
-    "id": "lc-344",
-    "number": 344,
-    "title": "Reverse String",
-    "slug": "reverse-string",
+    "id": "rc-036",
+    "number": 36,
+    "title": "Reverse a Character Buffer",
+    "slug": "reverse-a-character-buffer",
     "difficulty": "Easy",
     "tags": "String, Two pointers",
-    "url": "https://leetcode.com/problems/reverse-string/",
     "context": "Input: a mutable character array. Reverse its characters in place using constant extra memory; return no separate array.",
     "examples": "[c,o,d,e] → [e,d,o,c].",
     "solution": "Swap symmetric endpoints and move inward. After each swap, both endpoint characters are in their final positions; the unprocessed interval strictly shrinks.",
@@ -1245,29 +1209,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Reverse String: what invariant or exchange argument makes the solution correct?",
+        "front": "Reverse a Character Buffer: what invariant or exchange argument makes the solution correct?",
         "back": "Swap symmetric endpoints and move inward. After each swap, both endpoint characters are in their final positions; the unprocessed interval strictly shrinks."
       },
       {
         "type": "Edge case",
-        "front": "Reverse String: what implementation trap should you check before submitting?",
+        "front": "Reverse a Character Buffer: what implementation trap should you check before submitting?",
         "back": "Stop when left meets right so the middle character of an odd-length input stays in place."
       },
       {
         "type": "Complexity",
-        "front": "Reverse String: state the time and extra-space costs of this implementation.",
+        "front": "Reverse a Character Buffer: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-345",
-    "number": 345,
-    "title": "Reverse Vowels of a String",
-    "slug": "reverse-vowels-of-a-string",
+    "id": "rc-037",
+    "number": 37,
+    "title": "Swap Vowels from the Ends",
+    "slug": "swap-vowels-from-the-ends",
     "difficulty": "Easy",
     "tags": "String, Two pointers",
-    "url": "https://leetcode.com/problems/reverse-vowels-of-a-string/",
     "context": "Input: a string. Reverse only the positions occupied by English vowels a,e,i,o,u in either case, preserving all other characters and the case of moved characters. Return the resulting string.",
     "examples": "\"Leet\" → \"Leet\"; \"coding\" → \"cidong\".",
     "solution": "Scan inward to the next vowel at each end, then swap those two vowels. Nonvowel positions never move; each vowel pair reaches its final reversed position.",
@@ -1280,29 +1243,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Reverse Vowels of a String: what invariant or exchange argument makes the solution correct?",
+        "front": "Swap Vowels from the Ends: what invariant or exchange argument makes the solution correct?",
         "back": "Scan inward to the next vowel at each end, then swap those two vowels. Nonvowel positions never move; each vowel pair reaches its final reversed position."
       },
       {
         "type": "Edge case",
-        "front": "Reverse Vowels of a String: what implementation trap should you check before submitting?",
+        "front": "Swap Vowels from the Ends: what implementation trap should you check before submitting?",
         "back": "Uppercase vowels must be recognized. Do not lowercase the output itself."
       },
       {
         "type": "Complexity",
-        "front": "Reverse Vowels of a String: state the time and extra-space costs of this implementation.",
+        "front": "Swap Vowels from the Ends: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(n) mutable character copy."
       }
     ]
   },
   {
-    "id": "lc-443",
-    "number": 443,
-    "title": "String Compression",
-    "slug": "string-compression",
+    "id": "rc-038",
+    "number": 38,
+    "title": "Pack Character Runs",
+    "slug": "pack-character-runs",
     "difficulty": "Medium",
     "tags": "String, Two pointers",
-    "url": "https://leetcode.com/problems/string-compression/",
     "context": "Input: a mutable character array. Replace each consecutive run by its character followed by the decimal count only when the count exceeds one. Return the new prefix length, using constant auxiliary space.",
     "examples": "aaabbc → a3b2c, length 5; a single x remains x.",
     "solution": "Read one maximal run at a time and write its character and count to the front. Encoded runs never exceed their original lengths, so writing cannot overtake unread input.",
@@ -1315,29 +1277,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "String Compression: what invariant or exchange argument makes the solution correct?",
+        "front": "Pack Character Runs: what invariant or exchange argument makes the solution correct?",
         "back": "Read one maximal run at a time and write its character and count to the front. Encoded runs never exceed their original lengths, so writing cannot overtake unread input."
       },
       {
         "type": "Edge case",
-        "front": "String Compression: what implementation trap should you check before submitting?",
+        "front": "Pack Character Runs: what implementation trap should you check before submitting?",
         "back": "Counts of ten or more occupy multiple characters. Return the written length, not a new string."
       },
       {
         "type": "Complexity",
-        "front": "String Compression: state the time and extra-space costs of this implementation.",
+        "front": "Pack Character Runs: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1), bounded count digits."
       }
     ]
   },
   {
-    "id": "lc-3",
-    "number": 3,
-    "title": "Longest Substring Without Repeating Characters",
-    "slug": "longest-substring-without-repeating-characters",
+    "id": "rc-039",
+    "number": 39,
+    "title": "Longest Unique Window",
+    "slug": "longest-unique-window",
     "difficulty": "Medium",
     "tags": "String, Sliding window",
-    "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
     "context": "Input: a string of English letters, digits, symbols, and spaces, possibly empty. Return the maximum length of a contiguous substring with no repeated characters.",
     "examples": "\"abcaef\" → 5 from \"bcaef\".",
     "solution": "Track the last index of each character and a left boundary. On seeing a repeated character, move left past its previous occurrence only if that occurrence is inside the window. The current window remains duplicate-free.",
@@ -1350,29 +1311,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Longest Substring Without Repeating Characters: what invariant or exchange argument makes the solution correct?",
+        "front": "Longest Unique Window: what invariant or exchange argument makes the solution correct?",
         "back": "Track the last index of each character and a left boundary. On seeing a repeated character, move left past its previous occurrence only if that occurrence is inside the window. The current window remains duplicate-free."
       },
       {
         "type": "Edge case",
-        "front": "Longest Substring Without Repeating Characters: what implementation trap should you check before submitting?",
+        "front": "Longest Unique Window: what implementation trap should you check before submitting?",
         "back": "Never move left backward when a repeated character lies before the window; use max(left,last+1)."
       },
       {
         "type": "Complexity",
-        "front": "Longest Substring Without Repeating Characters: state the time and extra-space costs of this implementation.",
+        "front": "Longest Unique Window: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(alphabet size)."
       }
     ]
   },
   {
-    "id": "lc-76",
-    "number": 76,
-    "title": "Minimum Window Substring",
-    "slug": "minimum-window-substring",
+    "id": "rc-040",
+    "number": 40,
+    "title": "Shortest Covering Window",
+    "slug": "shortest-covering-window",
     "difficulty": "Hard",
     "tags": "String, Sliding window",
-    "url": "https://leetcode.com/problems/minimum-window-substring/",
     "context": "Input: nonempty source and target strings of English letters, including both cases. Return the shortest source substring covering every target occurrence, including duplicates. Return an empty string if impossible; the answer is unique.",
     "examples": "source \"cabefab\", target \"aab\" → \"abefa\".",
     "solution": "Maintain deficit counts and the total number of target occurrences still missing. Expand until missing is zero, then shrink while valid and record shorter windows. Removing a required occurrence makes the window invalid and triggers expansion again.",
@@ -1385,29 +1345,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Minimum Window Substring: what invariant or exchange argument makes the solution correct?",
+        "front": "Shortest Covering Window: what invariant or exchange argument makes the solution correct?",
         "back": "Maintain deficit counts and the total number of target occurrences still missing. Expand until missing is zero, then shrink while valid and record shorter windows. Removing a required occurrence makes the window invalid and triggers expansion again."
       },
       {
         "type": "Edge case",
-        "front": "Minimum Window Substring: what implementation trap should you check before submitting?",
+        "front": "Shortest Covering Window: what implementation trap should you check before submitting?",
         "back": "Repeated target letters are separate requirements. A set of required characters is insufficient."
       },
       {
         "type": "Complexity",
-        "front": "Minimum Window Substring: state the time and extra-space costs of this implementation.",
+        "front": "Shortest Covering Window: state the time and extra-space costs of this implementation.",
         "back": "Time: O(source length + target length). Extra space: O(1), ASCII counters."
       }
     ]
   },
   {
-    "id": "lc-424",
-    "number": 424,
-    "title": "Longest Repeating Character Replacement",
-    "slug": "longest-repeating-character-replacement",
+    "id": "rc-041",
+    "number": 41,
+    "title": "Uniform Window with Replacements",
+    "slug": "uniform-window-with-replacements",
     "difficulty": "Medium",
     "tags": "String, Sliding window",
-    "url": "https://leetcode.com/problems/longest-repeating-character-replacement/",
     "context": "Input: an uppercase-English string and a nonnegative replacement budget k. Return the greatest substring length that can become one repeated letter after changing at most k characters.",
     "examples": "\"ABABA\", k=1 → 3; any length-4 window needs two changes.",
     "solution": "Keep a window and its letter counts. It is feasible exactly when window length minus its largest letter count is at most k. Recompute that largest count over the fixed 26-letter alphabet while shrinking to preserve an exactly valid window.",
@@ -1420,29 +1379,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Longest Repeating Character Replacement: what invariant or exchange argument makes the solution correct?",
+        "front": "Uniform Window with Replacements: what invariant or exchange argument makes the solution correct?",
         "back": "Keep a window and its letter counts. It is feasible exactly when window length minus its largest letter count is at most k. Recompute that largest count over the fixed 26-letter alphabet while shrinking to preserve an exactly valid window."
       },
       {
         "type": "Edge case",
-        "front": "Longest Repeating Character Replacement: what implementation trap should you check before submitting?",
+        "front": "Uniform Window with Replacements: what implementation trap should you check before submitting?",
         "back": "The most frequent letter may change after removing the left endpoint; this implementation recomputes it to keep the invariant exact."
       },
       {
         "type": "Complexity",
-        "front": "Longest Repeating Character Replacement: state the time and extra-space costs of this implementation.",
+        "front": "Uniform Window with Replacements: state the time and extra-space costs of this implementation.",
         "back": "Time: O(26n), hence O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-567",
-    "number": 567,
-    "title": "Permutation in String",
-    "slug": "permutation-in-string",
+    "id": "rc-042",
+    "number": 42,
+    "title": "Detect a Rearranged Pattern",
+    "slug": "detect-a-rearranged-pattern",
     "difficulty": "Medium",
     "tags": "String, Sliding window",
-    "url": "https://leetcode.com/problems/permutation-in-string/",
     "context": "Input: lowercase strings s1 and s2. Return whether a contiguous substring of s2 is a permutation of all characters in s1. Multiplicities matter.",
     "examples": "s1=\"ac\", s2=\"xxcayy\" → true from ca.",
     "solution": "Maintain counts for a fixed window of length s1 in s2. Add the entering character and remove the leaving one. Equal 26-letter count vectors mean the window is an anagram.",
@@ -1455,29 +1413,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Permutation in String: what invariant or exchange argument makes the solution correct?",
+        "front": "Detect a Rearranged Pattern: what invariant or exchange argument makes the solution correct?",
         "back": "Maintain counts for a fixed window of length s1 in s2. Add the entering character and remove the leaving one. Equal 26-letter count vectors mean the window is an anagram."
       },
       {
         "type": "Edge case",
-        "front": "Permutation in String: what implementation trap should you check before submitting?",
+        "front": "Detect a Rearranged Pattern: what implementation trap should you check before submitting?",
         "back": "The window length must equal s1.length; a larger window containing the letters does not qualify."
       },
       {
         "type": "Complexity",
-        "front": "Permutation in String: state the time and extra-space costs of this implementation.",
+        "front": "Detect a Rearranged Pattern: state the time and extra-space costs of this implementation.",
         "back": "Time: O(26n+m), hence O(n+m). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-438",
-    "number": 438,
-    "title": "Find All Anagrams in a String",
-    "slug": "find-all-anagrams-in-a-string",
+    "id": "rc-043",
+    "number": 43,
+    "title": "Locate Anagram Windows",
+    "slug": "locate-anagram-windows",
     "difficulty": "Medium",
     "tags": "String, Sliding window",
-    "url": "https://leetcode.com/problems/find-all-anagrams-in-a-string/",
     "context": "Input: lowercase source s and nonempty pattern p. Return every starting index of a length-p substring that has exactly the same letter counts as p. Overlapping matches count.",
     "examples": "s=\"abab\", p=\"ab\" → [0,1,2].",
     "solution": "Slide a fixed-size frequency window through s. Once it has p.length characters, compare its counts with the pattern and record the window start on equality. Update one entering and one leaving letter per shift.",
@@ -1490,29 +1447,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Find All Anagrams in a String: what invariant or exchange argument makes the solution correct?",
+        "front": "Locate Anagram Windows: what invariant or exchange argument makes the solution correct?",
         "back": "Slide a fixed-size frequency window through s. Once it has p.length characters, compare its counts with the pattern and record the window start on equality. Update one entering and one leaving letter per shift."
       },
       {
         "type": "Edge case",
-        "front": "Find All Anagrams in a String: what implementation trap should you check before submitting?",
+        "front": "Locate Anagram Windows: what implementation trap should you check before submitting?",
         "back": "Do not skip ahead after a match: valid windows can overlap."
       },
       {
         "type": "Complexity",
-        "front": "Find All Anagrams in a String: state the time and extra-space costs of this implementation.",
+        "front": "Locate Anagram Windows: state the time and extra-space costs of this implementation.",
         "back": "Time: O(26n+m), hence O(n+m). Extra space: O(1) excluding output."
       }
     ]
   },
   {
-    "id": "lc-209",
-    "number": 209,
-    "title": "Minimum Size Subarray Sum",
-    "slug": "minimum-size-subarray-sum",
+    "id": "rc-044",
+    "number": 44,
+    "title": "Shortest Slice Meeting a Threshold",
+    "slug": "shortest-slice-meeting-a-threshold",
     "difficulty": "Medium",
     "tags": "Array, Sliding window",
-    "url": "https://leetcode.com/problems/minimum-size-subarray-sum/",
     "context": "Input: positive integers and a positive target. Return the minimum length of a contiguous segment whose sum is at least target, or zero if none exists.",
     "examples": "[1,4,2,3], target 6 → 2 from [4,2].",
     "solution": "Expand the right endpoint and add its value. While the sum meets the target, record the length and remove from the left. Positivity makes shrinking decrease the sum, so the first invalid state ends useful shrinking.",
@@ -1525,29 +1481,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Minimum Size Subarray Sum: what invariant or exchange argument makes the solution correct?",
+        "front": "Shortest Slice Meeting a Threshold: what invariant or exchange argument makes the solution correct?",
         "back": "Expand the right endpoint and add its value. While the sum meets the target, record the length and remove from the left. Positivity makes shrinking decrease the sum, so the first invalid state ends useful shrinking."
       },
       {
         "type": "Edge case",
-        "front": "Minimum Size Subarray Sum: what implementation trap should you check before submitting?",
+        "front": "Shortest Slice Meeting a Threshold: what implementation trap should you check before submitting?",
         "back": "The positivity assumption is essential. Negative values can make shrinking increase the sum and invalidate this reasoning."
       },
       {
         "type": "Complexity",
-        "front": "Minimum Size Subarray Sum: state the time and extra-space costs of this implementation.",
+        "front": "Shortest Slice Meeting a Threshold: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-713",
-    "number": 713,
-    "title": "Subarray Product Less Than K",
-    "slug": "subarray-product-less-than-k",
+    "id": "rc-045",
+    "number": 45,
+    "title": "Count Low-Product Windows",
+    "slug": "count-low-product-windows",
     "difficulty": "Medium",
     "tags": "Array, Sliding window",
-    "url": "https://leetcode.com/problems/subarray-product-less-than-k/",
     "context": "Input: positive integers up to 1000 and nonnegative k up to 10^6. Count nonempty contiguous subarrays whose product is strictly less than k.",
     "examples": "[2,3,4], k=10 → 4: three singletons and [2,3].",
     "solution": "Maintain the longest valid window ending at right by dividing away left values while product>=k. Every suffix of this positive-integer window is also valid, contributing right-left+1 new subarrays.",
@@ -1560,29 +1515,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Subarray Product Less Than K: what invariant or exchange argument makes the solution correct?",
+        "front": "Count Low-Product Windows: what invariant or exchange argument makes the solution correct?",
         "back": "Maintain the longest valid window ending at right by dividing away left values while product>=k. Every suffix of this positive-integer window is also valid, contributing right-left+1 new subarrays."
       },
       {
         "type": "Edge case",
-        "front": "Subarray Product Less Than K: what implementation trap should you check before submitting?",
+        "front": "Count Low-Product Windows: what implementation trap should you check before submitting?",
         "back": "Return zero immediately for k<=1. Strict inequality means product equal to k is invalid."
       },
       {
         "type": "Complexity",
-        "front": "Subarray Product Less Than K: state the time and extra-space costs of this implementation.",
+        "front": "Count Low-Product Windows: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-1004",
-    "number": 1004,
-    "title": "Max Consecutive Ones III",
-    "slug": "max-consecutive-ones-iii",
+    "id": "rc-046",
+    "number": 46,
+    "title": "Longest Run After Bit Flips",
+    "slug": "longest-run-after-bit-flips",
     "difficulty": "Medium",
     "tags": "Array, Sliding window",
-    "url": "https://leetcode.com/problems/max-consecutive-ones-iii/",
     "context": "Input: a binary array and a nonnegative k. Return the longest contiguous segment that can consist entirely of ones after flipping at most k zeros.",
     "examples": "[1,0,1,0,1], k=1 → 3.",
     "solution": "Count zeros in the current window. Expand right, then move left until at most k zeros remain. The resulting longest valid window ending at right is a candidate for the answer.",
@@ -1595,29 +1549,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Max Consecutive Ones III: what invariant or exchange argument makes the solution correct?",
+        "front": "Longest Run After Bit Flips: what invariant or exchange argument makes the solution correct?",
         "back": "Count zeros in the current window. Expand right, then move left until at most k zeros remain. The resulting longest valid window ending at right is a candidate for the answer."
       },
       {
         "type": "Edge case",
-        "front": "Max Consecutive Ones III: what implementation trap should you check before submitting?",
+        "front": "Longest Run After Bit Flips: what implementation trap should you check before submitting?",
         "back": "Count zeros, not the number of runs of zeros; each zero consumes one flip."
       },
       {
         "type": "Complexity",
-        "front": "Max Consecutive Ones III: state the time and extra-space costs of this implementation.",
+        "front": "Longest Run After Bit Flips: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-904",
-    "number": 904,
-    "title": "Fruit Into Baskets",
-    "slug": "fruit-into-baskets",
+    "id": "rc-047",
+    "number": 47,
+    "title": "Longest Two-Category Window",
+    "slug": "longest-two-category-window",
     "difficulty": "Medium",
     "tags": "Array, Sliding window, Hash map",
-    "url": "https://leetcode.com/problems/fruit-into-baskets/",
     "context": "Input: fruit types listed in tree order. Starting anywhere, collect one fruit from each consecutive tree until you would need more than two fruit types. Return the maximum number collected.",
     "examples": "[1,2,1,3,3] → 3; [2,1,2] is another valid three-tree pattern.",
     "solution": "Maintain a frequency map for the window and shrink until it contains at most two distinct keys. The window then models exactly the two available baskets, and its length is the collected count.",
@@ -1630,29 +1583,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Fruit Into Baskets: what invariant or exchange argument makes the solution correct?",
+        "front": "Longest Two-Category Window: what invariant or exchange argument makes the solution correct?",
         "back": "Maintain a frequency map for the window and shrink until it contains at most two distinct keys. The window then models exactly the two available baskets, and its length is the collected count."
       },
       {
         "type": "Edge case",
-        "front": "Fruit Into Baskets: what implementation trap should you check before submitting?",
+        "front": "Longest Two-Category Window: what implementation trap should you check before submitting?",
         "back": "Remove keys when their counts reach zero; otherwise map size overstates the number of active types."
       },
       {
         "type": "Complexity",
-        "front": "Fruit Into Baskets: state the time and extra-space costs of this implementation.",
+        "front": "Longest Two-Category Window: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n) expected. Extra space: O(1), at most three transient types."
       }
     ]
   },
   {
-    "id": "lc-1456",
-    "number": 1456,
-    "title": "Maximum Number of Vowels in a Substring of Given Length",
-    "slug": "maximum-number-of-vowels-in-a-substring-of-given-length",
+    "id": "rc-048",
+    "number": 48,
+    "title": "Vowel Density in a Fixed Window",
+    "slug": "vowel-density-in-a-fixed-window",
     "difficulty": "Medium",
     "tags": "String, Sliding window",
-    "url": "https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/",
     "context": "Input: a lowercase-English string and k between 1 and its length. Return the largest number of a,e,i,o,u occurring in any substring of exactly k characters.",
     "examples": "\"education\", k=3 → 2.",
     "solution": "Keep the vowel count in a fixed-length sliding window. Add the entering character contribution and subtract the leaving contribution. After the first full window, maximize this exact count.",
@@ -1665,29 +1617,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Maximum Number of Vowels in a Substring of Given Length: what invariant or exchange argument makes the solution correct?",
+        "front": "Vowel Density in a Fixed Window: what invariant or exchange argument makes the solution correct?",
         "back": "Keep the vowel count in a fixed-length sliding window. Add the entering character contribution and subtract the leaving contribution. After the first full window, maximize this exact count."
       },
       {
         "type": "Edge case",
-        "front": "Maximum Number of Vowels in a Substring of Given Length: what implementation trap should you check before submitting?",
+        "front": "Vowel Density in a Fixed Window: what implementation trap should you check before submitting?",
         "back": "Do not compare partial windows before k characters have arrived."
       },
       {
         "type": "Complexity",
-        "front": "Maximum Number of Vowels in a Substring of Given Length: state the time and extra-space costs of this implementation.",
+        "front": "Vowel Density in a Fixed Window: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-643",
-    "number": 643,
-    "title": "Maximum Average Subarray I",
-    "slug": "maximum-average-subarray-i",
+    "id": "rc-049",
+    "number": 49,
+    "title": "Best Fixed-Width Average",
+    "slug": "best-fixed-width-average",
     "difficulty": "Easy",
     "tags": "Array, Sliding window",
-    "url": "https://leetcode.com/problems/maximum-average-subarray-i/",
     "context": "Input: signed integers and k between 1 and array length. Return the greatest average among all contiguous length-k subarrays. The answer is a floating-point value.",
     "examples": "[-4,2,6,0], k=2 → 4.0 from [2,6].",
     "solution": "Every candidate has the same denominator k, so maximize its sum. Compute the first sum, then add one entering and subtract one leaving value per shift. Divide the maximum by k using floating-point arithmetic.",
@@ -1700,29 +1651,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Maximum Average Subarray I: what invariant or exchange argument makes the solution correct?",
+        "front": "Best Fixed-Width Average: what invariant or exchange argument makes the solution correct?",
         "back": "Every candidate has the same denominator k, so maximize its sum. Compute the first sum, then add one entering and subtract one leaving value per shift. Divide the maximum by k using floating-point arithmetic."
       },
       {
         "type": "Edge case",
-        "front": "Maximum Average Subarray I: what implementation trap should you check before submitting?",
+        "front": "Best Fixed-Width Average: what implementation trap should you check before submitting?",
         "back": "Initialize best from the first real window, not zero, because all sums may be negative."
       },
       {
         "type": "Complexity",
-        "front": "Maximum Average Subarray I: state the time and extra-space costs of this implementation.",
+        "front": "Best Fixed-Width Average: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-704",
-    "number": 704,
-    "title": "Binary Search",
-    "slug": "binary-search",
+    "id": "rc-050",
+    "number": 50,
+    "title": "Binary Search in Sorted Data",
+    "slug": "binary-search-in-sorted-data",
     "difficulty": "Easy",
     "tags": "Array, Binary search",
-    "url": "https://leetcode.com/problems/binary-search/",
     "context": "Input: a strictly increasing integer array and target. Return its zero-based index if present, otherwise -1, in logarithmic time.",
     "examples": "[2,5,8,11], target 8 → 2; target 6 → -1.",
     "solution": "Maintain a closed candidate interval [left,right]. Compare its midpoint with target and discard the half whose values cannot match. If the interval becomes empty, the target is absent.",
@@ -1735,29 +1685,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Binary Search: what invariant or exchange argument makes the solution correct?",
+        "front": "Binary Search in Sorted Data: what invariant or exchange argument makes the solution correct?",
         "back": "Maintain a closed candidate interval [left,right]. Compare its midpoint with target and discard the half whose values cannot match. If the interval becomes empty, the target is absent."
       },
       {
         "type": "Edge case",
-        "front": "Binary Search: what implementation trap should you check before submitting?",
+        "front": "Binary Search in Sorted Data: what implementation trap should you check before submitting?",
         "back": "Use left+(right-left)/2 and update by mid±1 so each iteration shrinks the closed interval."
       },
       {
         "type": "Complexity",
-        "front": "Binary Search: state the time and extra-space costs of this implementation.",
+        "front": "Binary Search in Sorted Data: state the time and extra-space costs of this implementation.",
         "back": "Time: O(log n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-35",
-    "number": 35,
-    "title": "Search Insert Position",
-    "slug": "search-insert-position",
+    "id": "rc-051",
+    "number": 51,
+    "title": "First Insertion Boundary",
+    "slug": "first-insertion-boundary",
     "difficulty": "Easy",
     "tags": "Array, Binary search",
-    "url": "https://leetcode.com/problems/search-insert-position/",
     "context": "Input: a strictly increasing integer array and target. Return its position if present, or the index where inserting it would preserve order. The answer may equal array length.",
     "examples": "[2,5,8], target 6 → 2; target 10 → 3.",
     "solution": "Find the first index with value at least target using a half-open interval [left,right). Values before left are smaller; values at or after right are large enough. Their meeting point is the insertion position.",
@@ -1770,29 +1719,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Search Insert Position: what invariant or exchange argument makes the solution correct?",
+        "front": "First Insertion Boundary: what invariant or exchange argument makes the solution correct?",
         "back": "Find the first index with value at least target using a half-open interval [left,right). Values before left are smaller; values at or after right are large enough. Their meeting point is the insertion position."
       },
       {
         "type": "Edge case",
-        "front": "Search Insert Position: what implementation trap should you check before submitting?",
+        "front": "First Insertion Boundary: what implementation trap should you check before submitting?",
         "back": "Initialize right to n, not n-1, so insertion after the last value is representable."
       },
       {
         "type": "Complexity",
-        "front": "Search Insert Position: state the time and extra-space costs of this implementation.",
+        "front": "First Insertion Boundary: state the time and extra-space costs of this implementation.",
         "back": "Time: O(log n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-34",
-    "number": 34,
-    "title": "Find First and Last Position of Element in Sorted Array",
-    "slug": "find-first-and-last-position-of-element-in-sorted-array",
+    "id": "rc-052",
+    "number": 52,
+    "title": "Locate an Equal Range",
+    "slug": "locate-an-equal-range",
     "difficulty": "Medium",
     "tags": "Array, Binary search",
-    "url": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/",
     "context": "Input: a nondecreasing integer array, possibly empty, and a target. Return the first and last target indices or [-1,-1] if absent. Require logarithmic time.",
     "examples": "[1,4,4,4,9], target 4 → [1,3].",
     "solution": "Binary-search the first value >=target and the first value >target. If the first boundary contains target, the inclusive answer ends one before the second boundary.",
@@ -1805,29 +1753,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Find First and Last Position of Element in Sorted Array: what invariant or exchange argument makes the solution correct?",
+        "front": "Locate an Equal Range: what invariant or exchange argument makes the solution correct?",
         "back": "Binary-search the first value >=target and the first value >target. If the first boundary contains target, the inclusive answer ends one before the second boundary."
       },
       {
         "type": "Edge case",
-        "front": "Find First and Last Position of Element in Sorted Array: what implementation trap should you check before submitting?",
+        "front": "Locate an Equal Range: what implementation trap should you check before submitting?",
         "back": "Avoid searching for target+1 because target may be Integer.MAX_VALUE. Change the comparison instead."
       },
       {
         "type": "Complexity",
-        "front": "Find First and Last Position of Element in Sorted Array: state the time and extra-space costs of this implementation.",
+        "front": "Locate an Equal Range: state the time and extra-space costs of this implementation.",
         "back": "Time: O(log n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-33",
-    "number": 33,
-    "title": "Search in Rotated Sorted Array",
-    "slug": "search-in-rotated-sorted-array",
+    "id": "rc-053",
+    "number": 53,
+    "title": "Lookup in a Shifted Sequence",
+    "slug": "lookup-in-a-shifted-sequence",
     "difficulty": "Medium",
     "tags": "Array, Binary search",
-    "url": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
     "context": "Input: a strictly increasing array rotated at an unknown position, and a target. Return its zero-based index or -1 in logarithmic time. All values are distinct.",
     "examples": "[6,8,1,3,5], target 3 → 3.",
     "solution": "At each midpoint, at least one half is sorted. Check whether target lies within that half using its endpoint bounds; keep that half if so, otherwise keep the other half.",
@@ -1840,29 +1787,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Search in Rotated Sorted Array: what invariant or exchange argument makes the solution correct?",
+        "front": "Lookup in a Shifted Sequence: what invariant or exchange argument makes the solution correct?",
         "back": "At each midpoint, at least one half is sorted. Check whether target lies within that half using its endpoint bounds; keep that half if so, otherwise keep the other half."
       },
       {
         "type": "Edge case",
-        "front": "Search in Rotated Sorted Array: what implementation trap should you check before submitting?",
+        "front": "Lookup in a Shifted Sequence: what implementation trap should you check before submitting?",
         "back": "Check nums[mid]==target first and include the correct endpoint equality when deciding which sorted half contains target."
       },
       {
         "type": "Complexity",
-        "front": "Search in Rotated Sorted Array: state the time and extra-space costs of this implementation.",
+        "front": "Lookup in a Shifted Sequence: state the time and extra-space costs of this implementation.",
         "back": "Time: O(log n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-81",
-    "number": 81,
-    "title": "Search in Rotated Sorted Array II",
-    "slug": "search-in-rotated-sorted-array-ii",
+    "id": "rc-054",
+    "number": 54,
+    "title": "Shifted Lookup with Repeats",
+    "slug": "shifted-lookup-with-repeats",
     "difficulty": "Medium",
     "tags": "Array, Binary search",
-    "url": "https://leetcode.com/problems/search-in-rotated-sorted-array-ii/",
     "context": "Input: a rotated nondecreasing array that may contain duplicates, and a target. Return whether target occurs.",
     "examples": "[2,2,3,1,2], target 1 → true; target 4 → false.",
     "solution": "Check the midpoint, then identify a sorted half as in rotated search. When both endpoints and midpoint are equal, discard the endpoints: they are not target and reveal no sorted direction. Otherwise select the viable half.",
@@ -1875,29 +1821,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Search in Rotated Sorted Array II: what invariant or exchange argument makes the solution correct?",
+        "front": "Shifted Lookup with Repeats: what invariant or exchange argument makes the solution correct?",
         "back": "Check the midpoint, then identify a sorted half as in rotated search. When both endpoints and midpoint are equal, discard the endpoints: they are not target and reveal no sorted direction. Otherwise select the viable half."
       },
       {
         "type": "Edge case",
-        "front": "Search in Rotated Sorted Array II: what implementation trap should you check before submitting?",
+        "front": "Shifted Lookup with Repeats: what implementation trap should you check before submitting?",
         "back": "Duplicates can force linear behavior; do not promise logarithmic worst-case complexity."
       },
       {
         "type": "Complexity",
-        "front": "Search in Rotated Sorted Array II: state the time and extra-space costs of this implementation.",
+        "front": "Shifted Lookup with Repeats: state the time and extra-space costs of this implementation.",
         "back": "Time: O(log n) when comparisons disambiguate; O(n) worst case. Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-153",
-    "number": 153,
-    "title": "Find Minimum in Rotated Sorted Array",
-    "slug": "find-minimum-in-rotated-sorted-array",
+    "id": "rc-055",
+    "number": 55,
+    "title": "Minimum After Rotation",
+    "slug": "minimum-after-rotation",
     "difficulty": "Medium",
     "tags": "Array, Binary search",
-    "url": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
     "context": "Input: a nonempty rotated strictly increasing array with distinct values. Return its minimum value in logarithmic time; an unrotated array is allowed.",
     "examples": "[7,9,2,4] → 2.",
     "solution": "Compare midpoint with the right endpoint. A larger midpoint lies before the rotation break, so the minimum is strictly to its right. Otherwise midpoint can be the minimum, so retain it as the right boundary.",
@@ -1910,29 +1855,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Find Minimum in Rotated Sorted Array: what invariant or exchange argument makes the solution correct?",
+        "front": "Minimum After Rotation: what invariant or exchange argument makes the solution correct?",
         "back": "Compare midpoint with the right endpoint. A larger midpoint lies before the rotation break, so the minimum is strictly to its right. Otherwise midpoint can be the minimum, so retain it as the right boundary."
       },
       {
         "type": "Edge case",
-        "front": "Find Minimum in Rotated Sorted Array: what implementation trap should you check before submitting?",
+        "front": "Minimum After Rotation: what implementation trap should you check before submitting?",
         "back": "When nums[mid]<=nums[right], use right=mid, not mid-1; mid may itself be the minimum."
       },
       {
         "type": "Complexity",
-        "front": "Find Minimum in Rotated Sorted Array: state the time and extra-space costs of this implementation.",
+        "front": "Minimum After Rotation: state the time and extra-space costs of this implementation.",
         "back": "Time: O(log n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-154",
-    "number": 154,
-    "title": "Find Minimum in Rotated Sorted Array II",
-    "slug": "find-minimum-in-rotated-sorted-array-ii",
+    "id": "rc-056",
+    "number": 56,
+    "title": "Minimum After Rotation with Ties",
+    "slug": "minimum-after-rotation-with-ties",
     "difficulty": "Hard",
     "tags": "Array, Binary search",
-    "url": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array-ii/",
     "context": "Input: a nonempty rotated nondecreasing array that may contain duplicates. Return its minimum value.",
     "examples": "[3,3,1,3] → 1.",
     "solution": "Compare midpoint to right. Greater means search right of midpoint; smaller means retain midpoint and search left. Equality allows dropping right because midpoint provides an equal alternative if right was a minimum.",
@@ -1945,29 +1889,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Find Minimum in Rotated Sorted Array II: what invariant or exchange argument makes the solution correct?",
+        "front": "Minimum After Rotation with Ties: what invariant or exchange argument makes the solution correct?",
         "back": "Compare midpoint to right. Greater means search right of midpoint; smaller means retain midpoint and search left. Equality allows dropping right because midpoint provides an equal alternative if right was a minimum."
       },
       {
         "type": "Edge case",
-        "front": "Find Minimum in Rotated Sorted Array II: what implementation trap should you check before submitting?",
+        "front": "Minimum After Rotation with Ties: what implementation trap should you check before submitting?",
         "back": "Equality does not identify which half contains the rotation break. Discard only one endpoint safely."
       },
       {
         "type": "Complexity",
-        "front": "Find Minimum in Rotated Sorted Array II: state the time and extra-space costs of this implementation.",
+        "front": "Minimum After Rotation with Ties: state the time and extra-space costs of this implementation.",
         "back": "Time: O(log n) when distinct enough; O(n) worst case. Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-162",
-    "number": 162,
-    "title": "Find Peak Element",
-    "slug": "find-peak-element",
+    "id": "rc-057",
+    "number": 57,
+    "title": "Find a Local Peak",
+    "slug": "find-a-local-peak",
     "difficulty": "Medium",
     "tags": "Array, Binary search",
-    "url": "https://leetcode.com/problems/find-peak-element/",
     "context": "Input: a nonempty integer array with unequal adjacent values. Treat outside neighbors as negative infinity. Return any index strictly larger than its adjacent values in logarithmic time.",
     "examples": "[1,4,2] → 1; [1,2,3] → 2.",
     "solution": "Inspect the slope from mid to mid+1. An upward slope guarantees some peak to the right; a downward slope guarantees a peak at mid or to its left. Keep a region that contains at least one peak.",
@@ -1980,29 +1923,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Find Peak Element: what invariant or exchange argument makes the solution correct?",
+        "front": "Find a Local Peak: what invariant or exchange argument makes the solution correct?",
         "back": "Inspect the slope from mid to mid+1. An upward slope guarantees some peak to the right; a downward slope guarantees a peak at mid or to its left. Keep a region that contains at least one peak."
       },
       {
         "type": "Edge case",
-        "front": "Find Peak Element: what implementation trap should you check before submitting?",
+        "front": "Find a Local Peak: what implementation trap should you check before submitting?",
         "back": "The array need not be globally sorted. The argument relies on slopes and unequal adjacent values, not ordinary target search."
       },
       {
         "type": "Complexity",
-        "front": "Find Peak Element: state the time and extra-space costs of this implementation.",
+        "front": "Find a Local Peak: state the time and extra-space costs of this implementation.",
         "back": "Time: O(log n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-852",
-    "number": 852,
-    "title": "Peak Index in a Mountain Array",
-    "slug": "peak-index-in-a-mountain-array",
+    "id": "rc-058",
+    "number": 58,
+    "title": "Summit of a Unimodal Array",
+    "slug": "summit-of-a-unimodal-array",
     "difficulty": "Medium",
     "tags": "Array, Binary search",
-    "url": "https://leetcode.com/problems/peak-index-in-a-mountain-array/",
     "context": "Input: an array of length at least three that strictly increases to one interior peak and strictly decreases afterward. Return the peak index in logarithmic time.",
     "examples": "[1,3,8,6,2] → 2.",
     "solution": "Use the adjacent slope as a monotone predicate: before the peak nums[mid]<nums[mid+1]; at or after it, the predicate is false. Binary-search the first downward slope.",
@@ -2015,29 +1957,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Peak Index in a Mountain Array: what invariant or exchange argument makes the solution correct?",
+        "front": "Summit of a Unimodal Array: what invariant or exchange argument makes the solution correct?",
         "back": "Use the adjacent slope as a monotone predicate: before the peak nums[mid]<nums[mid+1]; at or after it, the predicate is false. Binary-search the first downward slope."
       },
       {
         "type": "Edge case",
-        "front": "Peak Index in a Mountain Array: what implementation trap should you check before submitting?",
+        "front": "Summit of a Unimodal Array: what implementation trap should you check before submitting?",
         "back": "The mountain guarantee excludes plateaus and endpoint peaks; do not assume the method validates an arbitrary array."
       },
       {
         "type": "Complexity",
-        "front": "Peak Index in a Mountain Array: state the time and extra-space costs of this implementation.",
+        "front": "Summit of a Unimodal Array: state the time and extra-space costs of this implementation.",
         "back": "Time: O(log n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-74",
-    "number": 74,
-    "title": "Search a 2D Matrix",
-    "slug": "search-a-2d-matrix",
+    "id": "rc-059",
+    "number": 59,
+    "title": "Lookup in a Row-Major Grid",
+    "slug": "lookup-in-a-row-major-grid",
     "difficulty": "Medium",
     "tags": "Matrix, Binary search",
-    "url": "https://leetcode.com/problems/search-a-2d-matrix/",
     "context": "Input: a nonempty rectangular matrix whose rows are sorted and whose next row begins after the previous row ends. Return whether target occurs using logarithmic search.",
     "examples": "[[1,4,7],[9,12,15]], target 12 → true.",
     "solution": "The row-order guarantee makes the matrix a sorted virtual one-dimensional array. Map flat index i to row i/columns and column i%columns, then perform ordinary binary search.",
@@ -2050,29 +1991,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Search a 2D Matrix: what invariant or exchange argument makes the solution correct?",
+        "front": "Lookup in a Row-Major Grid: what invariant or exchange argument makes the solution correct?",
         "back": "The row-order guarantee makes the matrix a sorted virtual one-dimensional array. Map flat index i to row i/columns and column i%columns, then perform ordinary binary search."
       },
       {
         "type": "Edge case",
-        "front": "Search a 2D Matrix: what implementation trap should you check before submitting?",
+        "front": "Lookup in a Row-Major Grid: what implementation trap should you check before submitting?",
         "back": "This flattening is invalid when rows and columns are sorted but adjacent rows overlap in value range."
       },
       {
         "type": "Complexity",
-        "front": "Search a 2D Matrix: state the time and extra-space costs of this implementation.",
+        "front": "Lookup in a Row-Major Grid: state the time and extra-space costs of this implementation.",
         "back": "Time: O(log(rows×cols)). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-240",
-    "number": 240,
-    "title": "Search a 2D Matrix II",
-    "slug": "search-a-2d-matrix-ii",
+    "id": "rc-060",
+    "number": 60,
+    "title": "Lookup in a Monotone Grid",
+    "slug": "lookup-in-a-monotone-grid",
     "difficulty": "Medium",
     "tags": "Matrix, Ordered search",
-    "url": "https://leetcode.com/problems/search-a-2d-matrix-ii/",
     "context": "Input: a nonempty rectangular matrix sorted left-to-right in each row and top-to-bottom in each column. Return whether target occurs; row value ranges may overlap.",
     "examples": "[[1,4],[2,5]], target 2 → true.",
     "solution": "Start at top-right. If the value is too large, eliminate its column; if too small, eliminate its row. Sorted rows and columns justify each elimination, leaving a smaller candidate rectangle.",
@@ -2085,64 +2025,62 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Search a 2D Matrix II: what invariant or exchange argument makes the solution correct?",
+        "front": "Lookup in a Monotone Grid: what invariant or exchange argument makes the solution correct?",
         "back": "Start at top-right. If the value is too large, eliminate its column; if too small, eliminate its row. Sorted rows and columns justify each elimination, leaving a smaller candidate rectangle."
       },
       {
         "type": "Edge case",
-        "front": "Search a 2D Matrix II: what implementation trap should you check before submitting?",
+        "front": "Lookup in a Monotone Grid: what implementation trap should you check before submitting?",
         "back": "Flattening this matrix does not necessarily produce a sorted list. Use a corner that permits two different elimination directions."
       },
       {
         "type": "Complexity",
-        "front": "Search a 2D Matrix II: state the time and extra-space costs of this implementation.",
+        "front": "Lookup in a Monotone Grid: state the time and extra-space costs of this implementation.",
         "back": "Time: O(rows+cols). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-875",
-    "number": 875,
-    "title": "Koko Eating Bananas",
-    "slug": "koko-eating-bananas",
+    "id": "rc-061",
+    "number": 61,
+    "title": "Minimum Batch Processing Rate",
+    "slug": "minimum-batch-processing-rate",
     "difficulty": "Medium",
     "tags": "Array, Binary search on answer",
-    "url": "https://leetcode.com/problems/koko-eating-bananas/",
-    "context": "Input: positive pile sizes and h hours, with h at least the number of piles. At a chosen integer speed, each hour processes at most one pile. Return the smallest speed that finishes all piles within h hours.",
-    "examples": "piles=[4,8], h=4 → speed 4: one hour plus two hours; speed 3 needs five.",
-    "solution": "At speed k, required hours are the sum of ceil(pile/k). This decreases as speed increases, creating an infeasible-then-feasible predicate. Binary-search the first feasible speed between 1 and the largest pile.",
+    "context": "Input: positive queue sizes and h hours, with h at least the number of queues. At a chosen integer speed, each hour processes at most one queue. Return the smallest speed that finishes all queues within h hours.",
+    "examples": "queues=[4,8], h=4 → speed 4: one hour plus two hours; speed 3 needs five.",
+    "solution": "At speed k, required hours are the sum of ceil(queue/k). This decreases as speed increases, creating an infeasible-then-feasible predicate. Binary-search the first feasible speed between 1 and the largest queue.",
     "timeComplexity": "O(n log(max pile))",
     "spaceComplexity": "O(1)",
     "pitfall": "Use long when summing hours and compute ceiling division with a long intermediate to avoid overflow.",
-    "followUp": "Why is max(piles) always a feasible upper bound under the h>=n assumption?",
+    "followUp": "Why is max(queues) always a feasible upper bound under the h>=n assumption?",
     "code": "import java.util.*;\n\nclass Solution {\n\n    public int minEatingSpeed(int[] piles, int h) {\n        int l = 1,\n            r = 0;\n        for (int p : piles) r = Math.max(r, p);\n        while (l < r) {\n            int m = l + (r - l) / 2;\n            long hours = 0;\n            for (int p : piles) hours += (p + (long) m - 1) / m;\n            if (hours <= h) r = m;\n            else l = m + 1;\n        }\n        return l;\n    }\n}\n",
     "testCode": "Solution s=new Solution();if(s.minEatingSpeed(new int[]{4,8},4)!=4)throw new AssertionError();if(s.minEatingSpeed(new int[]{1000000000,1000000000},2)!=1000000000)throw new AssertionError();",
     "cards": [
       {
         "type": "Key insight",
-        "front": "Koko Eating Bananas: what invariant or exchange argument makes the solution correct?",
-        "back": "At speed k, required hours are the sum of ceil(pile/k). This decreases as speed increases, creating an infeasible-then-feasible predicate. Binary-search the first feasible speed between 1 and the largest pile."
+        "front": "Minimum Batch Processing Rate: what invariant or exchange argument makes the solution correct?",
+        "back": "At speed k, required hours are the sum of ceil(queue/k). This decreases as speed increases, creating an infeasible-then-feasible predicate. Binary-search the first feasible speed between 1 and the largest queue."
       },
       {
         "type": "Edge case",
-        "front": "Koko Eating Bananas: what implementation trap should you check before submitting?",
+        "front": "Minimum Batch Processing Rate: what implementation trap should you check before submitting?",
         "back": "Use long when summing hours and compute ceiling division with a long intermediate to avoid overflow."
       },
       {
         "type": "Complexity",
-        "front": "Koko Eating Bananas: state the time and extra-space costs of this implementation.",
-        "back": "Time: O(n log(max pile)). Extra space: O(1)."
+        "front": "Minimum Batch Processing Rate: state the time and extra-space costs of this implementation.",
+        "back": "Time: O(n log(max queue)). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-1011",
-    "number": 1011,
-    "title": "Capacity To Ship Packages Within D Days",
-    "slug": "capacity-to-ship-packages-within-d-days",
+    "id": "rc-062",
+    "number": 62,
+    "title": "Shipping Capacity by Deadline",
+    "slug": "shipping-capacity-by-deadline",
     "difficulty": "Medium",
     "tags": "Array, Binary search on answer",
-    "url": "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/",
     "context": "Input: positive package weights in fixed order and a positive day limit. Return the minimum daily capacity allowing shipment in order within that limit. Packages cannot be split; input bounds make total weight fit int.",
     "examples": "[2,3,4], days=2 → capacity 5, shipping [2,3] then [4].",
     "solution": "For a candidate capacity, greedily fill each day until the next package would exceed it. This uses the fewest days at that capacity. Feasibility is monotone, so binary-search from the largest weight to the total weight.",
@@ -2155,29 +2093,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Capacity To Ship Packages Within D Days: what invariant or exchange argument makes the solution correct?",
+        "front": "Shipping Capacity by Deadline: what invariant or exchange argument makes the solution correct?",
         "back": "For a candidate capacity, greedily fill each day until the next package would exceed it. This uses the fewest days at that capacity. Feasibility is monotone, so binary-search from the largest weight to the total weight."
       },
       {
         "type": "Edge case",
-        "front": "Capacity To Ship Packages Within D Days: what implementation trap should you check before submitting?",
+        "front": "Shipping Capacity by Deadline: what implementation trap should you check before submitting?",
         "back": "Preserve package order. Sorting weights changes the problem."
       },
       {
         "type": "Complexity",
-        "front": "Capacity To Ship Packages Within D Days: state the time and extra-space costs of this implementation.",
+        "front": "Shipping Capacity by Deadline: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n log(sum weights)). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-1482",
-    "number": 1482,
-    "title": "Minimum Number of Days to Make m Bouquets",
-    "slug": "minimum-number-of-days-to-make-m-bouquets",
+    "id": "rc-063",
+    "number": 63,
+    "title": "Earliest Contiguous Harvest",
+    "slug": "earliest-contiguous-harvest",
     "difficulty": "Medium",
     "tags": "Array, Binary search on answer",
-    "url": "https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/",
     "context": "Input: bloom days along a row, required bouquet count m, and k adjacent flowers per bouquet. A flower can be used once. Return the earliest day to form m bouquets, or -1 if impossible.",
     "examples": "bloom=[1,3,2,4], m=2, k=2 → day 4.",
     "solution": "For a candidate day, scan consecutive bloomed runs and consume each block of k into a bouquet. Unbloomed positions reset the run. The bouquet count never decreases with day, so find the first feasible day by binary search.",
@@ -2190,32 +2127,31 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Minimum Number of Days to Make m Bouquets: what invariant or exchange argument makes the solution correct?",
+        "front": "Earliest Contiguous Harvest: what invariant or exchange argument makes the solution correct?",
         "back": "For a candidate day, scan consecutive bloomed runs and consume each block of k into a bouquet. Unbloomed positions reset the run. The bouquet count never decreases with day, so find the first feasible day by binary search."
       },
       {
         "type": "Edge case",
-        "front": "Minimum Number of Days to Make m Bouquets: what implementation trap should you check before submitting?",
+        "front": "Earliest Contiguous Harvest: what implementation trap should you check before submitting?",
         "back": "Check (long)m*k>n before searching. Adjacency matters; merely counting bloomed flowers is insufficient."
       },
       {
         "type": "Complexity",
-        "front": "Minimum Number of Days to Make m Bouquets: state the time and extra-space costs of this implementation.",
+        "front": "Earliest Contiguous Harvest: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n log(max bloom day)). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-1552",
-    "number": 1552,
-    "title": "Magnetic Force Between Two Balls",
-    "slug": "magnetic-force-between-two-balls",
+    "id": "rc-064",
+    "number": 64,
+    "title": "Maximize the Minimum Gap",
+    "slug": "maximize-the-minimum-gap",
     "difficulty": "Medium",
     "tags": "Array, Sorting, Binary search on answer",
-    "url": "https://leetcode.com/problems/magnetic-force-between-two-balls/",
-    "context": "Input: distinct basket positions and a number m from 2 through the number of baskets. Place m balls to maximize the minimum pairwise distance, and return that distance.",
+    "context": "Input: distinct mounting point positions and a number m from 2 through the number of mounting points. Place m sensors to maximize the minimum pairwise distance, and return that distance.",
     "examples": "positions=[1,4,8,10], m=3 → 3 using 1,4,8. No placement achieves a minimum gap of 4.",
-    "solution": "Sort positions. For a candidate gap, greedily place the first ball at the first basket and each next ball at the earliest basket far enough away. This leaves maximal room for later balls. Search for the largest feasible gap.",
+    "solution": "Sort positions. For a candidate gap, greedily place the first sensor at the first mounting point and each next sensor at the earliest mounting point far enough away. This leaves maximal room for later sensors. Search for the largest feasible gap.",
     "timeComplexity": "O(n log n + n log(position range))",
     "spaceComplexity": "O(log n) sorting stack",
     "pitfall": "Use an upper midpoint when left is updated to mid; otherwise a two-value search interval may not shrink.",
@@ -2225,29 +2161,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Magnetic Force Between Two Balls: what invariant or exchange argument makes the solution correct?",
-        "back": "Sort positions. For a candidate gap, greedily place the first ball at the first basket and each next ball at the earliest basket far enough away. This leaves maximal room for later balls. Search for the largest feasible gap."
+        "front": "Maximize the Minimum Gap: what invariant or exchange argument makes the solution correct?",
+        "back": "Sort positions. For a candidate gap, greedily place the first sensor at the first mounting point and each next sensor at the earliest mounting point far enough away. This leaves maximal room for later sensors. Search for the largest feasible gap."
       },
       {
         "type": "Edge case",
-        "front": "Magnetic Force Between Two Balls: what implementation trap should you check before submitting?",
+        "front": "Maximize the Minimum Gap: what implementation trap should you check before submitting?",
         "back": "Use an upper midpoint when left is updated to mid; otherwise a two-value search interval may not shrink."
       },
       {
         "type": "Complexity",
-        "front": "Magnetic Force Between Two Balls: state the time and extra-space costs of this implementation.",
+        "front": "Maximize the Minimum Gap: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n log n + n log(position range)). Extra space: O(log n) sorting stack."
       }
     ]
   },
   {
-    "id": "lc-4",
-    "number": 4,
-    "title": "Median of Two Sorted Arrays",
-    "slug": "median-of-two-sorted-arrays",
+    "id": "rc-065",
+    "number": 65,
+    "title": "Median Across Sorted Inputs",
+    "slug": "median-across-sorted-inputs",
     "difficulty": "Hard",
     "tags": "Array, Binary search",
-    "url": "https://leetcode.com/problems/median-of-two-sorted-arrays/",
     "context": "Input: two nondecreasing integer arrays, at least one nonempty. Return the median of their combined values without merging, in logarithmic time. Values are within ±10^6.",
     "examples": "[1,5] and [2,3] → 2.5; [] and [4] → 4.0.",
     "solution": "Binary-search the partition in the shorter array, deriving the other partition so the left side holds half the elements, rounded up. A valid partition has both left maxima <= the opposite right minima. Then the middle value or middle pair gives the median.",
@@ -2260,29 +2195,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Median of Two Sorted Arrays: what invariant or exchange argument makes the solution correct?",
+        "front": "Median Across Sorted Inputs: what invariant or exchange argument makes the solution correct?",
         "back": "Binary-search the partition in the shorter array, deriving the other partition so the left side holds half the elements, rounded up. A valid partition has both left maxima <= the opposite right minima. Then the middle value or middle pair gives the median."
       },
       {
         "type": "Edge case",
-        "front": "Median of Two Sorted Arrays: what implementation trap should you check before submitting?",
+        "front": "Median Across Sorted Inputs: what implementation trap should you check before submitting?",
         "back": "Use sentinels for empty partition sides. For an even total, average with floating-point division rather than integer division."
       },
       {
         "type": "Complexity",
-        "front": "Median of Two Sorted Arrays: state the time and extra-space costs of this implementation.",
+        "front": "Median Across Sorted Inputs: state the time and extra-space costs of this implementation.",
         "back": "Time: O(log(min(m,n)+1)). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-56",
-    "number": 56,
-    "title": "Merge Intervals",
-    "slug": "merge-intervals",
+    "id": "rc-066",
+    "number": 66,
+    "title": "Coalesce Time Ranges",
+    "slug": "coalesce-time-ranges",
     "difficulty": "Medium",
     "tags": "Array, Sorting, Intervals",
-    "url": "https://leetcode.com/problems/merge-intervals/",
     "context": "Input: closed integer intervals [start,end] in arbitrary order with start<=end. Return their union as nonoverlapping intervals. Touching endpoints overlap.",
     "examples": "[[1,3],[3,6],[9,10]] → [[1,6],[9,10]].",
     "solution": "Sort by start. Maintain the last merged interval: extend its end when the next start is within it, otherwise append a new interval. Sorted starts guarantee no future interval can bridge a completed gap.",
@@ -2295,29 +2229,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Merge Intervals: what invariant or exchange argument makes the solution correct?",
+        "front": "Coalesce Time Ranges: what invariant or exchange argument makes the solution correct?",
         "back": "Sort by start. Maintain the last merged interval: extend its end when the next start is within it, otherwise append a new interval. Sorted starts guarantee no future interval can bridge a completed gap."
       },
       {
         "type": "Edge case",
-        "front": "Merge Intervals: what implementation trap should you check before submitting?",
+        "front": "Coalesce Time Ranges: what implementation trap should you check before submitting?",
         "back": "For closed intervals, start==previousEnd merges. Extend with max(end), because a nested interval must not shorten the union."
       },
       {
         "type": "Complexity",
-        "front": "Merge Intervals: state the time and extra-space costs of this implementation.",
+        "front": "Coalesce Time Ranges: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n log n). Extra space: O(n) output and sorting workspace."
       }
     ]
   },
   {
-    "id": "lc-57",
-    "number": 57,
-    "title": "Insert Interval",
-    "slug": "insert-interval",
+    "id": "rc-067",
+    "number": 67,
+    "title": "Add a Booking to a Schedule",
+    "slug": "add-a-booking-to-a-schedule",
     "difficulty": "Medium",
     "tags": "Array, Intervals",
-    "url": "https://leetcode.com/problems/insert-interval/",
     "context": "Input: sorted nonoverlapping closed intervals and one additional interval. Return a sorted nonoverlapping union after inserting it. The original list may be empty.",
     "examples": "[[1,2],[6,8]], new [2,7] → [[1,8]].",
     "solution": "Copy intervals strictly before the new one. Merge every interval whose start reaches the growing merged end. Append that merged interval, then copy the remaining intervals. Existing sorted disjoint order makes three linear phases sufficient.",
@@ -2330,29 +2263,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Insert Interval: what invariant or exchange argument makes the solution correct?",
+        "front": "Add a Booking to a Schedule: what invariant or exchange argument makes the solution correct?",
         "back": "Copy intervals strictly before the new one. Merge every interval whose start reaches the growing merged end. Append that merged interval, then copy the remaining intervals. Existing sorted disjoint order makes three linear phases sufficient."
       },
       {
         "type": "Edge case",
-        "front": "Insert Interval: what implementation trap should you check before submitting?",
+        "front": "Add a Booking to a Schedule: what implementation trap should you check before submitting?",
         "back": "The merged end may expand during scanning, allowing overlap with intervals that did not overlap the original new interval."
       },
       {
         "type": "Complexity",
-        "front": "Insert Interval: state the time and extra-space costs of this implementation.",
+        "front": "Add a Booking to a Schedule: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(n) output."
       }
     ]
   },
   {
-    "id": "lc-435",
-    "number": 435,
-    "title": "Non-overlapping Intervals",
-    "slug": "non-overlapping-intervals",
+    "id": "rc-068",
+    "number": 68,
+    "title": "Fewest Conflicting Ranges to Drop",
+    "slug": "fewest-conflicting-ranges-to-drop",
     "difficulty": "Medium",
     "tags": "Array, Sorting, Greedy, Intervals",
-    "url": "https://leetcode.com/problems/non-overlapping-intervals/",
     "context": "Input: intervals with start<end. Remove the fewest intervals so the rest do not overlap; touching endpoints are allowed. Return the removal count.",
     "examples": "[[1,3],[2,4],[3,5]] → 1, retaining [1,3] and [3,5].",
     "solution": "Sort by finishing time and greedily retain the next interval starting at or after the last retained end. An earlier finish leaves at least as much room as any alternative, so this maximizes retained count. Subtract from n.",
@@ -2365,64 +2297,62 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Non-overlapping Intervals: what invariant or exchange argument makes the solution correct?",
+        "front": "Fewest Conflicting Ranges to Drop: what invariant or exchange argument makes the solution correct?",
         "back": "Sort by finishing time and greedily retain the next interval starting at or after the last retained end. An earlier finish leaves at least as much room as any alternative, so this maximizes retained count. Subtract from n."
       },
       {
         "type": "Edge case",
-        "front": "Non-overlapping Intervals: what implementation trap should you check before submitting?",
+        "front": "Fewest Conflicting Ranges to Drop: what implementation trap should you check before submitting?",
         "back": "This problem allows touching intervals, unlike merging closed unions where touching intervals combine."
       },
       {
         "type": "Complexity",
-        "front": "Non-overlapping Intervals: state the time and extra-space costs of this implementation.",
+        "front": "Fewest Conflicting Ranges to Drop: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n log n). Extra space: O(n) Java object-array sorting workspace."
       }
     ]
   },
   {
-    "id": "lc-452",
-    "number": 452,
-    "title": "Minimum Number of Arrows to Burst Balloons",
-    "slug": "minimum-number-of-arrows-to-burst-balloons",
+    "id": "rc-069",
+    "number": 69,
+    "title": "Minimum Points Covering Intervals",
+    "slug": "minimum-points-covering-intervals",
     "difficulty": "Medium",
     "tags": "Array, Sorting, Greedy, Intervals",
-    "url": "https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/",
-    "context": "Input: closed horizontal balloon intervals. A vertical arrow at x bursts every interval containing x. Return the minimum arrows needed; endpoints may span the full signed-int range.",
-    "examples": "[[1,4],[2,5],[6,8]] → 2, with arrows at 4 and 8.",
-    "solution": "Sort by right endpoint and place an arrow at the earliest ending uncovered interval end. Every interval containing that point is covered. Moving an optimal first arrow to this end cannot lose coverage among remaining intervals that began before it.",
+    "context": "Each closed interval is a service window. A check at time x covers every window containing x, including either endpoint. Return the fewest checks needed to cover all windows.",
+    "examples": "[[1,4],[2,5],[6,8]] → 2, with checks at 4 and 8.",
+    "solution": "Sort by right endpoint and place a check at the earliest ending uncovered interval end. Every interval containing that point is covered. Moving an optimal first check to this end cannot lose coverage among remaining intervals that began before it.",
     "timeComplexity": "O(n log n)",
     "spaceComplexity": "O(n) Java object-array sorting workspace",
-    "pitfall": "Use Integer.compare or comparingInt, not subtraction, when sorting endpoints to avoid overflow. Touching balloons can share an arrow.",
+    "pitfall": "Use Integer.compare or comparingInt, not subtraction, when sorting endpoints to avoid overflow. Touching windows can share a check.",
     "followUp": "How does the greedy choice resemble interval scheduling, and how does its equality condition differ?",
     "code": "import java.util.*;\n\nclass Solution {\n\n    public int findMinArrowShots(int[][] points) {\n        if (points.length == 0) return 0;\n        Arrays.sort(points, Comparator.comparingInt(a -> a[1]));\n        int arrows = 1,\n            end = points[0][1];\n        for (int[] p : points)\n            if (p[0] > end) {\n                arrows++;\n                end = p[1];\n            }\n        return arrows;\n    }\n}\n",
     "testCode": "Solution s=new Solution();if(s.findMinArrowShots(new int[][]{{1,4},{2,5},{6,8}})!=2)throw new AssertionError();if(s.findMinArrowShots(new int[][]{{-2147483648,-1},{-1,2147483647}})!=1)throw new AssertionError();",
     "cards": [
       {
         "type": "Key insight",
-        "front": "Minimum Number of Arrows to Burst Balloons: what invariant or exchange argument makes the solution correct?",
-        "back": "Sort by right endpoint and place an arrow at the earliest ending uncovered interval end. Every interval containing that point is covered. Moving an optimal first arrow to this end cannot lose coverage among remaining intervals that began before it."
+        "front": "Minimum Points Covering Intervals: what invariant or exchange argument makes the solution correct?",
+        "back": "Sort by right endpoint and place a check at the earliest ending uncovered interval end. Every interval containing that point is covered. Moving an optimal first check to this end cannot lose coverage among remaining intervals that began before it."
       },
       {
         "type": "Edge case",
-        "front": "Minimum Number of Arrows to Burst Balloons: what implementation trap should you check before submitting?",
-        "back": "Use Integer.compare or comparingInt, not subtraction, when sorting endpoints to avoid overflow. Touching balloons can share an arrow."
+        "front": "Minimum Points Covering Intervals: what implementation trap should you check before submitting?",
+        "back": "Use Integer.compare or comparingInt, not subtraction, when sorting endpoints to avoid overflow. Touching windows can share a check."
       },
       {
         "type": "Complexity",
-        "front": "Minimum Number of Arrows to Burst Balloons: state the time and extra-space costs of this implementation.",
+        "front": "Minimum Points Covering Intervals: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n log n). Extra space: O(n) Java object-array sorting workspace."
       }
     ]
   },
   {
-    "id": "lc-986",
-    "number": 986,
-    "title": "Interval List Intersections",
-    "slug": "interval-list-intersections",
+    "id": "rc-070",
+    "number": 70,
+    "title": "Overlap of Two Schedules",
+    "slug": "overlap-of-two-schedules",
     "difficulty": "Medium",
     "tags": "Array, Two pointers, Intervals",
-    "url": "https://leetcode.com/problems/interval-list-intersections/",
     "context": "Input: two lists of closed intervals, each sorted and pairwise disjoint. Return their intersections in order; either list may be empty. A shared endpoint is a one-point intersection.",
     "examples": "[[1,4],[7,9]] and [[3,8]] → [[3,4],[7,8]].",
     "solution": "For the current pair, intersect using max(starts) and min(ends). Emit if start<=end. Advance the interval with the smaller end because it cannot intersect any later interval beyond that endpoint.",
@@ -2435,29 +2365,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Interval List Intersections: what invariant or exchange argument makes the solution correct?",
+        "front": "Overlap of Two Schedules: what invariant or exchange argument makes the solution correct?",
         "back": "For the current pair, intersect using max(starts) and min(ends). Emit if start<=end. Advance the interval with the smaller end because it cannot intersect any later interval beyond that endpoint."
       },
       {
         "type": "Edge case",
-        "front": "Interval List Intersections: what implementation trap should you check before submitting?",
+        "front": "Overlap of Two Schedules: what implementation trap should you check before submitting?",
         "back": "Use <= when testing an intersection so touching endpoints are retained."
       },
       {
         "type": "Complexity",
-        "front": "Interval List Intersections: state the time and extra-space costs of this implementation.",
+        "front": "Overlap of Two Schedules: state the time and extra-space costs of this implementation.",
         "back": "Time: O(m+n). Extra space: O(1) excluding output."
       }
     ]
   },
   {
-    "id": "lc-228",
-    "number": 228,
-    "title": "Summary Ranges",
-    "slug": "summary-ranges",
+    "id": "rc-071",
+    "number": 71,
+    "title": "Compact Consecutive Ranges",
+    "slug": "compact-consecutive-ranges",
     "difficulty": "Easy",
     "tags": "Array, Intervals",
-    "url": "https://leetcode.com/problems/summary-ranges/",
     "context": "Input: a sorted array of distinct signed integers, possibly empty. Return the smallest ordered list of strings representing consecutive runs, using a singleton value or start->end.",
     "examples": "[1,2,3,7,9,10] → [\"1->3\",\"7\",\"9->10\"].",
     "solution": "Start a run at each unprocessed value and extend while the next value is exactly one larger. Emit the run and continue. Each maximal consecutive run becomes exactly one range.",
@@ -2470,29 +2399,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Summary Ranges: what invariant or exchange argument makes the solution correct?",
+        "front": "Compact Consecutive Ranges: what invariant or exchange argument makes the solution correct?",
         "back": "Start a run at each unprocessed value and extend while the next value is exactly one larger. Emit the run and continue. Each maximal consecutive run becomes exactly one range."
       },
       {
         "type": "Edge case",
-        "front": "Summary Ranges: what implementation trap should you check before submitting?",
+        "front": "Compact Consecutive Ranges: what implementation trap should you check before submitting?",
         "back": "Use long for the adjacency comparison to avoid overflow at Integer.MAX_VALUE."
       },
       {
         "type": "Complexity",
-        "front": "Summary Ranges: state the time and extra-space costs of this implementation.",
+        "front": "Compact Consecutive Ranges: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1) auxiliary, excluding output strings."
       }
     ]
   },
   {
-    "id": "lc-121",
-    "number": 121,
-    "title": "Best Time to Buy and Sell Stock",
-    "slug": "best-time-to-buy-and-sell-stock",
+    "id": "rc-072",
+    "number": 72,
+    "title": "Best Single Trade",
+    "slug": "best-single-trade",
     "difficulty": "Easy",
     "tags": "Array, Greedy",
-    "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
     "context": "Input: nonnegative daily prices. Buy at most once and sell on a later day. Return the greatest profit, or zero when no profitable trade exists.",
     "examples": "[8,3,6,2,7] → 5 by buying at 2 and selling at 7.",
     "solution": "Track the lowest price seen so far and the best profit from selling today. Every legal transaction has a sell day; pairing it with the cheapest earlier buy day is optimal for that sell day.",
@@ -2505,29 +2433,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Best Time to Buy and Sell Stock: what invariant or exchange argument makes the solution correct?",
+        "front": "Best Single Trade: what invariant or exchange argument makes the solution correct?",
         "back": "Track the lowest price seen so far and the best profit from selling today. Every legal transaction has a sell day; pairing it with the cheapest earlier buy day is optimal for that sell day."
       },
       {
         "type": "Edge case",
-        "front": "Best Time to Buy and Sell Stock: what implementation trap should you check before submitting?",
+        "front": "Best Single Trade: what implementation trap should you check before submitting?",
         "back": "A high price before the minimum is not a legal later sale. Preserve chronological order."
       },
       {
         "type": "Complexity",
-        "front": "Best Time to Buy and Sell Stock: state the time and extra-space costs of this implementation.",
+        "front": "Best Single Trade: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-122",
-    "number": 122,
-    "title": "Best Time to Buy and Sell Stock II",
-    "slug": "best-time-to-buy-and-sell-stock-ii",
+    "id": "rc-073",
+    "number": 73,
+    "title": "Profit Across Multiple Trades",
+    "slug": "profit-across-multiple-trades",
     "difficulty": "Medium",
     "tags": "Array, Greedy",
-    "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/",
     "context": "Input: nonnegative daily prices. Perform any number of buy/sell transactions, holding at most one share at a time, with no fee or cooldown. Return maximum profit.",
     "examples": "[2,5,1,4] → 6 by collecting gains 3 and 3.",
     "solution": "Sum every positive adjacent price difference. A rising run telescopes to its buy-low/sell-high profit, while declining steps should be skipped. Without fees or cooldowns, splitting a rising run changes no total gain.",
@@ -2540,29 +2467,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Best Time to Buy and Sell Stock II: what invariant or exchange argument makes the solution correct?",
+        "front": "Profit Across Multiple Trades: what invariant or exchange argument makes the solution correct?",
         "back": "Sum every positive adjacent price difference. A rising run telescopes to its buy-low/sell-high profit, while declining steps should be skipped. Without fees or cooldowns, splitting a rising run changes no total gain."
       },
       {
         "type": "Edge case",
-        "front": "Best Time to Buy and Sell Stock II: what implementation trap should you check before submitting?",
+        "front": "Profit Across Multiple Trades: what implementation trap should you check before submitting?",
         "back": "This reasoning fails once transaction fees, cooldowns, or a transaction-count limit are introduced."
       },
       {
         "type": "Complexity",
-        "front": "Best Time to Buy and Sell Stock II: state the time and extra-space costs of this implementation.",
+        "front": "Profit Across Multiple Trades: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-55",
-    "number": 55,
-    "title": "Jump Game",
-    "slug": "jump-game",
+    "id": "rc-074",
+    "number": 74,
+    "title": "Reach the Final Index",
+    "slug": "reach-the-final-index",
     "difficulty": "Medium",
     "tags": "Array, Greedy",
-    "url": "https://leetcode.com/problems/jump-game/",
     "context": "Input: a nonempty array of nonnegative jump limits. Starting at index zero, each move advances by at most the value at the current index. Return whether the final index is reachable.",
     "examples": "[2,0,1,0] → true; [1,0,2] → false.",
     "solution": "Maintain the farthest index reachable from processed positions. If the current index lies beyond it, no earlier reachable position can bridge the gap. Otherwise extend reach using currentIndex+jumpLimit.",
@@ -2575,29 +2501,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Jump Game: what invariant or exchange argument makes the solution correct?",
+        "front": "Reach the Final Index: what invariant or exchange argument makes the solution correct?",
         "back": "Maintain the farthest index reachable from processed positions. If the current index lies beyond it, no earlier reachable position can bridge the gap. Otherwise extend reach using currentIndex+jumpLimit."
       },
       {
         "type": "Edge case",
-        "front": "Jump Game: what implementation trap should you check before submitting?",
+        "front": "Reach the Final Index: what implementation trap should you check before submitting?",
         "back": "A zero is not automatically fatal; earlier jumps may skip over it. Only a gap beyond the reachable frontier proves failure."
       },
       {
         "type": "Complexity",
-        "front": "Jump Game: state the time and extra-space costs of this implementation.",
+        "front": "Reach the Final Index: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-45",
-    "number": 45,
-    "title": "Jump Game II",
-    "slug": "jump-game-ii",
+    "id": "rc-075",
+    "number": 75,
+    "title": "Fewest Leaps to the End",
+    "slug": "fewest-leaps-to-the-end",
     "difficulty": "Medium",
     "tags": "Array, Greedy",
-    "url": "https://leetcode.com/problems/jump-game-ii/",
     "context": "Input: nonnegative jump limits with a guaranteed path from index zero to the final index. Return the minimum number of jumps. A length-one input needs zero jumps.",
     "examples": "[2,1,2,1,1] → 2 by jumping 0→2→4.",
     "solution": "Treat the current reachable range as one jump layer. Scan it while computing the farthest next reach. When the scan hits the current layer end, commit one jump and replace the layer end with the next reach. This is breadth-first layering without an explicit queue.",
@@ -2610,29 +2535,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Jump Game II: what invariant or exchange argument makes the solution correct?",
+        "front": "Fewest Leaps to the End: what invariant or exchange argument makes the solution correct?",
         "back": "Treat the current reachable range as one jump layer. Scan it while computing the farthest next reach. When the scan hits the current layer end, commit one jump and replace the layer end with the next reach. This is breadth-first layering without an explicit queue."
       },
       {
         "type": "Edge case",
-        "front": "Jump Game II: what implementation trap should you check before submitting?",
+        "front": "Fewest Leaps to the End: what implementation trap should you check before submitting?",
         "back": "Do not process the final index as a new jump boundary; reaching it already completes the trip."
       },
       {
         "type": "Complexity",
-        "front": "Jump Game II: state the time and extra-space costs of this implementation.",
+        "front": "Fewest Leaps to the End: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-134",
-    "number": 134,
-    "title": "Gas Station",
-    "slug": "gas-station",
+    "id": "rc-076",
+    "number": 76,
+    "title": "Circular Fuel Route",
+    "slug": "circular-fuel-route",
     "difficulty": "Medium",
     "tags": "Array, Greedy",
-    "url": "https://leetcode.com/problems/gas-station/",
     "context": "Input: equal-length nonnegative gas and travel-cost arrays describing a circular route. Start with an empty tank at any station and collect its gas before traveling. Return a feasible starting index, or -1. A feasible start is unique when it exists.",
     "examples": "gas=[2,4,1], cost=[3,1,3] → 1: balances around the route are 3,1,0.",
     "solution": "Track total net fuel and the running balance since a candidate start. When that balance becomes negative, every start within the failed segment is impossible, so restart after it. A nonnegative total guarantees the surviving candidate completes the cycle.",
@@ -2645,29 +2569,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Gas Station: what invariant or exchange argument makes the solution correct?",
+        "front": "Circular Fuel Route: what invariant or exchange argument makes the solution correct?",
         "back": "Track total net fuel and the running balance since a candidate start. When that balance becomes negative, every start within the failed segment is impossible, so restart after it. A nonnegative total guarantees the surviving candidate completes the cycle."
       },
       {
         "type": "Edge case",
-        "front": "Gas Station: what implementation trap should you check before submitting?",
+        "front": "Circular Fuel Route: what implementation trap should you check before submitting?",
         "back": "A locally nonnegative final segment is insufficient; the total fuel across the complete circle must also cover total cost."
       },
       {
         "type": "Complexity",
-        "front": "Gas Station: state the time and extra-space costs of this implementation.",
+        "front": "Circular Fuel Route: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]
   },
   {
-    "id": "lc-135",
-    "number": 135,
-    "title": "Candy",
-    "slug": "candy",
+    "id": "rc-077",
+    "number": 77,
+    "title": "Minimum Rating-Based Rewards",
+    "slug": "minimum-rating-based-rewards",
     "difficulty": "Hard",
     "tags": "Array, Greedy",
-    "url": "https://leetcode.com/problems/candy/",
     "context": "Input: ratings of children in a line. Give every child at least one candy; a child with a strictly higher rating than an immediate neighbor must receive more candy than that neighbor. Return the minimum total.",
     "examples": "[1,3,2] → 4 via [1,2,1]; equal neighbors impose no inequality.",
     "solution": "A left-to-right pass assigns the minimum satisfying left-neighbor constraints. A right-to-left pass raises values as needed for right-neighbor constraints, taking the maximum with existing assignments. The pointwise maxima meet both lower bounds minimally.",
@@ -2680,64 +2603,62 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Candy: what invariant or exchange argument makes the solution correct?",
+        "front": "Minimum Rating-Based Rewards: what invariant or exchange argument makes the solution correct?",
         "back": "A left-to-right pass assigns the minimum satisfying left-neighbor constraints. A right-to-left pass raises values as needed for right-neighbor constraints, taking the maximum with existing assignments. The pointwise maxima meet both lower bounds minimally."
       },
       {
         "type": "Edge case",
-        "front": "Candy: what implementation trap should you check before submitting?",
+        "front": "Minimum Rating-Based Rewards: what implementation trap should you check before submitting?",
         "back": "During the backward pass use max(existing,right+1). Overwriting can destroy a left-neighbor constraint."
       },
       {
         "type": "Complexity",
-        "front": "Candy: state the time and extra-space costs of this implementation.",
+        "front": "Minimum Rating-Based Rewards: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(n)."
       }
     ]
   },
   {
-    "id": "lc-455",
-    "number": 455,
-    "title": "Assign Cookies",
-    "slug": "assign-cookies",
+    "id": "rc-078",
+    "number": 78,
+    "title": "Match Requests to Supplies",
+    "slug": "match-requests-to-supplies",
     "difficulty": "Easy",
     "tags": "Array, Sorting, Greedy",
-    "url": "https://leetcode.com/problems/assign-cookies/",
-    "context": "Input: children with positive minimum acceptable cookie sizes and available cookie sizes. Each child receives at most one cookie and each cookie is used once. Return the maximum number satisfied.",
-    "examples": "needs=[2,3], cookies=[1,2,4] → 2.",
-    "solution": "Sort both arrays and give the smallest sufficient remaining cookie to the least demanding unsatisfied child. Using a larger cookie cannot help that child more, while preserving larger cookies can help harder-to-satisfy children.",
+    "context": "Assign a separate memory block to each job you accept. A block must be at least as large as the job’s minimum request. How many jobs can run at once?",
+    "examples": "needs=[2,3], blocks=[1,2,4] → 2.",
+    "solution": "Sort both arrays and give the smallest sufficient remaining block to the least demanding unsatisfied job. Using a larger block cannot help that job more, while preserving larger blocks can help harder-to-satisfy jobs.",
     "timeComplexity": "O(g log g + s log s)",
     "spaceComplexity": "O(log g + log s) sorting stack",
-    "pitfall": "A cookie smaller than the easiest remaining child can be discarded, but a satisfied child advances only once.",
-    "followUp": "What exchange argument justifies choosing the smallest sufficient cookie?",
+    "pitfall": "A block smaller than the easiest remaining job can be discarded, but a satisfied job advances only once.",
+    "followUp": "What exchange argument justifies choosing the smallest sufficient block?",
     "code": "import java.util.*;\n\nclass Solution {\n\n    public int findContentChildren(int[] g, int[] s) {\n        Arrays.sort(g);\n        Arrays.sort(s);\n        int child = 0;\n        for (int cookie : s)\n            if (child < g.length && cookie >= g[child]) child++;\n        return child;\n    }\n}\n",
     "testCode": "Solution x=new Solution();if(x.findContentChildren(new int[]{2,3},new int[]{1,2,4})!=2)throw new AssertionError();if(x.findContentChildren(new int[]{2},new int[]{})!=0)throw new AssertionError();",
     "cards": [
       {
         "type": "Key insight",
-        "front": "Assign Cookies: what invariant or exchange argument makes the solution correct?",
-        "back": "Sort both arrays and give the smallest sufficient remaining cookie to the least demanding unsatisfied child. Using a larger cookie cannot help that child more, while preserving larger cookies can help harder-to-satisfy children."
+        "front": "Match Requests to Supplies: what invariant or exchange argument makes the solution correct?",
+        "back": "Sort both arrays and give the smallest sufficient remaining block to the least demanding unsatisfied job. Using a larger block cannot help that job more, while preserving larger blocks can help harder-to-satisfy jobs."
       },
       {
         "type": "Edge case",
-        "front": "Assign Cookies: what implementation trap should you check before submitting?",
-        "back": "A cookie smaller than the easiest remaining child can be discarded, but a satisfied child advances only once."
+        "front": "Match Requests to Supplies: what implementation trap should you check before submitting?",
+        "back": "A block smaller than the easiest remaining job can be discarded, but a satisfied job advances only once."
       },
       {
         "type": "Complexity",
-        "front": "Assign Cookies: state the time and extra-space costs of this implementation.",
+        "front": "Match Requests to Supplies: state the time and extra-space costs of this implementation.",
         "back": "Time: O(g log g + s log s). Extra space: O(log g + log s) sorting stack."
       }
     ]
   },
   {
-    "id": "lc-406",
-    "number": 406,
-    "title": "Queue Reconstruction by Height",
-    "slug": "queue-reconstruction-by-height",
+    "id": "rc-079",
+    "number": 79,
+    "title": "Rebuild an Ordered Line",
+    "slug": "rebuild-an-ordered-line",
     "difficulty": "Medium",
     "tags": "Array, Sorting, Greedy",
-    "url": "https://leetcode.com/problems/queue-reconstruction-by-height/",
     "context": "Input: people [height,k], where k is the number of people in front with height at least this height. A valid reconstruction is guaranteed. Return a queue satisfying every pair.",
     "examples": "[[5,0],[7,0],[5,1]] → [[5,0],[5,1],[7,0]].",
     "solution": "Sort by descending height and ascending k for equal heights. Insert each person at index k in a list. All already placed people are at least as tall, so index k gives exactly k qualifying predecessors; later shorter people do not change that count.",
@@ -2750,29 +2671,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Queue Reconstruction by Height: what invariant or exchange argument makes the solution correct?",
+        "front": "Rebuild an Ordered Line: what invariant or exchange argument makes the solution correct?",
         "back": "Sort by descending height and ascending k for equal heights. Insert each person at index k in a list. All already placed people are at least as tall, so index k gives exactly k qualifying predecessors; later shorter people do not change that count."
       },
       {
         "type": "Edge case",
-        "front": "Queue Reconstruction by Height: what implementation trap should you check before submitting?",
+        "front": "Rebuild an Ordered Line: what implementation trap should you check before submitting?",
         "back": "For equal heights sort k ascending. Descending k can request an insertion index beyond the current list size."
       },
       {
         "type": "Complexity",
-        "front": "Queue Reconstruction by Height: state the time and extra-space costs of this implementation.",
+        "front": "Rebuild an Ordered Line: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n²) due to indexed ArrayList insertion. Extra space: O(n)."
       }
     ]
   },
   {
-    "id": "lc-763",
-    "number": 763,
-    "title": "Partition Labels",
-    "slug": "partition-labels",
+    "id": "rc-080",
+    "number": 80,
+    "title": "Split at Last Occurrences",
+    "slug": "split-at-last-occurrences",
     "difficulty": "Medium",
     "tags": "String, Greedy",
-    "url": "https://leetcode.com/problems/partition-labels/",
     "context": "Input: a lowercase-English string. Split it into as many contiguous parts as possible such that each letter appears in only one part. Return part lengths.",
     "examples": "\"abacddc\" → [3,4], namely aba and cddc.",
     "solution": "Record the final position of every letter. While scanning a part, extend its required end to the farthest last occurrence of any letter seen. When the scan reaches that end, no letter in the part appears later, so cutting there is safe and maximizes the number of parts.",
@@ -2785,29 +2705,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Partition Labels: what invariant or exchange argument makes the solution correct?",
+        "front": "Split at Last Occurrences: what invariant or exchange argument makes the solution correct?",
         "back": "Record the final position of every letter. While scanning a part, extend its required end to the farthest last occurrence of any letter seen. When the scan reaches that end, no letter in the part appears later, so cutting there is safe and maximizes the number of parts."
       },
       {
         "type": "Edge case",
-        "front": "Partition Labels: what implementation trap should you check before submitting?",
+        "front": "Split at Last Occurrences: what implementation trap should you check before submitting?",
         "back": "Every newly encountered letter can extend the current boundary. Do not close a part using only its first letter last occurrence."
       },
       {
         "type": "Complexity",
-        "front": "Partition Labels: state the time and extra-space costs of this implementation.",
+        "front": "Split at Last Occurrences: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1) excluding output."
       }
     ]
   },
   {
-    "id": "lc-881",
-    "number": 881,
-    "title": "Boats to Save People",
-    "slug": "boats-to-save-people",
+    "id": "rc-081",
+    "number": 81,
+    "title": "Pair Passengers Under a Limit",
+    "slug": "pair-passengers-under-a-limit",
     "difficulty": "Medium",
     "tags": "Array, Sorting, Two pointers, Greedy",
-    "url": "https://leetcode.com/problems/boats-to-save-people/",
     "context": "Input: positive person weights and a boat weight limit at least every individual weight. Each boat holds at most two people. Return the minimum boat count.",
     "examples": "weights=[1,2,2,3], limit=3 → 3 boats: [3], [1,2], [2].",
     "solution": "Sort and assign the heaviest remaining person a boat. Pair with the lightest person if possible; otherwise the heaviest must travel alone because nobody else is lighter. This greedy step never uses more boats than an optimal pairing.",
@@ -2820,29 +2739,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Boats to Save People: what invariant or exchange argument makes the solution correct?",
+        "front": "Pair Passengers Under a Limit: what invariant or exchange argument makes the solution correct?",
         "back": "Sort and assign the heaviest remaining person a boat. Pair with the lightest person if possible; otherwise the heaviest must travel alone because nobody else is lighter. This greedy step never uses more boats than an optimal pairing."
       },
       {
         "type": "Edge case",
-        "front": "Boats to Save People: what implementation trap should you check before submitting?",
+        "front": "Pair Passengers Under a Limit: what implementation trap should you check before submitting?",
         "back": "The two-person limit is essential. This greedy rule is not a solution to general bin packing with unlimited passengers."
       },
       {
         "type": "Complexity",
-        "front": "Boats to Save People: state the time and extra-space costs of this implementation.",
+        "front": "Pair Passengers Under a Limit: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n log n). Extra space: O(log n) sorting stack."
       }
     ]
   },
   {
-    "id": "lc-179",
-    "number": 179,
-    "title": "Largest Number",
-    "slug": "largest-number",
+    "id": "rc-082",
+    "number": 82,
+    "title": "Largest Concatenated Integer",
+    "slug": "largest-concatenated-integer",
     "difficulty": "Medium",
     "tags": "Array, Sorting, String",
-    "url": "https://leetcode.com/problems/largest-number/",
     "context": "Input: nonnegative integers. Rearrange their decimal representations so concatenation is as large as possible and return it as a string. The output may be too large for numeric types.",
     "examples": "[9,34,3] → \"9343\" because 343 exceeds 334.",
     "solution": "Sort strings by comparing b+a with a+b, placing a first exactly when a+b is larger. This pairwise ordering prevents any adjacent swap from improving the concatenation. Join in that order and normalize an all-zero result.",
@@ -2855,29 +2773,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Largest Number: what invariant or exchange argument makes the solution correct?",
+        "front": "Largest Concatenated Integer: what invariant or exchange argument makes the solution correct?",
         "back": "Sort strings by comparing b+a with a+b, placing a first exactly when a+b is larger. This pairwise ordering prevents any adjacent swap from improving the concatenation. Join in that order and normalize an all-zero result."
       },
       {
         "type": "Edge case",
-        "front": "Largest Number: what implementation trap should you check before submitting?",
+        "front": "Largest Concatenated Integer: what implementation trap should you check before submitting?",
         "back": "Numeric descending order is incorrect: 3 should precede 30. Return \"0\" for inputs containing only zeros."
       },
       {
         "type": "Complexity",
-        "front": "Largest Number: state the time and extra-space costs of this implementation.",
+        "front": "Largest Concatenated Integer: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n log n × d), d is maximum decimal digits. Extra space: O(nd)."
       }
     ]
   },
   {
-    "id": "lc-274",
-    "number": 274,
-    "title": "H-Index",
-    "slug": "h-index",
+    "id": "rc-083",
+    "number": 83,
+    "title": "Citation Threshold",
+    "slug": "citation-threshold",
     "difficulty": "Medium",
     "tags": "Array, Counting",
-    "url": "https://leetcode.com/problems/h-index/",
     "context": "Input: nonnegative citation counts for a researcher papers. Return the largest h such that at least h papers each have at least h citations.",
     "examples": "[4,0,5,2,6] → 3: three papers have at least three citations.",
     "solution": "Bucket citation counts at min(count,n), because h cannot exceed the number of papers. Scan thresholds downward while accumulating how many papers meet them. The first threshold with enough papers is the largest feasible h.",
@@ -2890,29 +2807,28 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "H-Index: what invariant or exchange argument makes the solution correct?",
+        "front": "Citation Threshold: what invariant or exchange argument makes the solution correct?",
         "back": "Bucket citation counts at min(count,n), because h cannot exceed the number of papers. Scan thresholds downward while accumulating how many papers meet them. The first threshold with enough papers is the largest feasible h."
       },
       {
         "type": "Edge case",
-        "front": "H-Index: what implementation trap should you check before submitting?",
+        "front": "Citation Threshold: what implementation trap should you check before submitting?",
         "back": "The h-index need not equal any existing citation count. Cap large counts at n to keep the bucket array bounded."
       },
       {
         "type": "Complexity",
-        "front": "H-Index: state the time and extra-space costs of this implementation.",
+        "front": "Citation Threshold: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(n)."
       }
     ]
   },
   {
-    "id": "lc-334",
-    "number": 334,
-    "title": "Increasing Triplet Subsequence",
-    "slug": "increasing-triplet-subsequence",
+    "id": "rc-084",
+    "number": 84,
+    "title": "Three Increasing Positions",
+    "slug": "three-increasing-positions",
     "difficulty": "Medium",
     "tags": "Array, Greedy",
-    "url": "https://leetcode.com/problems/increasing-triplet-subsequence/",
     "context": "Input: signed integers in arbitrary order. Return whether indices i<j<k exist with nums[i]<nums[j]<nums[k]. The selected values need not be adjacent. Aim for linear time and constant extra space.",
     "examples": "[5,1,4,2,3] → true from 1,2,3; [3,2,1] → false.",
     "solution": "Maintain the smallest first value and the smallest possible tail of an increasing pair seen so far. A value larger than both completes a triplet. Updating first later does not invalidate the earlier witness behind second.",
@@ -2925,17 +2841,17 @@ export default [
     "cards": [
       {
         "type": "Key insight",
-        "front": "Increasing Triplet Subsequence: what invariant or exchange argument makes the solution correct?",
+        "front": "Three Increasing Positions: what invariant or exchange argument makes the solution correct?",
         "back": "Maintain the smallest first value and the smallest possible tail of an increasing pair seen so far. A value larger than both completes a triplet. Updating first later does not invalidate the earlier witness behind second."
       },
       {
         "type": "Edge case",
-        "front": "Increasing Triplet Subsequence: what implementation trap should you check before submitting?",
+        "front": "Three Increasing Positions: what implementation trap should you check before submitting?",
         "back": "Use <= when updating first and second so equal values do not create a strictly increasing subsequence."
       },
       {
         "type": "Complexity",
-        "front": "Increasing Triplet Subsequence: state the time and extra-space costs of this implementation.",
+        "front": "Three Increasing Positions: state the time and extra-space costs of this implementation.",
         "back": "Time: O(n). Extra space: O(1)."
       }
     ]

@@ -1,7 +1,8 @@
 import { briefFor } from "./briefs.js";
+import { currentId } from "./migration.js";
 import catalogData from "./catalog-data.js";
 import { newCard, validateData } from "./model.js";
-export const CATALOG_VERSION = "2026-10-20";
+export const CATALOG_VERSION = "rc-1";
 export const catalog = catalogData;
 export const catalogById = new Map(catalog.map((q) => [q.id, q]));
 
@@ -54,7 +55,7 @@ export function catalogQuestion(entry) {
     title: entry.title,
     difficulty: entry.difficulty,
     tags: entry.tags,
-    url: `https://leetcode.com/problems/${entry.slug}/`,
+    url: "",
     language: "Java",
     context: `${entry.context}\n\nWorked example\n${entry.examples}`,
     notes: "",
@@ -64,11 +65,7 @@ export function catalogQuestion(entry) {
 }
 export function enrolledQuestion(data, entry) {
   return data.questions.find(
-    (q) =>
-      q.catalogId === entry.id ||
-      q.id === entry.id ||
-      q.url?.replace(/\/$/, "") ===
-        `https://leetcode.com/problems/${entry.slug}`,
+    (q) => q.catalogId === entry.id || q.id === entry.id,
   );
 }
 export function enrollQuestion(data, catalogId, now = Date.now()) {
@@ -117,19 +114,24 @@ export function packData(data) {
 }
 export function unpackData(snapshot) {
   if (snapshot.format !== "catalog-snapshot-v1") return validateData(snapshot);
-  if (snapshot.catalogVersion !== CATALOG_VERSION)
+  if (![CATALOG_VERSION, "2026-10-20"].includes(snapshot.catalogVersion))
     throw new Error("Refresh the app to load this curriculum version.");
   const questions = snapshot.questions.map((q) => {
     if (!q.$catalog) return q;
-    const entry = catalogById.get(q.$catalog);
+    const entry = catalogById.get(currentId(q.$catalog));
     if (!entry) throw new Error("Unknown catalog reference.");
     const { $catalog, ...changes } = q;
-    return { ...catalogQuestion(entry), ...changes };
+    return {
+      ...catalogQuestion(entry),
+      id: $catalog,
+      catalogId: $catalog,
+      ...changes,
+    };
   });
   const cards = snapshot.cards.map((c) => {
     if (!c.catalogCard) return c;
     const [questionId, index] = c.catalogCard.split(":"),
-      base = catalogById.get(questionId)?.cards[Number(index)];
+      base = catalogById.get(currentId(questionId))?.cards[Number(index)];
     if (!base) throw new Error("Unknown catalog card.");
     return { ...base, ...c };
   });

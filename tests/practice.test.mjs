@@ -112,7 +112,7 @@ test("compiler selection, exact output, empty expectations and diagnostics", asy
     };
   };
   const result = await runCases(
-    { language: "C++", draft: "bad", cases: casesFor("lc-121") },
+    { language: "C++", draft: "bad", cases: casesFor("rc-072") },
     undefined,
     request,
   );
@@ -133,7 +133,7 @@ test("solved imports match by number, URL, slug, title or status records and ded
   );
   assert.deepEqual(
     p.matches.map((q) => q.number),
-    [1, 20, 42],
+    [1, 112, 34],
   );
   assert.equal(p.duplicates, 1);
   assert.equal(p.unmatched, 1);
@@ -156,10 +156,10 @@ test("solved imports match by number, URL, slug, title or status records and ded
   assert.deepEqual(replay, data);
   assert.equal(replay.history.length, 0);
   assert.equal(replay.attempts, undefined);
-  assert.deepEqual(unpackData(packData(replay)).leetcode, [
-    "lc-1",
-    "lc-20",
-    "lc-42",
+  assert.deepEqual(unpackData(packData(replay)).imported, [
+    "rc-001",
+    "rc-112",
+    "rc-034",
   ]);
   assert.throws(() => validateData({ ...empty, leetcode: ["lc-0"] }));
   assert.throws(() => parseSolved('{"user":"other"}', empty));
@@ -181,15 +181,15 @@ test("design checkpoints persist separately, reject malformed data, and escape t
   );
 });
 test("interview questions adapt, prompts are escaped and bad session data is ignored", async () => {
-  const first = interviewTurn("lc-1", [], "I will use a map.");
+  const first = interviewTurn("rc-001", [], "I will use a map.");
   const second = interviewTurn(
-    "lc-1",
+    "rc-001",
     [first],
     "Only earlier indices are present because I insert after checking.",
   );
   assert.notEqual(first.key, second.key);
   assert.match(second.question, /space/);
-  const r = restoreTools(startRound("lc-1", 30), {
+  const r = restoreTools(startRound("rc-001", 30), {
     language: "unsupported",
     mock: true,
     turns: [{ ...first, answer: "</p><script>" }],

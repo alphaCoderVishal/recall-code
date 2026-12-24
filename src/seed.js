@@ -1,6 +1,6 @@
 import { newCard } from './model.js';
 export function seedData() {
-  const questions = [{ id:'two-sum', title:'Two Sum', difficulty:'Easy', tags:'Arrays, Hash map', url:'https://leetcode.com/problems/two-sum/', language:'Java', context:'Find two distinct indices whose values add up to the target. Exactly one valid pair exists.\n\nExample\nnums = [2, 7, 11, 15], target = 9\nOutput: [0, 1]\n\nYou cannot use the same element twice.', notes:'Return indices, not values. Try a duplicate-value example before coding.', solution:'Scan left to right. Before storing each number, look for its complement in a map of previously seen values. A match gives two distinct indices.\n\nExpected time: O(n)\nExtra space: O(n)', code:`import java.util.HashMap;
+  const questions = [{ id:'two-sum', catalogId:'rc-001', title:'Target Pair', difficulty:'Easy', tags:'Arrays, Hash map', url:'', language:'Java', context:'Find two distinct indices whose values add up to the target. Exactly one valid pair exists.\n\nExample\nnums = [6, 14, 2, 11], target = 20\nOutput: [0, 1]\n\nYou cannot use the same element twice.', notes:'Return indices, not values. Try a duplicate-value example before coding.', solution:'Scan left to right. Before storing each number, look for its complement in a map of previously seen values. A match gives two distinct indices.\n\nExpected time: O(n)\nExtra space: O(n)', code:`import java.util.HashMap;
 import java.util.Map;
 
 class Solution {
@@ -15,7 +15,7 @@ class Solution {
         }
         throw new IllegalArgumentException("No valid pair");
     }
-}` }, { id:'valid-parentheses', title:'Valid Parentheses', difficulty:'Easy', tags:'Stack, Strings', url:'https://leetcode.com/problems/valid-parentheses/', language:'Java', context:'Determine whether a string of brackets (), [], and {} is balanced. Every closing bracket must match the latest unmatched opening bracket.\n\n"([])" → true\n"([)]" → false', notes:'At the end, the stack must be empty. An unexpected closing bracket is invalid.', solution:'Push opening brackets onto a stack. For each closing bracket, pop and check the matching opener. Reject mismatches or an empty stack.\n\nTime: O(n)\nSpace: O(n)', code:`import java.util.ArrayDeque;
+}` }, { id:'valid-parentheses', catalogId:'rc-112', title:'Balanced Brackets', difficulty:'Easy', tags:'Stack, Strings', url:'', language:'Java', context:'Determine whether a string of brackets (), [], and {} is balanced. Every closing bracket must match the latest unmatched opening bracket.\n\n"([])" → true\n"([)]" → false', notes:'At the end, the stack must be empty. An unexpected closing bracket is invalid.', solution:'Push opening brackets onto a stack. For each closing bracket, pop and check the matching opener. Reject mismatches or an empty stack.\n\nTime: O(n)\nSpace: O(n)', code:`import java.util.ArrayDeque;
 import java.util.Deque;
 
 class Solution {

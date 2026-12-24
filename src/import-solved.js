@@ -1,34 +1,75 @@
 import Papa from "papaparse";
 import { catalog, enrolledQuestion, enrollQuestion } from "./catalog.js";
+import { legacyIds } from "./legacy-ids.js";
+import { keyOf as normalize, oldNumber } from "./migration.js";
 
-const normalize = (s) =>
-  String(s)
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
 const index = new Map();
+const byId = new Map(catalog.map((q) => [q.id, q]));
 for (const q of catalog) {
-  for (const key of [q.number, q.title, q.slug, q.id])
-    index.set(normalize(key), q);
+  for (const key of [q.title, q.slug, q.id]) index.set(normalize(key), q);
 }
+for (const [number, slug, id] of legacyIds) {
+  index.set(normalize(slug), byId.get(id));
+  index.set("lc" + number, byId.get(id));
+}
+// User-provided references only. No network requests or account credentials.
+const tasks = new Map([
+  ["1634", "rc-212"],
+  ["1636", "rc-213"],
+  ["1640", "rc-001"],
+  ["1639", "rc-216"],
+]);
+const challengeSlugs = new Map([["balanced-brackets", "rc-112"]]);
 function findProblem(value) {
   if (typeof value !== "string" && typeof value !== "number") return;
   const text = String(value).trim();
   if (/^https?:/i.test(text)) {
     try {
       const url = new URL(text);
-      return /^(www\.)?leetcode\.(com|cn)$/.test(url.hostname)
-        ? index.get(
-            normalize(url.pathname.match(/^\/problems\/([^/]+)/)?.[1] ?? ""),
-          )
-        : undefined;
+      const host = url.hostname.replace(/^www\./, "");
+      const parts = url.pathname.split("/").filter(Boolean);
+      if (
+        host === "cses.fi" &&
+        parts[0] === "problemset" &&
+        parts[1] === "task"
+      )
+        return byId.get(tasks.get(parts[2]));
+      const slug = parts[1];
+      if (host === "hackerrank.com" && parts[0] === "challenges")
+        return byId.get(challengeSlugs.get(slug)) ?? index.get(normalize(slug));
+      if (
+        (host === "leetcode.com" ||
+          host === "leetcode.cn" ||
+          host === "neetcode.io" ||
+          host === "geeksforgeeks.org") &&
+        parts[0] === "problems" &&
+        slug
+      )
+        return (
+          index.get(normalize(slug)) ??
+          index.get(normalize(slug.replace(/\d{4}$/, "")))
+        );
+      return undefined;
     } catch {
       return;
     }
   }
-  const num = text.match(/^#?(\d+)(?:[.)\s:-]|$)/);
-  return index.get(normalize(text)) || (num && index.get(num[1]));
+  const native = text.match(/^rc[- ]?(\d{1,3})(?:$|\s|[.:])/i);
+  if (native) return byId.get("rc-" + native[1].padStart(3, "0"));
+  const num = text.match(/^#?(\d+)(?:[.)\s:-]+(.*))?$/);
+  return (
+    index.get(normalize(text)) ??
+    (num &&
+      (num[2] ? index.get(normalize(num[2])) : byId.get(oldNumber(num[1]))))
+  );
 }
 const fields = [
+  "recallcodeid",
+  "url",
+  "link",
+  "title",
+  "name",
+  "slug",
   "problemid",
   "questionfrontendid",
   "frontendquestionid",
@@ -36,13 +77,8 @@ const fields = [
   "problemnumber",
   "number",
   "titleslug",
-  "slug",
-  "url",
-  "link",
-  "title",
   "problem",
   "question",
-  "name",
   "id",
 ];
 const accepted = /^(accepted|ac|solved|completed|true|yes|10|1|✓|✅)$/i;
@@ -116,9 +152,14 @@ export function parseSolved(raw, data) {
         continue;
       }
       const keys = fields.slice(0, -1).filter((k) => values[k] !== undefined);
-      q = keys.length
-        ? keys.map((k) => findProblem(values[k])).find(Boolean)
-        : findProblem(values.id);
+      const named = keys.filter(
+        (k) => !/^#?\d+$/.test(String(values[k]).trim()),
+      );
+      q = named.length
+        ? named.map((k) => findProblem(values[k])).find(Boolean)
+        : values.platform
+          ? undefined
+          : findProblem(values[keys[0] ?? "id"]);
     } else q = findProblem(row);
     if (!q) unmatched++;
     else if (found.has(q.id)) duplicates++;
@@ -137,19 +178,20 @@ export function importSolved(data, matches) {
   const next = matches.reduce((state, q) => enrollQuestion(state, q.id), data);
   return {
     ...next,
-    leetcode: [
-      ...new Set([...(data.leetcode ?? []), ...matches.map((q) => q.id)]),
+    imported: [
+      ...new Set([...(data.imported ?? []), ...matches.map((q) => q.id)]),
     ],
   };
 }
 export function openSolvedImport({ openModal, modal, getData, save }) {
   let preview;
   openModal(
-    "Import solved LeetCode problems",
-    `<p>Paste problem numbers, titles or LeetCode URLs, or choose a CSV, JSON or text file. Only problems in RecallCode’s catalog can be added.</p>
-  <label>Solved problems<textarea id="solved-input" placeholder="1. Two Sum&#10;https://leetcode.com/problems/valid-parentheses/&#10;704" maxlength="1000000"></textarea></label>
+    "Import solved problems",
+    `<p>Paste RecallCode IDs, problem titles or links. You can also import a CSV, TSV, JSON or text file. Check the matches before adding them to your review list.</p>
+  <label>Solved problems<textarea id="solved-input" placeholder="RC-001&#10;Balanced Brackets&#10;RC-050" maxlength="1000000"></textarea></label>
   <label>Choose a file<input id="solved-file" type="file" accept=".csv,.txt,.json,.tsv"></label>
-  <p class="small muted">Use one problem per line or a CSV with title, slug or number and an optional status column. Rows without status are treated as solved. No password or cookies needed. Your file stays on this device. Only matched catalog entries and their IDs enter your practice data.</p>
+  <p class="small muted">Use one item per line or columns such as title, url and status. Rows without status count as solved. Use the RC- prefix for RecallCode IDs. Bare numbers use the previous catalog numbering.</p>
+  <details><summary>Supported links and privacy</summary><p>Selected CSES and HackerRank links and matching problem slugs from other practice sites are supported. A match suggests a related practice exercise. Inputs and constraints can differ. No site is contacted. Only matched exercises and IDs enter your practice data. Never include credentials.</p></details>
   <div id="import-preview" aria-live="polite"></div>`,
     () => {
       if (preview?.matches.length) {

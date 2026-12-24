@@ -126,22 +126,22 @@ test("mock asks follow-ups, survives reload and handles the optional AI provider
   await btn(page, "Couldn’t solve").click();
   expect((await state(page)).attempts[0]).not.toHaveProperty("turns");
 });
-test("preview LeetCode import, skip unaccepted, preserve guest cards", async ({
+test("preview solved problem import, skip unaccepted, preserve guest cards", async ({
   page,
 }) => {
   await page.goto("/");
   const original = await state(page);
   await btn(page, "Explore 250").click();
-  await btn(page, "Import LeetCode solves").click();
+  await btn(page, "Import solved problems").click();
   await page.getByLabel("Choose a file").setInputFiles({
     name: "solves.csv",
     mimeType: "text/csv",
     buffer: Buffer.from(
-      "title,status\nTwo Sum,Accepted\nBinary Search,AC\nBinary Search,AC\nCoin Change,Wrong Answer",
+      "title,status\nTarget Pair,Accepted\nBinary Search,AC\nBinary Search,AC\nCoin Change,Wrong Answer",
     ),
   });
   await expect(page.getByLabel("Solved problems", { exact: true })).toHaveValue(
-    /Two Sum/,
+    /Target Pair/,
   );
   await btn(page, "Preview matches").click();
   await expect(page.locator("#import-preview")).toContainText("2 matched");
@@ -149,16 +149,16 @@ test("preview LeetCode import, skip unaccepted, preserve guest cards", async ({
   await btn(page, "Import matched problems").click();
   await page.reload();
   const saved = await state(page);
-  expect(saved.leetcode).toEqual(["lc-1", "lc-704"]);
+  expect(saved.imported).toEqual(["rc-001", "rc-050"]);
   expect(saved.cards.slice(0, 6)).toEqual(original.cards);
   expect(saved.history).toEqual([]);
   expect(saved.attempts).toBeUndefined();
   await btn(page, "Explore 250").click();
   await expect(
-    page.getByText("LeetCode solved", { exact: true }),
+    page.getByText("Previously solved", { exact: true }),
   ).toBeVisible();
   await btn(page, "Interviews").click();
-  await page.getByLabel("Problem source").selectOption("leetcode");
+  await page.getByLabel("Problem source").selectOption("imported");
   await page.getByLabel("Difficulty").selectOption("Hard");
   await btn(page, "Start interview").click();
   await expect(page.getByRole("status")).toContainText("No imported problems");
@@ -166,7 +166,7 @@ test("preview LeetCode import, skip unaccepted, preserve guest cards", async ({
   await btn(page, "Start mock interview").click();
   await expect(page.getByLabel("Your explanation")).toBeVisible();
   await btn(page, "Finish round").click();
-  await expect(page.locator("main h1")).toHaveText(/^(Two Sum|Binary Search)$/);
+  await expect(page.locator("main h1")).toHaveText(/^(Target Pair|Binary Search in Sorted Data)$/);
 });
 test("import from interviews starts a blind retest with local feedback when AI is absent", async ({
   page,
@@ -179,13 +179,13 @@ test("import from interviews starts a blind retest with local feedback when AI i
   );
   await page.goto("/");
   await btn(page, "Interviews").click();
-  await btn(page, "Import LeetCode solves").click();
+  await btn(page, "Import solved problems").click();
   await page
     .locator("#solved-input")
     .fill("https://leetcode.com/problems/binary-search/");
   await btn(page, "Preview matches").click();
   await btn(page, "Import matched problems").click();
-  await expect(page.getByLabel("Problem source")).toHaveValue("leetcode");
+  await expect(page.getByLabel("Problem source")).toHaveValue("imported");
   await btn(page, "Start mock interview").click();
   await expect(page.locator("main")).not.toContainText("Binary Search");
   await page
@@ -196,7 +196,7 @@ test("import from interviews starts a blind retest with local feedback when AI i
   await expect(page.locator(".mock")).toContainText("no device AI");
   await expect(btn(page, "Ask device AI")).toHaveCount(0);
   await btn(page, "Finish round").click();
-  await expect(page.locator("main h1")).toHaveText("Binary Search");
+  await expect(page.locator("main h1")).toHaveText("Binary Search in Sorted Data");
 });
 test("both design tracks persist drafts, self-checks and completed answers", async ({
   page,
