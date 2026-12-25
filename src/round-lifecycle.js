@@ -41,5 +41,6 @@ export function roundResult(data, r, value) {
   };
 }
 export function returnScreen(data, r) {
+  if (r.fromCatalog) return "catalog";
   return r.fromTrack ? "tracks" : r.direct||data.plan ? "dashboard" : "interviews";
 }

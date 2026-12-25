@@ -353,7 +353,7 @@ function catalogResults() {
       .slice(catalogPage * 20, catalogPage * 20 + 20)
       .map((q) => {
         const enrolled = enrolledQuestion(data, q);
-        return `<article class="question-row"><div class="question-main"><div class="question-title"><span class="small muted">${q.id.toUpperCase()}</span> ${esc(q.title)}</div>${data.imported?.includes(q.id) ? '<span class="badge easy">Previously solved</span>' : ""}${enrolled ? progressBadge(enrolled.id) : '<span class="recall-badge new">Not in practice</span>'}<div class="small">Pattern · ${esc(q.pattern)}</div></div><span class="badge ${q.difficulty.toLowerCase()}">${q.difficulty}</span><span class="small muted">${q.cards.length} cards</span><button data-action="preview-catalog" data-id="${q.id}">Study guide</button><button class="${enrolled ? "quiet" : "primary"}" data-action="${enrolled ? "manage" : "enroll"}" data-id="${enrolled?.id || q.id}">${enrolled ? "In my practice" : "Add to practice"}</button></article>`;
+        return `<article class="question-row"><div class="question-main"><div class="question-title"><span class="small muted">${q.id.toUpperCase()}</span> ${esc(q.title)}</div>${data.imported?.includes(q.id) ? '<span class="badge easy">Previously solved</span>' : ""}${enrolled ? progressBadge(enrolled.id) : `<span class="recall-badge new">Not in practice · ${q.cards.length} cards</span>`}<div class="small">Pattern · ${esc(q.pattern)}</div></div><span class="badge ${q.difficulty.toLowerCase()}">${q.difficulty}</span><div class="catalog-actions"><button class="primary" data-action="start-round" data-value="30" data-id="${q.id}" title="Open a 30-minute coding round with Wandbox">Practice now</button><button data-action="preview-catalog" data-id="${q.id}">Study guide</button><button class="quiet" data-action="${enrolled ? "manage" : "enroll"}" data-id="${enrolled?.id || q.id}">${enrolled ? "In my practice" : "Add to practice"}</button></div></article>`;
       })
       .join("") ||
     '<div class="empty">No matches. Try a different topic or search.</div>'
@@ -364,14 +364,14 @@ function catalogView() {
   const topics = [
     ...new Set(catalog.flatMap((q) => q.tags.split(",").map((t) => t.trim()))),
   ].sort();
-  return `<div class="page-heading"><div><div class="eyebrow">RECALLCODE CURRICULUM</div><h1>${catalog.length} problems. Learn the patterns.</h1><p class="muted">Interview study guides, complete Java solutions, and focused recall cards.</p></div><button data-action="imported">Import solved problems</button></div><div class="catalog-intro"><p>Start with Easy foundations, build breadth with Medium problems, then use Hard problems for stretch practice. Add only what you want to study; new cards are limited to ${data.settings?.newCardsPerDay ?? 10} per day.</p><details><summary>About this curriculum</summary><p>Practice 250 exercises organized by algorithm and data structure. Each has a RecallCode ID, interview brief, worked examples and recall prompts. Difficulty is a study guide, not a ranking of interview frequency.</p></details>${resources}</div><div class="filters"><label class="search-label">Search collection<input type="search" id="catalog-search" value="${esc(catalogSearch)}" placeholder="Title, pattern or RC-001"></label><label>Difficulty<select id="catalog-difficulty" aria-label="Catalog difficulty"><option value="">All difficulties</option>${options(["Easy", "Medium", "Hard"], catalogDifficulty)}</select></label><label>Topic<select id="catalog-topic" aria-label="Catalog topic"><option value="">All topics</option>${options(topics, catalogTopic)}</select></label></div><div id="catalog-results">${catalogResults()}</div>`;
+  return `<div class="page-heading"><div><div class="eyebrow">RECALLCODE CURRICULUM</div><h1>${catalog.length} problems. Learn the patterns.</h1><p class="muted">Practice now opens a 30-minute coding round with Wandbox. Add to practice saves flashcards for later.</p></div><button data-action="imported">Import solved problems</button></div><div class="catalog-intro"><p>Start with Easy foundations, build breadth with Medium problems, then use Hard problems for stretch practice. Add only what you want to study; new cards are limited to ${data.settings?.newCardsPerDay ?? 10} per day.</p><details><summary>About this curriculum</summary><p>Practice 250 exercises organized by algorithm and data structure. Each has a RecallCode ID, interview brief, worked examples and recall prompts. Difficulty is a study guide, not a ranking of interview frequency.</p></details>${resources}</div><div class="filters"><label class="search-label">Search collection<input type="search" id="catalog-search" value="${esc(catalogSearch)}" placeholder="Title, pattern or RC-001"></label><label>Difficulty<select id="catalog-difficulty" aria-label="Catalog difficulty"><option value="">All difficulties</option>${options(["Easy", "Medium", "Hard"], catalogDifficulty)}</select></label><label>Topic<select id="catalog-topic" aria-label="Catalog topic"><option value="">All topics</option>${options(topics, catalogTopic)}</select></label></div><div id="catalog-results">${catalogResults()}</div>`;
 }
 function previewCatalog(catalogId) {
   const q = catalogById.get(catalogId);
   if (!q) return;
   openModal(
     `${q.id.toUpperCase()} · ${esc(q.title)}`,
-    `<span class="badge">${esc(q.difficulty)}</span> <span class="small muted">${esc(q.tags)}</span><h3>Problem</h3>${renderBrief(q, esc, true, true)}${renderPattern(q, esc)}<h3>Solution</h3><details class="guide-section"><summary>Reveal approach & reasoning</summary>${renderLesson(q, false)}</details><details class="guide-section"><summary>Reveal full Java solution</summary><pre class="code"><code>${esc(q.code)}</code></pre></details><details class="guide-section"><summary>${q.cards.length} recall prompts</summary><ol>${q.cards.map((c) => `<li class="prose">${esc(practiceCard(c, q).front)}</li>`).join("")}</ol></details>${resources}`,
+    `<span class="badge">${esc(q.difficulty)}</span> <span class="small muted">${esc(q.tags)}</span><p><button type="button" class="primary" data-practice-now>Practice now</button> · 30 min with Wandbox</p><h3>Problem</h3>${renderBrief(q, esc, true, true)}${renderPattern(q, esc)}<h3>Solution</h3><details class="guide-section"><summary>Reveal approach & reasoning</summary>${renderLesson(q, false)}</details><details class="guide-section"><summary>Reveal full Java solution</summary><pre class="code"><code>${esc(q.code)}</code></pre></details><details class="guide-section"><summary>${q.cards.length} recall prompts</summary><ol>${q.cards.map((c) => `<li class="prose">${esc(practiceCard(c, q).front)}</li>`).join("")}</ol></details>${resources}`,
     () => {
       const existing = enrolledQuestion(data, q);
       if (existing && !existing.mistakeOnly) {
@@ -389,6 +389,10 @@ function previewCatalog(catalogId) {
       }
     },
   );
+  modal.querySelector("[data-practice-now]").onclick = () => {
+    modal.close();
+    interviewAction("start-round", 30, q.id);
+  };
   const existing = enrolledQuestion(data, q);
   modal.querySelector('[type="submit"]').textContent = existing?.mistakeOnly
     ? "Add remaining cards"
@@ -768,6 +772,7 @@ function interviewAction(name, value, targetId, roundOptions) {
     }
     if(name==="random-round"&&app.querySelector("#round-source")?.value==="imported")roundOptions={...roundOptions,imported:true};
     round = queueRound(targetId, Number(value), roundOptions, screen === "tracks");
+    if (screen === "catalog") round.fromCatalog = true;
     persistRound();
     render();
     window.scrollTo(0, 0);

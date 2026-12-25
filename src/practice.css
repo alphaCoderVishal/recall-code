@@ -429,3 +429,19 @@
 }
 .pattern-note p { margin: 6px 0 0; line-height: 1.55 }
 .sample-io samp { overflow-wrap: anywhere }
+
+.catalog-actions {
+  display: grid;
+  grid-template-columns: auto auto 10rem;
+  align-items: center;
+  gap: 10px;
+}
+@media (max-width: 760px) {
+  .catalog-actions {
+    width: 100%;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 6px;
+  }
+  .catalog-actions .primary { grid-column: 1 / -1 }
+  .catalog-actions button { padding-inline: 6px; min-width: 0 }
+}
