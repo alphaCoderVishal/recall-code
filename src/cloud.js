@@ -67,6 +67,10 @@ export async function createCloud({ onData, onStatus, onUser, pack, unpack }) {
     currentId = session?.user.id ?? null;
     queueMicrotask(() => {
       onUser(session?.user ?? null);
+      try { if(session?.user && sessionStorage.getItem("rc.daily.return")==="1"){
+        sessionStorage.removeItem("rc.daily.return");
+        setTimeout(async()=>{await attributeSignup(client);location.replace("/challenge?saved=1")},0);
+      }} catch { /* Blocked session storage should not interrupt sync. */ }
       if (session?.user && Date.now()-Date.parse(session.user.created_at)<86400000)
         setTimeout(()=>void attributeSignup(client),0);
       if (session?.user)

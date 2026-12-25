@@ -6,6 +6,7 @@ const login = document.querySelector("#login");
 const period = controls.querySelector("select");
 const format = (n) => Number(n).toLocaleString();
 const labels = {
+  "bug-open":"Challenge opened","bug-start":"Challenge started","bug-finish":"Challenge completed","bug-timeout":"Time expired","bug-share":"Share tapped",
   dashboard: "Home",
   round: "Interview round",
   review: "Flashcards",
@@ -63,7 +64,7 @@ function draw(data) {
     row("#sources",[names[s.source], format(s.browsers), format(s.visits),format(s.signups),""]);
     if (["direct","unknown"].includes(s.source)) continue;
     const link=document.createElement("a");
-    link.href="https://recall-code.pages.dev/?utm_source="+s.source;
+    link.href="https://recall-code.pages.dev/challenge?utm_source="+s.source;
     link.textContent="Link";
     link.title="Copy link address for "+names[s.source];
     report.querySelector("#sources").rows[data.sources.indexOf(s)].cells[4].append(link);

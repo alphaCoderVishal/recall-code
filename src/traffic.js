@@ -129,3 +129,4 @@ export function trackHero(action) {
     }).catch(()=>{});
   } catch { /* Optional reporting must not interrupt the round. */ }
 }
+if (page === "problems" || page.startsWith("problems/")) trackPage("catalog");

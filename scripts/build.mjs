@@ -46,7 +46,7 @@ if (dirname(output) !== process.cwd())
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 for (const file of [
-  "index.html",
+  "challenge.html","daily.css","index.html",
   "admin.html",
   "terms.html",
   "privacy.html",
@@ -78,7 +78,7 @@ await copyFile(
 await copyFile(inter + "/LICENSE", "dist/src/inter-LICENSE.txt");
 const { metafile } = await build({
   metafile: true,
-  entryPoints: ["src/app.js", "src/contact.js", "src/admin.js", "src/traffic.js"],
+  entryPoints: ["src/daily.js", "src/app.js", "src/contact.js", "src/admin.js", "src/traffic.js"],
   outdir: "dist/src",
   splitting: true,
   plugins: [catalogChunks(questions)],
@@ -145,3 +145,18 @@ await writeFile("dist/sw.js", "self.RECALL_SHELL=" + JSON.stringify(shell) + ";\
 
 console.log("Offline shell gzip bytes including initial assets",await compressed(paths.map(p=>p==="/"?"dist/index.html":"dist"+p)));
 await writeFile("dist/version.json",JSON.stringify({revision:process.env.GITHUB_SHA||"local",app:createHash("sha256").update(await readFile("dist/src/app.js")).digest("hex")}));
+
+const site="https://recall-code.pages.dev"
+const escapeHTML=value=>String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;")
+const problemPath=q=>"/problems/"+q.id+"-"+q.slug
+const frame=(path,title,description,content)=>`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHTML(title)} | RecallCode</title><meta name="description" content="${escapeHTML(description)}"><link rel="canonical" href="${site+path}"><link rel="stylesheet" href="/daily.css"><header><a href="/">RecallCode</a><a href="/challenge">60-second challenge →</a></header><main>${content}</main><script type="module" src="/src/traffic.js"></script></html>`
+await mkdir("dist/problems")
+await writeFile("dist/problems.html",frame("/problems","Coding interview problems","Explore coding interview questions with examples, common mistakes and follow-up prompts.",`<h1>Coding interview problems</h1><label>Search by title or topic<input id="filter" type="search" placeholder="Try binary search"></label><ol>${questions.map(q=>`<li><a href="${problemPath(q)}">${escapeHTML(q.title)}</a> · ${escapeHTML(q.tags)}</li>`).join("")}</ol><script src="/filter.js" defer></script>`))
+await writeFile("dist/filter.js",`document.querySelector("#filter").oninput=e=>document.querySelectorAll("li").forEach(li=>li.hidden=!li.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase()))`)
+for(const q of questions){
+ if(!/^[-a-z0-9]+$/.test(q.slug))throw Error(q.slug)
+ const path=problemPath(q)
+ await writeFile("dist"+path+".html",frame(path,q.title+" interview question",q.context,`<a href="/problems">All problems</a><h1>${escapeHTML(q.title)}</h1><small>${escapeHTML(q.tags)} · ${escapeHTML(q.difficulty)}</small><p>${escapeHTML(q.context)}</p><h2>Example</h2><pre>${escapeHTML(q.examples)}</pre><p><a href="/#/catalog?q=${encodeURIComponent(q.title)}">Practice this problem →</a></p><details><summary>Common mistake</summary>${escapeHTML(q.pitfall)}</details><details><summary>Solution and complexity</summary>${escapeHTML(q.solution)}<p>Time ${escapeHTML(q.timeComplexity)} · Space ${escapeHTML(q.spaceComplexity)}</p></details><h2>Interview follow-up</h2><p>${escapeHTML(q.followUp)}</p>`))
+}
+await writeFile("dist/sitemap.xml",`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/","/challenge","/problems",...questions.map(problemPath)].map(p=>"<url><loc>"+site+p+"</loc></url>").join("")}</urlset>`)
+await writeFile("dist/robots.txt","User-agent: *\nAllow: /\nSitemap: "+site+"/sitemap.xml\n")

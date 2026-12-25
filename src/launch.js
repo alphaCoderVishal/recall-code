@@ -226,7 +226,7 @@ export function landing() {
  <p>Import solved problems and try a timed retest with the topic hidden. See what you can solve without hints and when to try again.</p>
  <div class="actions"><button class="primary" data-hero="import" data-action="imported">${icon("import")}Import Solved Problems</button><button data-hero="round" data-action="start-round" data-id="rc-072" data-value="5">${icon("play")}Try a 5-Minute Blind Round</button></div>
  <small>Free • No sign-up required • Java, Python &amp; C++</small>
- <div class="founder-invite" aria-live="polite"></div>
+ <p><a href="/challenge">Spot the bug in 60 seconds →</a> · <a href="/problems">Browse interview problems</a></p><div class="founder-invite" aria-live="polite"></div>
  <div class="hero-extra">Also includes System Design diagram drills, written follow-up mocks, and STAR behavioral prep.</div></div>
  <div class="demo-frame"><article class="recall-demo" aria-label="Interactive recall demo">
  <div class="demo-top"><span>${icon("spark")} Interactive demo</span><span>Sample round</span></div>
