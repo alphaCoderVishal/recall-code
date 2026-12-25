@@ -1,3 +1,4 @@
+import {patterns} from "../src/catalog/patterns.js";
 import { existsSync } from "node:fs";
 import { writeFile, mkdir } from "node:fs/promises";
 export async function readCatalog() {
@@ -7,7 +8,10 @@ export async function readCatalog() {
       continue;
     questions.push(...(await import(`../src/catalog/${name}.js`)).default);
   }
-  return questions;
+  return questions.map(q=>{
+    const [pattern,clue,secondExplanation]=patterns[q.number];
+    return {...q,pattern,clue,secondExplanation};
+  });
 }
 export async function buildCatalog({ allowPartial = false } = {}) {
   const questions = await readCatalog();

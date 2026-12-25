@@ -97,3 +97,17 @@ p {
 li {
   padding: 8px;
 }
+
+.problem-nav { display:flex; gap:1.2rem; padding:1rem 0; border-bottom:1px solid #ccd8df }
+.solve-link { display:inline-block; background:#076659; color:white; padding:.75rem 1.1rem; border-radius:.65rem; text-decoration:none }
+.interview-brief h3 { font-size:1rem; margin-bottom:.45rem }
+.interview-brief p { margin:.45rem 0 }
+.interview-brief li { padding:2px }
+.interview-brief details { background:transparent; padding:0; border:none; margin:1.6rem 0 }
+.sample-io { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:.65rem; margin:.7rem 0 }
+.sample-io > div { background:#e8eef6; border-radius:.75rem; padding:1rem; min-width:0 }
+.sample-io span { display:block; font-size:.82rem; font-weight:650; color:#415675; margin-bottom:.4rem }
+.sample-io samp { white-space:pre-wrap; overflow-wrap:anywhere; font:1rem/1.55 monospace }
+.pattern-note { border-left:4px solid #08765a; padding:1rem; background:#e4f5ee; border-radius:.4rem }
+.pattern-note p { margin:.5rem 0 0 }
+#solution ~ details pre { white-space:pre; overflow:auto; font-size:.9rem }

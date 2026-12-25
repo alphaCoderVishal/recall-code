@@ -26,7 +26,7 @@ export function practiceCard(card, entry) {
     return {
       ...card,
       front: `What should the program print for this input? What mistake would you check for?\n\n${input}`,
-      back: `One valid output\n${expected}\n\nWhat to check\n${card.back}`,
+      back: `One valid output\n${expected}\n\n${q.secondExplanation ? q.secondExplanation + "\n\n" : ""}What to check\n${card.back}`,
     };
   }
   if (card.type === "Key insight")

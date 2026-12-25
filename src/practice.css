@@ -418,3 +418,14 @@
  .track-phase summary span { float: none; display: block; padding-left: 17px; margin-top: 4px; }
  #design-lab summary { font-size: 14px; }
 }
+
+.pattern-note {
+  border-inline-start: 4px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.pattern-note p { margin: 6px 0 0; line-height: 1.55 }
+.sample-io samp { overflow-wrap: anywhere }

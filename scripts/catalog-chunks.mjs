@@ -27,6 +27,7 @@ export function catalogChunks(questions) {
         number,
         title,
         tags,
+        pattern: entry.pattern,
         difficulty,
         slug,
         group,

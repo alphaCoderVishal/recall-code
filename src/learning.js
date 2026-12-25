@@ -1,3 +1,4 @@
+import {renderPattern} from "./briefs.js";
 // Visual lessons are read-only: they never change schedules or review history.
 const esc = (x) =>
   String(x ?? "").replace(
@@ -780,7 +781,16 @@ const patterns = [
 ];
 
 export function patternFor(q) {
-  return patterns.find((p) => p[0].test(q.tags || ""));
+  // Prefer the technique over incidental tags such as "Hash map" in tree reconstruction.
+  const primary = q.pattern?.split(" • ")[0];
+  const family = /^Tree |^BST|tree traversal/.test(primary) ? "Binary tree"
+    : /BFS|^DFS|Union-find|two-coloring|reachability|Graph cloning/.test(primary) ? "Graph"
+    : /Fast and slow|Pointer switching|Sentinel node|list/.test(primary) ? "Linked list"
+    : /Interval DP|machine DP/.test(primary) ? "Dynamic programming"
+    : primary;
+  return patterns.find(([match]) => match.source !== ".*" && family && match.test(family))
+    ?? patterns.find(([match]) => match.test(q.tags || ""));
+
 }
 function labBody(id, caseIndex = 0, index = 0) {
   const lab = labs[id],
@@ -840,10 +850,10 @@ const intuition = {
   ],
 };
 
-export function renderLesson(q) {
+export function renderLesson(q, includePattern = true) {
   const [, title, reason, use, flow, check] = patternFor(q),
     steps = (q.solution || "").split(/(?<=[.!?])\s+/).filter(Boolean);
-  return `<section class="learning-guide"><div class="eyebrow">VISUAL LEARNING GUIDE</div><h3>${esc(title)}</h3><p>${esc(reason)}</p>${intuition[q.id] ? `<h4>Why this approach works</h4><p>${esc(intuition[q.id][0])}</p>` : ""}<h4>The task in plain language</h4><p>${esc(q.context)}</p><div class="lesson-example"><h4>Concrete example</h4><p class="prose">${esc(q.examples)}</p></div>${labs[q.id] ? `<section class="algorithm-lab" data-lab="${esc(q.id)}" data-case="0"><h4>${esc(labs[q.id].title)}</h4><p class="small muted">Use the controls to inspect state changes. Switching examples does not change your practice data.</p><div data-lab-body>${labBody(q.id)}</div></section>` : ""}<h4>Pattern map</h4><ol class="pattern-flow" aria-label="Pattern reasoning diagram">${flow
+  return `<section class="learning-guide"><div class="eyebrow">VISUAL LEARNING GUIDE</div>${includePattern ? renderPattern(q,esc) : ""}<h3>${esc(title)}</h3><p>${esc(reason)}</p>${intuition[q.id] ? `<h4>Why this approach works</h4><p>${esc(intuition[q.id][0])}</p>` : ""}<h4>The task in plain language</h4><p>${esc(q.context)}</p><div class="lesson-example"><h4>Concrete example</h4><p class="prose">${esc(q.examples)}</p></div>${labs[q.id] ? `<section class="algorithm-lab" data-lab="${esc(q.id)}" data-case="0"><h4>${esc(labs[q.id].title)}</h4><p class="small muted">Use the controls to inspect state changes. Switching examples does not change your practice data.</p><div data-lab-body>${labBody(q.id)}</div></section>` : ""}<h4>Pattern map</h4><ol class="pattern-flow" aria-label="Pattern reasoning diagram">${flow
     .split(" → ")
     .map((s) => `<li>${esc(s)}</li>`)
     .join(

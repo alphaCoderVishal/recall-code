@@ -33,29 +33,35 @@ export function promptFor(q) {
       stdin,
       "Output",
       stdout,
-      ...(i ? [] : [why]),
+      ...(i ? (q.secondExplanation ? [q.secondExplanation] : []) : [why]),
     ]),
   ].join("\n");
 }
 
-export function renderBrief(q, esc, showExamples = true) {
+export function renderPattern(q, esc) {
+  if (!q.pattern) return "";
+  return `<section class="pattern-note"><strong>Pattern · ${esc(q.pattern)}</strong><p><b>How to recognize it</b> · ${esc(q.clue)}</p></section>`;
+}
+
+export function renderBrief(q, esc, showExamples = true, expand = false) {
   const { task, input, output, limits, examples, why } = briefFor(q);
   const example = ([stdin, stdout]) => `<div class="sample-io">
-    <div><span>Input</span><samp>${esc(stdin)}</samp></div>
-    <div><span>Output</span><samp>${esc(stdout)}</samp></div>
+    <div><span>Input</span><samp>${stdin === "" ? "<em>Empty line</em>" : esc(stdin)}</samp></div>
+    <div><span>Output</span><samp>${stdout === "" ? "<em>Empty line</em>" : esc(stdout)}</samp></div>
   </div>`;
   return `<section class="interview-brief">
     <p class="brief-task">${esc(task)}</p>
     <h3>Input format</h3>
     ${input.length === 1 ? `<p>${esc(input[0])}</p>` : `<p class="line-order">Read these fields in order, one per line unless specified.</p><ol>${input.map((field) => `<li>${esc(field)}</li>`).join("")}</ol>`}
     <h3>Expected output</h3><p>${esc(output)}</p>
-    <h3>Constraints</h3><p>${esc(limits)}</p>
+
     ${
       showExamples
         ? `<h3>Example 1</h3>${example(examples[0])}
-    <p class="sample-reason">${esc(why)}</p>
-    <details><summary>Example 2</summary>${example(examples[1])}</details>`
+    <p class="sample-reason"><strong>Explanation</strong> · ${esc(why)}</p>
+    <details ${expand ? "open" : ""}><summary>Example 2</summary>${example(examples[1])}<p class="sample-reason"><strong>Explanation</strong> · ${esc(q.secondExplanation || "")}</p></details>`
         : ""
     }
+    <h3>Constraints</h3><p>${esc(limits)}</p>
   </section>`;
 }

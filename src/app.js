@@ -26,7 +26,7 @@ import {monitor} from "./vitals.js";
 monitor();
 import { prepare } from "./catalog-data.js";
 import { readRoute, routeURL } from "./routes.js";
-import { renderBrief } from "./briefs.js";
+import { renderBrief, renderPattern } from "./briefs.js";
 import { companyView, practiceSummary } from "./company-views.js";
 let storyAction,storyBank;
 import {
@@ -333,7 +333,7 @@ function libraryView() {
 function catalogMatches() {
   return catalog.filter(
     (q) =>
-      `${q.title} ${q.tags} ${q.id}`
+      `${q.title} ${q.tags} ${q.id} ${q.pattern}`
         .toLowerCase()
         .includes(catalogSearch.toLowerCase()) &&
       (!catalogDifficulty || q.difficulty === catalogDifficulty) &&
@@ -353,7 +353,7 @@ function catalogResults() {
       .slice(catalogPage * 20, catalogPage * 20 + 20)
       .map((q) => {
         const enrolled = enrolledQuestion(data, q);
-        return `<article class="question-row"><div class="question-main"><div class="question-title"><span class="small muted">${q.id.toUpperCase()}</span> ${esc(q.title)}</div>${data.imported?.includes(q.id) ? '<span class="badge easy">Previously solved</span>' : ""}${enrolled ? progressBadge(enrolled.id) : '<span class="recall-badge new">Not in practice</span>'}<div class="muted small">${esc(q.tags)}</div></div><span class="badge ${q.difficulty.toLowerCase()}">${q.difficulty}</span><span class="small muted">${q.cards.length} cards</span><button data-action="preview-catalog" data-id="${q.id}">Study guide</button><button class="${enrolled ? "quiet" : "primary"}" data-action="${enrolled ? "manage" : "enroll"}" data-id="${enrolled?.id || q.id}">${enrolled ? "In my practice" : "Add to practice"}</button></article>`;
+        return `<article class="question-row"><div class="question-main"><div class="question-title"><span class="small muted">${q.id.toUpperCase()}</span> ${esc(q.title)}</div>${data.imported?.includes(q.id) ? '<span class="badge easy">Previously solved</span>' : ""}${enrolled ? progressBadge(enrolled.id) : '<span class="recall-badge new">Not in practice</span>'}<div class="small">Pattern · ${esc(q.pattern)}</div></div><span class="badge ${q.difficulty.toLowerCase()}">${q.difficulty}</span><span class="small muted">${q.cards.length} cards</span><button data-action="preview-catalog" data-id="${q.id}">Study guide</button><button class="${enrolled ? "quiet" : "primary"}" data-action="${enrolled ? "manage" : "enroll"}" data-id="${enrolled?.id || q.id}">${enrolled ? "In my practice" : "Add to practice"}</button></article>`;
       })
       .join("") ||
     '<div class="empty">No matches. Try a different topic or search.</div>'
@@ -371,7 +371,7 @@ function previewCatalog(catalogId) {
   if (!q) return;
   openModal(
     `${q.id.toUpperCase()} · ${esc(q.title)}`,
-    `<span class="badge">${esc(q.difficulty)}</span> <span class="small muted">${esc(q.tags)}</span><h3>Understand the task</h3>${renderBrief(q, esc)}<details class="guide-section"><summary>Worked example</summary><div class="prose">${esc(q.examples)}</div></details><details class="guide-section"><summary>Reveal approach & reasoning</summary>${renderLesson(q)}</details><details class="guide-section"><summary>Reveal full Java solution</summary><pre class="code"><code>${esc(q.code)}</code></pre></details><details class="guide-section"><summary>${q.cards.length} recall prompts</summary><ol>${q.cards.map((c) => `<li class="prose">${esc(practiceCard(c, q).front)}</li>`).join("")}</ol></details>${resources}`,
+    `<span class="badge">${esc(q.difficulty)}</span> <span class="small muted">${esc(q.tags)}</span><h3>Problem</h3>${renderBrief(q, esc, true, true)}${renderPattern(q, esc)}<h3>Solution</h3><details class="guide-section"><summary>Reveal approach & reasoning</summary>${renderLesson(q, false)}</details><details class="guide-section"><summary>Reveal full Java solution</summary><pre class="code"><code>${esc(q.code)}</code></pre></details><details class="guide-section"><summary>${q.cards.length} recall prompts</summary><ol>${q.cards.map((c) => `<li class="prose">${esc(practiceCard(c, q).front)}</li>`).join("")}</ol></details>${resources}`,
     () => {
       const existing = enrolledQuestion(data, q);
       if (existing && !existing.mistakeOnly) {

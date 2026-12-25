@@ -102,7 +102,7 @@ export function recommendation(plan, minutes) {
 
 export function hintSteps(q) {
   return [
-    ["Pattern hint", q.tags],
+    ["Pattern hint", q.clue ? q.pattern + " — " + q.clue : q.tags],
     ["Watch for", q.pitfall],
     ["Approach", q.solution],
   ];
@@ -119,7 +119,7 @@ export function hintPanel(q, r, esc) {
     )
     .join("")}
  ${count < 3 ? `<button data-action="hint">${count ? "Reveal " + (count === 1 ? "pitfall" : "approach") : "Reveal hint"}</button>` : ""}
- <p class="small muted">${count}/3 hints used. ${count ? "This round counts as assisted practice." : "Revealing any hint rules out independent credit."}</p></div>`;
+ <p class="small muted">${count}/3 hints used. ${count ? "This round counts as assisted practice." : "The first hint explains the pattern. Revealing any hint rules out independent credit."}</p></div>`;
 }
 
 export function openingFor(q) {

@@ -8,7 +8,7 @@ import {
   summary,
 } from "./mock-coach.js";
 import { renderReport, codeDiscussion } from "./mock-views.js";
-import { renderBrief } from "./briefs.js";
+import { renderBrief, renderPattern } from "./briefs.js";
 import {revision} from "./revision.js";
 import { landing } from "./launch.js";
 import { creditFor, verdictFor, checkStatus } from "./evidence.js";
@@ -257,10 +257,10 @@ export function roundView(r) {
   return `<div class="prep"><div class="page-heading"><div><div class="eyebrow kicker">${finished ? "ROUND REVIEW" : "TIMED INTERVIEW"} · ${q.difficulty}</div><h1>${finished ? escapeHTML(q.title) : "Coding challenge"}</h1></div>
     ${finished ? `<span class="badge">${r.timeout ? "Time expired" : duration(r.seconds) + " elapsed"}</span>` : `<div class="actions"><span role="timer" class="clock">${duration(Math.max(0, Math.ceil((r.end - Date.now()) / 1000)))}</span><button data-action="leave-round">End early</button></div>`}</div>
     ${finished && r.mock ? renderReport(summary(r), q, escapeHTML, r) : ""}
-    <div class="prep-grid solving"><div class="stacked"><section class="sheet"><h2>Problem</h2>${renderBrief(q, escapeHTML)}
+    <div class="prep-grid solving"><div class="stacked"><section class="sheet"><h2>Problem</h2>${renderBrief(q, escapeHTML, true, finished)}
     ${
       finished
-        ? `<h3>Worked example</h3><p>${escapeHTML(q.examples)}</p><h3>Approach</h3><p>${escapeHTML(q.solution)}</p>
+        ? `${renderPattern(q, escapeHTML)}<h3>Approach</h3><p>${escapeHTML(q.solution)}</p>
       <p><strong>Time</strong> ${escapeHTML(q.timeComplexity)} · <strong>Space</strong> ${escapeHTML(q.spaceComplexity)}</p><h3>Common mistake</h3><p>${escapeHTML(q.pitfall)}</p>
       <details><summary>Reference Java solution</summary><p class="small muted">This shows the core method. Your standalone program also needs input parsing and output formatting.</p><pre class="code">${escapeHTML(q.code)}</pre></details>
       <h3>Interview follow-up</h3><p>${escapeHTML(q.followUp)}</p>`

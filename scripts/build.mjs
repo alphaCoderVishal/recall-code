@@ -1,3 +1,4 @@
+import {problemPage} from "./problem-page.mjs";
 import { catalogChunks } from "./catalog-chunks.mjs";
 import { mkdir, copyFile, readFile, writeFile, rm } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
@@ -161,13 +162,13 @@ for(const g of groups){
  await writeFile("dist"+g.path+".html",frame(g.path,title,g.guide,breadcrumbs(site,[...rootLinks,[g.name,g.path]])+"<h1>"+title+"</h1><p>"+g.guide+'</p><a href="/#/practice/'+g.items[0].id+'">Start a timed retest →</a><h2>Practice problems</h2><ol>'+links(g.items)+"</ol>"))
 }
 await mkdir("dist/problems")
-await writeFile("dist/problems.html",frame("/problems","Coding interview problems","Explore coding interview questions with examples, common mistakes and follow-up prompts.",`<h1>Coding interview problems</h1><details><summary>Topic interview guides</summary>${groups.map(g=>`<a href="${g.path}">${g.name}</a>`).join(" · ")}</details><label>Search by title or topic<input id="filter" type="search" placeholder="Try binary search"></label><ol>${questions.map(q=>`<li><a href="${problemPath(q)}">${escapeHTML(q.title)}</a> · ${escapeHTML(q.tags)}</li>`).join("")}</ol><script src="/filter.js" defer></script>`))
+await writeFile("dist/problems.html",frame("/problems","Coding interview problems","Explore coding interview questions with examples, common mistakes and follow-up prompts.",`<h1>Coding interview problems</h1><details><summary>Topic interview guides</summary>${groups.map(g=>`<a href="${g.path}">${g.name}</a>`).join(" · ")}</details><label>Search by title, topic or pattern<input id="filter" type="search" placeholder="Try binary search"></label><ol>${questions.map(q=>`<li><a href="${problemPath(q)}">${escapeHTML(q.title)}</a> · ${escapeHTML(q.pattern)}<small> · ${escapeHTML(q.tags)}</small></li>`).join("")}</ol><script src="/filter.js" defer></script>`))
 await writeFile("dist/filter.js",`document.querySelector("#filter").oninput=e=>document.querySelectorAll("li").forEach(li=>li.hidden=!li.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase()))`)
 for(const q of questions){
  if(!/^[-a-z0-9]+$/.test(q.slug))throw Error(q.slug)
  const path=problemPath(q),g=groups.find(t=>t.items.includes(q));
  const related=g.items.filter(p=>p!==q).sort((a,b)=>Number(b.difficulty===q.difficulty)-Number(a.difficulty===q.difficulty)).slice(0,3);
- await writeFile("dist"+path+".html",frame(path,q.title+" interview question",q.context,`${breadcrumbs(site,[...rootLinks,[g.name,g.path],[escapeHTML(q.title),path]])}<h1>${escapeHTML(q.title)}</h1><small>${escapeHTML(q.tags)} · ${escapeHTML(q.difficulty)}</small><p>${escapeHTML(q.context)}</p><h2>Example</h2><pre>${escapeHTML(q.examples)}</pre><p><a href="/#/practice/${q.id}">Practice this problem →</a></p><details><summary>Common mistake</summary>${escapeHTML(q.pitfall)}</details><details><summary>Solution and complexity</summary>${escapeHTML(q.solution)}<p>Time ${escapeHTML(q.timeComplexity)} · Space ${escapeHTML(q.spaceComplexity)}</p></details><h2>Interview follow-up</h2><p>${escapeHTML(q.followUp)}</p>${related.length?"<h2>Related practice</h2><ul>"+links(related)+"</ul>":""}`))
+ await writeFile("dist"+path+".html",frame(path,q.title+" interview question",q.context,`${breadcrumbs(site,[...rootLinks,[g.name,g.path],[escapeHTML(q.title),path]])}<h1>${escapeHTML(q.title)}</h1><small>${escapeHTML(q.tags)} · ${escapeHTML(q.difficulty)}</small>${problemPage(q,escapeHTML)}<h2>Interview follow-up</h2><p>${escapeHTML(q.followUp)}</p>${related.length?"<h2>Related practice</h2><ul>"+links(related)+"</ul>":""}`))
 }
 await writeFile("dist/sitemap.xml",`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/","/challenge","/problems",...groups.map(g=>g.path),...questions.map(problemPath)].map(p=>"<url><loc>"+site+p+"</loc></url>").join("")}</urlset>`)
 await writeFile("dist/robots.txt","User-agent: *\nAllow: /\nSitemap: "+site+"/sitemap.xml\n")
