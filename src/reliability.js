@@ -4,6 +4,7 @@ import { dateKey } from "./prep.js";
 // Browser-wide counters only. Never persist an event payload or a learner identifier.
 const key = "recallcode.health.v1";
 const names = [
+  "syncErrors","exceptions","paints","paintMs","shift","interactions","inputMs","runMs","imports","importErrors",
   "modelReady",
   "modelUnavailable",
   "starts",
@@ -88,5 +89,6 @@ export function reliabilityPanel(data) {
  <p>Interrupted runs · ${rate(h.wandbox + h.judge, h.runs)} · Wandbox · ${h.wandbox} · Hidden judge · ${h.judge}</p>
  <p>Simulations · ${h.simulationStart} started · ${h.simulationComplete} completed · ${h.simulationSave} save errors · ${h.simulationRestore} restore errors</p>
  <p>On-device feedback · ${h.modelReady} completed · ${h.modelUnavailable} unavailable or download required</p>
+ <p>Mean run time · ${h.runs?Math.round(h.runMs/h.runs)+" ms":"—"} · JavaScript errors ${h.exceptions} · Sync errors ${h.syncErrors} · Failed import previews ${h.importErrors}/${h.imports}</p><p>Device estimates across page visits · Mean LCP ${h.paints?Math.round(h.paintMs/h.paints)+" ms":"—"} · CLS ${h.paints?(h.shift/h.paints/1000).toFixed(3):"—"} · INP ${h.interactions?Math.round(h.inputMs/h.interactions)+" ms":"—"}</p>
  <p>Material load errors · ${h.load} · Save errors · ${h.save} · Restore errors · ${h.restore}</p></details></section>`;
 }

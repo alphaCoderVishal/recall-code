@@ -1,5 +1,5 @@
 import { resumePrompts, stages, reviewStory, topics } from "./behavior.js";
-import { exercises, designFeedback } from "./design.js";
+import { exercises, designFeedback } from "./design-core.js";
 import {
   pick,
   recentKey,

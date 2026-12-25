@@ -1,7 +1,7 @@
 import { readiness } from "./prep.js";
 import { topics, completeStory } from "./behavior.js";
 import { companies, stepDone } from "./companies.js";
-import { exercises, designStatus } from "./design.js";
+import { exercises, designStatus } from "./design-core.js";
 import { catalogById } from "./catalog.js";
 
 function describe(data, step) {

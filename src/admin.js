@@ -46,8 +46,13 @@ function draw(data) {
   const f=data.recall;
   if(f){
     const rate=(a,b)=>b?Math.round(a*100/b)+"% ("+format(a)+"/"+format(b)+")":"Awaiting data";
-    report.insertAdjacentHTML("afterbegin",`<section><h2>Independent recall · ${rate(f.solved,f.completed)}</h2><p>${format(f.home)} first homepage visits → ${format(f.imports)} imported → ${format(f.completed)} finished an imported retest → ${format(f.solved)} verified without hints</p><p>Returned within seven days · ${rate(f.returned,f.eligible)}</p><p class="muted">Distinct browsers first seen on Home in this UTC period. An independent solve requires a sample or hidden-test pass without help. Returns count practice site visits on days 1–7 after the first completed retest, once all seven days have elapsed.</p></section>`);
+    report.insertAdjacentHTML("afterbegin",`<section><h2>Browsers with any independent success · ${rate(f.solved,f.completed)}</h2><p>${format(f.home)} first homepage visits → ${format(f.imports)} imported → ${format(f.completed)} finished an imported retest → ${format(f.solved)} verified without hints</p><p>Site activity within seven days · ${rate(f.returned,f.eligible)}</p><p class="muted">Distinct browsers first seen on Home in this UTC period. An independent solve requires a sample or hidden-test pass without help. Returns count practice site visits on days 1–7 after the first completed retest, once all seven days have elapsed.</p></section>`);
   }
+  const p=data.practice;
+ if(p){
+ const pct=(a,b)=>b?Math.round(100*a/b)+"% ("+format(a)+"/"+format(b)+")":"Awaiting data";
+ report.insertAdjacentHTML("afterbegin",'<section><h2>Imported retest accuracy · '+pct(p.passes,p.attempts)+'</h2><p>Verified without hints across all completed rounds launched from imported practice in this period.</p><p>Seven-day practice return · '+pct(p.returned,p.eligible)+'</p><small>Browsers with their first recorded imported retest in this period and a complete seven-day window. A saved coding attempt, card review or completed daily challenge counts on days 1–7 UTC.</small></section>');
+ }
   function row(id, values) {
     const tr = report.querySelector(id).insertRow();
     for (const value of values) tr.insertCell().textContent = value;

@@ -9,7 +9,7 @@ test("traffic counts browsers, repeat visits and views without granting access t
   const member = "22222222-2222-4222-8222-222222222222";
   try {
     await db.exec(`create role anon;create role authenticated;create schema auth;
-  create table auth.users(id uuid primary key);
+  grant usage on schema auth to anon, authenticated; create table auth.users(id uuid primary key);
   create function auth.uid() returns uuid language sql stable as $$select current_setting('request.jwt.claim.sub',true)::uuid$$;
   insert into auth.users values('${owner}'),('${member}');`);
     await db.exec(
@@ -20,6 +20,7 @@ test("traffic counts browsers, repeat visits and views without granting access t
     await db.exec(await readFile("supabase/migrations/202612250001_attribution.sql","utf8"));
     await db.exec(await readFile("supabase/migrations/202612250002_hero.sql","utf8"));
     await db.exec(await readFile("supabase/migrations/202612250003_recall.sql","utf8"));
+    await db.exec(await readFile("supabase/migrations/202612250005_retention.sql","utf8"));
     await db.exec(`insert into public.traffic_admins values ('${owner}');
     insert into public.traffic_views values ((now() at time zone 'UTC')::date-30,gen_random_uuid(),gen_random_uuid(),'progress',true,1);
     set role anon`);
@@ -103,6 +104,18 @@ test("traffic counts browsers, repeat visits and views without granting access t
     const channels=(await read()).sources;
     assert.deepEqual(channels.find(c=>c.source==="youtube"),{source:"youtube",browsers:1,visits:1,signups:1});
     assert.equal(channels.find(c=>c.source==="unknown").signups,1);
+    await db.exec("reset role; set role anon");
+    const sync=async score=>(await db.query("select public.sync_daily(jsonb_build_object(floor(extract(epoch from now())/86400)::integer,$1::integer),auth.uid()) scores",[score])).rows[0].scores;
+    await assert.rejects(sync(1),/permission denied/);
+    await db.query("select public.practice_event($1,'independent')",[member]);
+    await db.exec("reset role;update practice_counts set day=current_date-9;set role anon");
+    await db.query("select public.practice_event($1,'review')",[member]);
+    await db.exec("reset role;update practice_counts set day=current_date-4 where kind='review';set role authenticated;set request.jwt.claim.sub='"+owner+"'");
+    assert.deepEqual((await read(30)).practice,{attempts:1,passes:1,eligible:1,returned:1});
+    assert.deepEqual(Object.values(await sync(5)),[5]);
+    assert.deepEqual(Object.values(await sync(2)),[5]);
+    await db.exec("set request.jwt.claim.sub='"+member+"'");
+    assert.deepEqual(Object.values(await sync(1)),[1]);
     await db.exec("reset role");
     assert.equal(
       (await db.query("select * from public.traffic_views")).rows.length,

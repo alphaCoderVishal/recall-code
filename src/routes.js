@@ -45,3 +45,44 @@ export function routeURL(screen, id, filters = {}) {
         (id ? "/" + encodeURIComponent(id) : "") +
         (params.size ? "?" + params : "");
 }
+
+export function writeRoute(
+  {
+    round,
+    screen,
+    designId,
+    selected,
+    catalogSearch,
+    catalogTopic,
+    catalogDifficulty,
+    catalogPage,
+    trackDesign,
+  },
+  replace,
+) {
+  if (round || (location.hash && !location.hash.startsWith("#/"))) return;
+  const id =
+    screen === "design"
+      ? designId
+      : screen === "studio" && /^rc-\d{3}$/.test(selected)
+        ? selected
+        : null;
+  const hash = routeURL(
+    screen,
+    id,
+    screen === "catalog"
+      ? {
+          q: catalogSearch,
+          topic: catalogTopic,
+          level: catalogDifficulty,
+          page: catalogPage ? catalogPage + 1 : 0,
+        }
+      : {},
+  );
+  if (hash !== location.hash)
+    history[replace ? "replaceState" : "pushState"](
+      screen === "design" && trackDesign && id ? { trackExercise: id } : null,
+      "",
+      location.pathname + location.search + hash,
+    );
+}

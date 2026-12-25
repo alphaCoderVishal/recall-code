@@ -100,6 +100,8 @@ export function loadRound(account) {
     });
     restoreTools(r, saved);
     if (saved.simulation && r.mock) r.simulation = saved.simulation;
+    if(saved.direct===true)r.direct=true;
+    if(saved.imported===true)r.imported=true;
     if (saved.fromTrack === true) r.fromTrack = true;
     r.draft = saved.draft;
     r.hint = saved.hint;

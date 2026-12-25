@@ -1,3 +1,4 @@
+import {progress} from "./retention.js";
 import { independentSolve } from "./evidence.js";
 import { dateKey, tracks, readiness } from "./prep.js";
 import { companies } from "./companies.js";
@@ -117,7 +118,7 @@ export function insights(data, esc) {
       : a.rate === b.rate
         ? "Independent solve rate unchanged from the prior week."
         : `Independent solve rate ${a.rate > b.rate ? "up" : "down"} ${Math.abs(a.rate - b.rate)} percentage points from the prior week.`;
-  return `<section class="sheet weekly"><div class="split"><h2>First-attempt solve rate · 28 days</h2><span class="badge">${esc(f.label)}</span></div>
+  return `${progress(data)}<section class="sheet weekly"><div class="split"><h2>First-attempt solve rate · 28 days</h2><span class="badge">${esc(f.label)}</span></div>
  <p>${f.estimate == null ? `${f.n} of 5 distinct problems. Try ${5 - f.n} more in this focus area to show the observed rate.` : `<strong>${f.estimate}%</strong> first attempts solved independently. ${f.solved} of ${f.n} verified without help. Approximate 95% interval · ${f.low}–${f.high}%.`}</p>
  <p class="small muted">Based on the first try per problem over 28 days. Difficulty and topic mix affect this rate. It cannot predict a hiring decision.</p>
  <p>Latest independent solves · ${f.latest}/${f.n} · ${f.accepted} hidden accepted · ${f.retained} retained · ${f.due} due</p><p>${f.retry ? `<button data-action="start-round" data-id="${f.retry.id}" data-value="30" data-mode="practice" data-recommended="yes">Retry ${esc(f.retry.title)}</button>` : f.gap ? `Next practice · Revisit ${esc(f.gap)} without hints and test the boundary case.` : "Next practice · Try a new problem under interview conditions."}</p>

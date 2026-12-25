@@ -1,3 +1,4 @@
+import {count} from "./reliability.js";
 import Papa from "papaparse";
 import { catalog, enrolledQuestion, enrollQuestion } from "./catalog.js";
 import { legacyIds } from "./legacy-ids.js";
@@ -198,7 +199,7 @@ export function openSolvedImport({ openModal, modal, getData, save, direct=false
         finish(direct);
         return;
       }
-      preview = parseSolved(input.value, getData());
+      count("imports");try{preview=parseSolved(input.value,getData());if(!preview.matches.length)count("importErrors")}catch(e){count("importErrors");throw e}
       const { matches, skipped, duplicates, unmatched, existing } = preview;
       result.textContent = `${matches.length} matched · ${existing} already in practice · ${duplicates} duplicates · ${unmatched} unmatched · ${skipped} without accepted status. ${matches
         .map((q) => q.title)

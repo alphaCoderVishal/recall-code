@@ -1,3 +1,4 @@
+import { bank } from "./challenge-bank.js";
 export const bugs = [
   [
     "Python",
@@ -180,8 +181,10 @@ export const bugs = [
     "Nonempty strings are truthy, even when they spell False.",
   ],
 ];
+const rows = [...bugs.map((q, i) => ({ q, tier: i % 3 })), ...bank()];
+bugs.push(...rows.slice(bugs.length).map((r) => r.q));
 export function deck(seed) {
-  let x = seed >>> 0;
+  let x = 81427;
   function shuffle(a) {
     for (let i = a.length - 1; i > 0; i--) {
       x = (Math.imul(1664525, x) + 1013904223) >>> 0;
@@ -190,9 +193,19 @@ export function deck(seed) {
     }
     return a;
   }
-  return shuffle([...bugs])
-    .slice(0, 5)
-    .map((q) => ({ q, choices: shuffle([3, 4, 5]) }));
+  const selected = [2, 2, 1].flatMap((n, tier) => {
+    const pool = shuffle(rows.filter((r) => r.tier === tier));
+    return Array.from(
+      { length: n },
+      (_, i) => pool[(seed * n + i) % pool.length],
+    );
+  });
+  x = seed >>> 0;
+  return selected.map(({ q, tier }) => ({
+    q,
+    tier,
+    choices: shuffle([3, 4, 5]),
+  }));
 }
 export function streak(scores, today) {
   let day = today in scores ? today : today - 1,

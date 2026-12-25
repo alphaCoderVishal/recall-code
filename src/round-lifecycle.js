@@ -4,6 +4,7 @@ import { count } from "./reliability.js";
 
 export function queueRound(id, minutes, options, fromTrack, now = Date.now()) {
   const r = startRound(id, minutes, now, options);
+  if(options?.imported===true)r.imported=true;
   if (fromTrack) r.fromTrack = true;
   r.pendingEditor = true;
   return r;
@@ -40,5 +41,5 @@ export function roundResult(data, r, value) {
   };
 }
 export function returnScreen(data, r) {
-  return r.fromTrack ? "tracks" : data.plan ? "dashboard" : "interviews";
+  return r.fromTrack ? "tracks" : r.direct||data.plan ? "dashboard" : "interviews";
 }

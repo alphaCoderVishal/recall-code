@@ -3,7 +3,14 @@ import { briefFor } from "../src/briefs.js";
 // Node scripts use the complete catalog. The browser starts with the fields
 // needed for search, planning and migration, then fills the same objects in place.
 export function catalogChunks(questions) {
-  const groups = [];
+  const groups = [], fronts=[];
+ function encode(front,title){
+ const suffix=front.startsWith(title)?front.slice(title.length):null;
+ if(suffix===null)return front;
+ let n=fronts.indexOf(suffix);
+ if(n===-1)n=fronts.push(suffix)-1;
+ return n;
+ }
   const index = questions.map(
     (
       { id, number, title, tags, difficulty, slug, cards, context, examples },
@@ -23,7 +30,7 @@ export function catalogChunks(questions) {
         difficulty,
         slug,
         group,
-        cards: cards.map(({ front }) => ({ front })),
+        cards: cards.map(({front})=>encode(front,title)),
         ...([8, 9].includes(number) ? { context, examples } : {}),
       };
     },
@@ -44,6 +51,7 @@ export function catalogChunks(questions) {
       build.onLoad({ filter: /[\\/]catalog-data\.js$/ }, () => ({
         contents: `
     const index=${JSON.stringify(index)};
+    const fronts=${JSON.stringify(fronts)};for(const q of index)if(typeof q.cards[0]!=="object")q.cards=q.cards.map(v=>({front:typeof v==="number"?q.title+fronts[v]:v}));
     const load=[${groups.map((_, i) => '()=>import("question-group-' + i + '")').join(",")}];
     const byId=new Map(index.map(q=>[q.id,q]));
     const pending=new Map();

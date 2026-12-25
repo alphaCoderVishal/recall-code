@@ -2,7 +2,7 @@ import { upgradePractice } from "./migration.js";
 import { validDays, weeklyGoals } from "./streak.js";
 import { validStories } from "./behavior.js";
 import { companies } from "./companies.js";
-import { validDesign } from "./design.js";
+import { validDesign } from "./design-core.js";
 import { validCatalogId } from "./prep.js";
 import { validAttempt, validPlan } from "./prep.js";
 export const STORAGE_KEY = "recallcode.v1";

@@ -1,5 +1,7 @@
+import { scoreStore, utcDay, mergeScores as merge } from "./daily-store.js";
+import { downloadCard } from "./share.js";
 import { deck, streak } from "./bugs.js";
-import { trackPage } from "./traffic.js";
+import { trackRecall, trackPage } from "./traffic.js";
 import { oauthOptions } from "./auth-options.js";
 const game = document.querySelector("#game"),
   notice = document.querySelector("#notice");
@@ -8,7 +10,7 @@ const esc = (s) =>
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
-const today = Math.floor(Date.now() / 86400000),
+let today = utcDay(),
   params = new URLSearchParams(location.search);
 let seed = /^\d{1,10}$/.test(params.get("day"))
   ? Number(params.get("day"))
@@ -17,14 +19,14 @@ let target = /^[0-5]$/.test(params.get("beat"))
   ? Number(params.get("beat"))
   : null;
 let qs, answers, end, interval, score, client, user;
-const key = "rc.daily.guest.v1";
-function read() {
-  try {
-    return JSON.parse(localStorage.getItem(key)) || {};
-  } catch {
-    return {};
-  }
-}
+let owner,
+  followDay = !params.has("day");
+const store = scoreStore({
+  getItem: (k) => localStorage.getItem(k),
+  setItem: (k, v) => localStorage.setItem(k, v),
+  removeItem: (k) => localStorage.removeItem(k),
+});
+const read = () => store.read(user?.id);
 function button(label, act) {
   const el = document.createElement("button");
   el.textContent = label;
@@ -50,6 +52,12 @@ function intro() {
     esc(qs[0].q[2]) +
     "</pre>";
   button("Start 60-second challenge →", () => {
+    today = utcDay();
+    if (followDay && seed !== today) {
+      seed = today;
+      return intro();
+    }
+    owner = user?.id;
     trackPage("bug-start");
     end = Date.now() + 60000;
     interval = setInterval(tick, 200);
@@ -95,28 +103,27 @@ function show() {
     }),
   );
 }
-function merge(a, b) {
-  const result = {};
-  for (let day = today - 365; day <= today; day++) {
-    const v = Math.max(a?.[day] ?? -1, b?.[day] ?? -1);
-    if (Number.isInteger(v) && v >= 0 && v <= 5) result[day] = v;
-  }
-  return result;
-}
 async function sync() {
-  const scores = merge(user.user_metadata?.dailyBugs, read());
-  const {
-    data: { session },
-  } = await client.auth.getSession();
-  if (!session || session.user.id !== user.id) throw Error("Session changed");
-  const { error } = await client.auth.updateUser({
-    data: { dailyBugs: scores },
-  });
-  if (error) throw error;
-  user.user_metadata.dailyBugs = scores;
-  localStorage.removeItem(key);
-  notice.textContent =
-    "Saved to your profile · " + streak(scores, today) + " day streak";
+  const id = user?.id;
+  if (!id) return;
+  let claim = false;
+  try {
+    claim = sessionStorage.getItem("rc.daily.claim") === id;
+  } catch {}
+  const scores = await store.sync(
+    client,
+    id,
+    user.user_metadata?.dailyBugs,
+    claim,
+  );
+  if (user?.id !== id) return;
+  if (claim) sessionStorage.removeItem("rc.daily.claim");
+  notice.textContent = "Daily streak · " + streak(scores, utcDay()) + " days";
+}
+function retry() {
+  sync().catch(
+    () => (notice.textContent = "Cloud save pending. Reconnect to retry."),
+  );
 }
 function finish() {
   if (!interval) return;
@@ -124,25 +131,22 @@ function finish() {
   interval = null;
   const complete = answers.length === 5;
   trackPage(complete ? "bug-finish" : "bug-timeout");
+  today = utcDay();
+  const duration = Math.min(60, Math.ceil((Date.now() - end + 60000) / 1000));
+  if (complete) trackRecall("daily");
   let scores = merge(user?.user_metadata?.dailyBugs, read());
-  const daily = complete && seed === today;
+  const daily = complete && seed === today && owner === user?.id;
   if (daily) {
     scores = merge(scores, { [today]: score });
     try {
-      localStorage.setItem(
-        key,
-        JSON.stringify(merge(read(), { [today]: score })),
-      );
+      store.save(owner, scores);
+      if (user) retry();
     } catch {
       notice.textContent =
         "Storage unavailable. Keep this tab open to see results.";
     }
-    if (user)
-      sync().catch(
-        () =>
-          (notice.textContent = "Cloud save failed. Retry after signing in."),
-      );
-  }
+  } else if (owner !== user?.id)
+    notice.textContent = "Account changed. Start a fresh round to save.";
   const result =
     target === null
       ? ""
@@ -163,8 +167,34 @@ function finish() {
     " day streak · " +
     (daily
       ? "Today’s best " + scores[today] + "/5"
-      : "Complete all five daily questions to count today.") +
+      : seed !== today
+        ? "Practice only · Today’s best is unchanged."
+        : "Complete today’s five under one profile for streak credit.") +
     "</p>";
+  const topic = (qs.find((_, i) => answers[i] !== 3) || qs[4]).q[0];
+  const [id, label] = {
+    Graphs: ["170", "Prerequisite feasibility"],
+    "Dynamic programming": ["212", "Dynamic programming"],
+    "Binary search": ["051", "Insertion boundary"],
+    Concurrency: ["070", "Overlapping schedules"],
+    Transactions: ["067", "Booking conflicts"],
+    "Distributed systems": ["174", "Network components"],
+    SQL: ["135", "Frequency leaders"],
+    Caching: ["135", "Frequency leaders"],
+    Python: ["010", "Slice sums"],
+    Java: ["062", "Capacity by deadline"],
+  }[topic] || ["004", "Grouping by signature"];
+  game.insertAdjacentHTML(
+    "beforeend",
+    '<p><a href="/#/practice/rc-' +
+      id +
+      '">Timed retest · ' +
+      label +
+      " →</a> · 30 minutes, then schedule revision</p>",
+  );
+  button("Download result card", () =>
+    downloadCard(score, answers, duration, streak(scores, today)),
+  );
   button("Challenge a friend", async () => {
     const url = location.origin + "/challenge?day=" + seed + "&beat=" + score;
     trackPage("bug-share");
@@ -172,7 +202,19 @@ function finish() {
       if (navigator.share)
         await navigator.share({
           title: "Spot the bug",
-          text: "I scored " + score + "/5. Your turn!",
+          text:
+            "I scored " +
+            score +
+            "/5 in " +
+            duration +
+            "s · " +
+            streak(scores, today) +
+            " day streak " +
+            qs
+              .map((_, i) =>
+                answers[i] === 3 ? "🟩" : answers[i] ? "🟥" : "⬜",
+              )
+              .join(""),
           url,
         });
       else {
@@ -188,6 +230,8 @@ function finish() {
       ? "Another round · Practice"
       : "Try today’s round",
     () => {
+      today = utcDay();
+      followDay = !(seed === today && complete);
       seed =
         seed === today && complete
           ? crypto.getRandomValues(new Uint32Array(1))[0]
@@ -251,17 +295,33 @@ async function account() {
   });
   const { data } = await client.auth.getSession();
   user = data.session?.user;
-  if (user) {
-    if (params.has("saved") && Object.keys(read()).length) await sync();
-    else
-      notice.textContent =
-        "Daily streak · " +
-        streak(user.user_metadata.dailyBugs || {}, today) +
-        " days";
-  }
+  client.auth.onAuthStateChange((event, session) => {
+    if (user?.id === session?.user.id) return;
+    user = session?.user;
+    notice.textContent = "";
+    if (!interval) intro();
+    setTimeout(retry, 0);
+  });
+  window.addEventListener("online", retry);
+  retry();
 }
 trackPage("bug-open");
-intro();
-const ready = account().catch(
-  () => (notice.textContent = "Account sync unavailable. You can still play."),
-);
+game.textContent = "Loading challenge…";
+const ready = account()
+  .catch(
+    () =>
+      (notice.textContent = "Account sync unavailable. You can still play."),
+  )
+  .finally(intro);
+document.addEventListener("visibilitychange", () => {
+  if (
+    !document.hidden &&
+    followDay &&
+    !interval &&
+    !answers?.length &&
+    seed !== utcDay()
+  ) {
+    today = seed = utcDay();
+    intro();
+  }
+});

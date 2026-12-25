@@ -24,6 +24,7 @@ for (let n = 0; ; n++) {
         .digest("hex") !== marker.app
     )
       throw Error("Entry mismatch");
+    if(!String(await get("/sitemap.xml")).includes("/topics/graph</loc>")||!String(await get("/topics/graph")).includes("BreadcrumbList")||!String(await get("/challenge")).includes("game"))throw Error("Missing practice pages");
     console.log("Production verified", sha);
     break;
   } catch (e) {

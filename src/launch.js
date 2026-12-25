@@ -1,5 +1,5 @@
 import { catalog } from "./catalog.js";
-import { exercises } from "./design.js";
+import { exercises } from "./design-core.js";
 import { interactiveIds } from "./lesson-index.js";
 import { languages } from "./runner.js";
 

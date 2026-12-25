@@ -1,3 +1,4 @@
+import {connection} from "./connection.js";
 import { beginDesign, clearSimulation } from "./simulation.js";
 
 import {openPlanner} from "./planner.js";
@@ -12,18 +13,22 @@ import {independentSolve} from "./evidence.js";
 import { trackPage,trackRecall } from "./traffic.js";
 import { mountDemo } from "./hero.js";
 
-import { starter } from "./starters.js";
+let starter;
 import {
   submissionPanel,
   showSubmissions,
   submissions,
 } from "./submissions.js";
-import { submit } from "./submit.js";
+import {runInterview} from "./execution.js";
+import {bindActions} from "./actions.js";
+import {writeRoute} from "./routes.js";
+import {monitor} from "./vitals.js";
+monitor();
 import { prepare } from "./catalog-data.js";
 import { readRoute, routeURL } from "./routes.js";
 import { renderBrief } from "./briefs.js";
 import { companyView, practiceSummary } from "./company-views.js";
-import { storyAction, storyBank } from "./story-views.js";
+let storyAction,storyBank;
 import {
   header,
   mark,
@@ -32,16 +37,10 @@ import {
   drillView,
   topicPreview,
 } from "./launch.js";
-import {
-  designExercise,
-  scoreDesign,
-  saveDesign,
-  exercises,
-  readDesign,
-  validDesign,
-} from "./design.js";
+import {exercises,validDesign} from "./design-core.js";
+let designExercise,scoreDesign,saveDesign,readDesign;
 
-import { runCases, resultsText, casesFor } from "./runner.js";
+import { casesFor } from "./runner.js";
 import { interviewTurn, deviceReview } from "./interviewer.js";
 import {
   dashboard,
@@ -559,94 +558,7 @@ async function attachEditor(current) {
     host.firstChild.value = current.draft;
   }
 }
-async function executeRound(submitting = false) {
-  if (execution) return;
-  if (!round.draft.trim())
-    return notify("Write a program before running tests.");
-  resetRun(false);
-  if (round.codeReview) updateDiscussion();
-  persistRound();
-  const controller = (execution = new AbortController());
-  const output = app.querySelector("#run-output"),
-    button = app.querySelector('[data-action="run"]');
-  const submitButton = app.querySelector('[data-action="submit-code"]');
-  button.disabled = submitButton.disabled = true;
-  output.textContent = "Running on Wandbox…";
-  const timeout = setTimeout(
-    () => controller.abort(),
-    submitting ? 95000 : 45000,
-  );
-  const active = () =>
-    execution === controller &&
-    !controller.signal.aborted &&
-    Date.now() < round.end;
-  const started = performance.now();
-  let provider = "wandbox";
-  count("runs");
-  try {
-    if (submitting) {
-      const result = await submit(round, controller.signal, (message, stage) => {
-        provider = stage;
-        if (active()) output.textContent = message;
-      });
-      if (!active()) return;
-      recordCheck(result, true);
-      app.querySelector("#check-status").textContent =
-        result.state + (round.hint ? " · Assisted" : "");
-      output.textContent =
-        result.report +
-        "\nTotal with compilation and network: " +
-        ((performance.now() - started) / 1000).toFixed(2) +
-        " s";
-      const record = {
-        id: round.id,
-        at: Date.now(),
-        language: round.language,
-        code: round.draft,
-        hint: round.hint,
-        key: crypto.randomUUID(),
-        state: result.state,
-        summary: result.summary,
-      };
-      const account = cloudUser?.id;
-      try {
-        await submissions(account, (list) => [record, ...list]);
-      } catch {
-        count("save");
-        if (account === cloudUser?.id)
-          notify(
-            "Verdict received. Local submission history could not be saved.",
-          );
-      }
-      return;
-    }
-    const result = await runCases(round, controller.signal);
-    if (
-      execution === controller &&
-      !controller.signal.aborted &&
-      Date.now() < round.end
-    ) {
-      output.textContent = resultsText(result);
-      recordCheck(result, false);
-      app.querySelector("#check-status").textContent = checkStatus(round);
-    }
-  } catch (error) {
-    if (execution === controller) {
-      count(provider);
-      recordCheck(null, submitting);
-      app.querySelector("#check-status").textContent = checkStatus(round);
-      output.textContent = controller.signal.aborted
-        ? "Execution timed out. Try fewer cases."
-        : "Could not run. " + error.message;
-    }
-  } finally {
-    clearTimeout(timeout);
-    if (execution === controller) {
-      button.disabled = submitButton.disabled = false;
-      execution = null;
-    }
-  }
-}
+function executeRound(submitting=false){return runInterview({round,app,resetRun,updateDiscussion,persistRound,notify,recordCheck,session:{get user(){return cloudUser},get execution(){return execution},set execution(v){execution=v}}},submitting)}
 async function askDevice() {
   const current = round,
     output = app.querySelector("#device-feedback");
@@ -854,6 +766,7 @@ function interviewAction(name, value, targetId, roundOptions) {
       targetId = question.id;
       value = Number(app.querySelector("#round-length").value) || plan.minutes;
     }
+    if(name==="random-round"&&app.querySelector("#round-source")?.value==="imported")roundOptions={...roundOptions,imported:true};
     round = queueRound(targetId, Number(value), roundOptions, screen === "tracks");
     persistRound();
     render();
@@ -874,8 +787,8 @@ function interviewAction(name, value, targetId, roundOptions) {
   if (name === "assess") {
     const { updated, due, at } = roundResult(data, round, value);
     if (!commitPractice(updated, `Result saved. Next review on ${due}.`, at)) return;
-    const imported=data.imported?.includes(round.id);
-    if(imported)trackRecall(independentSolve(updated.attempts.find(a=>a.at===at&&a.id===round.id))?"independent":"completed");
+    const imported=round.imported&&data.imported?.includes(round.id);
+    if(imported)trackRecall(independentSolve(updated.attempts.find(a=>a.at===at&&a.id===round.id))?"independent":"completed");else trackRecall("practice");
     if (round.mock) count("reports");
     const simulate = round.simulation;
     if(simulate && !beginDesign(cloudUser?.id, {
@@ -983,8 +896,14 @@ function habitPanel(due) {
   return streakView(s, due, remindersConfigured && pushSupported());
 }
 
+let requestedPractice;
 function restoreRoute() {
   const route = readRoute(location.hash);
+  if(location.hash.startsWith("#/practice/")&&catalogById.has(route.id)&&!round&&!blocked){
+   if(!cloudUser&&hasSession()){requestedPractice=route.id;return}
+   screen="interviews";round=queueRound(route.id,30,{},false);round.direct=true;persistRound();
+   history.replaceState(null,"","#/interviews");return;
+  }
   screen = route.screen;
   // Only the history entry created from Tracks carries the return destination.
   trackDesign =
@@ -1006,33 +925,7 @@ function restoreRoute() {
     catalogPage = route.page;
   }
 }
-function syncRoute(replace = false) {
-  if (round || (location.hash && !location.hash.startsWith("#/"))) return;
-  const id =
-    screen === "design"
-      ? designId
-      : screen === "studio" && /^rc-\d{3}$/.test(selected)
-        ? selected
-        : null;
-  const hash = routeURL(
-    screen,
-    id,
-    screen === "catalog"
-      ? {
-          q: catalogSearch,
-          topic: catalogTopic,
-          level: catalogDifficulty,
-          page: catalogPage ? catalogPage + 1 : 0,
-        }
-      : {},
-  );
-  if (hash !== location.hash)
-    history[replace ? "replaceState" : "pushState"](
-      screen === "design" && trackDesign && id ? { trackExercise: id } : null,
-      "",
-      location.pathname + location.search + hash,
-    );
-}
+function syncRoute(replace=false){writeRoute({round,screen,designId,selected,catalogSearch,catalogTopic,catalogDifficulty,catalogPage,trackDesign},replace)}
 let paint = 0;
 import { founderInvitation } from "./founder.js";
 
@@ -1067,9 +960,11 @@ function render() {
   );
   const lessons = !round && screen === "review" && !renderLesson;
   const needEditor = round?.pendingEditor && !editorModule;
-  if (missing.length || lessons || needEditor) {
+  const needDesign=!round&&screen==='design'&&!designExercise;
+  const needStarter=round&&!starter, needStory=!round&&screen==='behavior'&&!storyBank;
+  if (missing.length || lessons || needEditor || needStarter || needStory || needDesign) {
     app.innerHTML = '<main aria-busy="true">Loading practice material…</main>';
-    Promise.all([prepare(missing), lessons && loadLessons(), needEditor && preloadEditor()])
+    Promise.all([needDesign&&import("./design.js").then(m=>({designExercise,scoreDesign,saveDesign,readDesign}=m)),needStarter&&import("./starters.js").then(m=>starter=m.starter),needStory&&import("./story-views.js").then(m=>({storyBank,storyAction}=m)),prepare(missing), lessons && loadLessons(), needEditor && preloadEditor()])
       .then(() => {
         if (ticket === paint) render();
       })
@@ -1301,7 +1196,7 @@ function rate(rating) {
       now,
     )
   ) {
-    void playFeedback(rating.toLowerCase(), feedback);
+    trackRecall("review");void playFeedback(rating.toLowerCase(), feedback);
     queue.shift();
     completed++;
     revealed = false;
@@ -1452,7 +1347,7 @@ async function action(name, value, targetId, roundOptions) {
         trackRecall("import");
         if(ids?.length){
           const id=ids[Math.floor(Math.random()*ids.length)];
-          interviewAction("start-round",30,id,{mode:"practice"});
+          interviewAction("start-round",30,id,{mode:"practice",imported:true});
           return true;
         }
         screen = home?"dashboard":fromInterviews ? "interviews" : "catalog";
@@ -1809,27 +1704,7 @@ async function action(name, value, targetId, roundOptions) {
   }
   if (name === "import") document.querySelector("#import-file").click();
 }
-app.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-action]");
-  if (!b) return;
-  e.preventDefault();
-  if (b.dataset.action === "copy-submission") {
-    const program = b.closest(".submission").querySelector("code").textContent;
-    void navigator.clipboard
-      .writeText(program)
-      .then(() => notify("Code copied."))
-      .catch(() => notify("Select the code to copy it."));
-    return;
-  }
-  if (b.closest("#site-nav")) setMenu(false);
-  action(b.dataset.action, b.dataset.value, b.dataset.id, {
-    recommended: b.dataset.recommended==='yes',
-    mode: b.dataset.mode,
-    limitSeconds: b.dataset.seconds ? Number(b.dataset.seconds) : undefined,
-  }).catch(() =>
-    notify("That action could not be completed. Your saved data is unchanged."),
-  );
-});
+bindActions(app,action,setMenu,notify);
 app.addEventListener("input", (e) => {
   if (e.target.id === "draft" && round && round.finished == null) {
     if (Date.now() >= round.end) return tick();
@@ -2036,19 +1911,12 @@ window.addEventListener("popstate", () => {
   if (screen === "leaderboard") void loadLeaderboard();
   window.scrollTo(0, 0);
 });
-let connecting;
-async function connectCloud() {
-  if (!cloudConfigured) return;
-  if (!connecting)
-    connecting = prepare()
-      .then(() => createCloud(cloudOptions))
-      .then((client) => (cloud = client))
-      .catch((error) => {
-        connecting = null;
-        throw error;
-      });
-  return connecting;
-}
+const connectCloud=connection(async()=>{
+ if(!cloudConfigured)return;
+ await prepare();
+ cloud=await createCloud(cloudOptions);
+ return cloud;
+});
 function refreshSavedDesign() {
   if (
     designId &&
@@ -2109,6 +1977,10 @@ const cloudOptions = {
   onData(next, source) {
     data = next;
     blocked = false;
+    if(requestedPractice&&source==="account"){
+      const id=requestedPractice; requestedPractice=null;
+      if(!round){screen="interviews";round=queueRound(id,30,{},false);round.direct=true;persistRound();render();return}
+    }
     selected = data.questions[0]?.id;
     resetSession();
     if (round || (screen === "coach" && source !== "account")) return;
@@ -2116,7 +1988,7 @@ const cloudOptions = {
     else refreshSavedDesign();
   },
   onStatus(status, message) {
-    cloudStatus = status;
+    if(status==="error")count("syncErrors");cloudStatus = status;
     cloudMessage = message;
     const syncLabelNode = app.querySelector("#sync-label");
     if (syncLabelNode && (designId || screen === "coach" || screen === "submissions" || app.querySelector(".landing")))

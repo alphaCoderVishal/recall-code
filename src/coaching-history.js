@@ -1,7 +1,7 @@
 import { catalogById } from "./catalog.js";
 import { dailyPlan, readiness, dateKey } from "./prep.js";
 import { companies } from "./companies.js";
-import { exercises } from "./design.js";
+import { exercises } from "./design-core.js";
 import { topics } from "./behavior.js";
 const historyKey = (user) => "recallcode.summary.v1." + (user ?? "guest");
 export const recentKey = (user) =>
