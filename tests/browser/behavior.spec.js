@@ -155,7 +155,7 @@ test("company plans launch rounds, designs and stories and preserve shared progr
   await expect(page.locator("#design-form [name=answer]")).toHaveCount(3);
   for (const part of await page.locator("#design-form textarea").all())
     await part.fill("Answer");
-  await expect(page.locator("#design-form [name=answer]")).toHaveCount(3);
+  await expect(page.locator("#design-form [name=check]")).toHaveCount(3);
   for (const check of await page.locator("#design-form [name=check]").all())
     await check.check();
   await button(page, "Finish exercise").click();
@@ -167,7 +167,7 @@ test("company plans launch rounds, designs and stories and preserve shared progr
     .fill("An unowned project");
   await button(page, "Save draft").click();
   await button(page, "Resume story").click();
-  await expect(page.getByLabel("Situation",{exact:true})).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Situation" })).toHaveValue("An unowned project");
   for (const part of await page.getByRole("textbox").all())
     await part.fill("My specific contribution");
   await button(page, "Save story").click();
