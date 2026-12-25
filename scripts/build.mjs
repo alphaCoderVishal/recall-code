@@ -50,6 +50,7 @@ for (const file of [
   "admin.html",
   "terms.html",
   "privacy.html",
+  "google3e94600bc5a58dc3.html",
   "contact.html",
   "share.png",
   "founding-member.html",
