@@ -70,6 +70,7 @@ test("discarded rounds and design drafts do not count, completed design does", a
   await page.locator("#design-form textarea").first().fill("Test draft");
   await page.locator('[data-action="design-save"]').click();
   expect((await saved(page)).practiceDays).toBeUndefined();
+  await expect(page.locator("#design-form [name=answer]")).toHaveCount(3);
   for (const field of await page.locator("#design-form textarea").all())
     await field.fill("Answered checkpoint");
   await click(page, "Finish exercise");

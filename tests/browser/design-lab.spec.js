@@ -94,6 +94,7 @@ test("new dispatch scenario checks the current diagram in dark mode on mobile", 
   await button(page, "Challenge my decision").click();
   await expect(page.locator("#design-lab")).toContainText("competing claims");
   await fits(page);
+  await expect(page.locator("#design-form [name=answer]")).toHaveCount(3);
   for (const answer of await page.locator("[name=answer]").all())
     await answer.fill("Use conditional assignment");
   await button(page, "Finish exercise").click();

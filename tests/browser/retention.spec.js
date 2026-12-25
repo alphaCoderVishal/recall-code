@@ -4,6 +4,7 @@ const saved = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("recallcode.v1")));
 const exercise = (page) => page.locator("#design-form");
 async function fillAnswers(page) {
+  await expect(page.locator("#design-form [name=answer]")).toHaveCount(3);
   for (const answer of await exercise(page).locator("[name=answer]").all())
     await answer.fill("x");
 }
@@ -26,6 +27,7 @@ test("track draft keeps its return destination and distinguishes submitted from 
   await expect(step).toContainText("Submitted");
   await expect(step).not.toContainText("✓ Done");
   await step.getByRole("button").click();
+  await expect(page.locator("#design-form [name=answer]")).toHaveCount(3);
   for (const check of await exercise(page).locator("[name=check]").all())
     await check.check();
   await button(page, "Finish exercise").click();
@@ -44,6 +46,7 @@ test("direct design links return to Design and changing answers invalidates feed
   await expect(feedback).toContainText("No shared rubric terms");
   const acknowledge = feedback.getByRole("checkbox");
   await expect(acknowledge).toBeDisabled();
+  await expect(page.locator("#design-form [name=answer]")).toHaveCount(3);
   for (const check of await exercise(page).locator("[name=check]").all())
     await check.check();
   await acknowledge.check();
