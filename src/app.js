@@ -1378,6 +1378,7 @@ async function action(name, value, targetId, roundOptions) {
     return;
   }
   if (name.startsWith("story-")) {
+    if(!storyAction) ({storyAction,storyBank}=await import("./story-views.js"));
     return storyAction(name, value, targetId, {
       openModal,
       modal,
